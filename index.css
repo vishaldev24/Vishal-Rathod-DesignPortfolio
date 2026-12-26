@@ -1,6 +1,27 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--ds-font-sans), 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-display: 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-serif: var(--ds-font-display), 'Instrument Serif', 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-charcoal-950: #0A0A0B;
+  --color-charcoal-900: #111113;
+  --color-charcoal-800: #18181B;
+  --color-charcoal-700: #242428;
+
+  --color-paper-50: #FFFFFF;
+  --color-paper-100: #FAF9F6;
+  --color-paper-200: #F5F4F0;
+  --color-paper-300: #E8E6DF;
+}
+
 :root {
-  --ds-font-display: 'Playfair Display', Georgia, serif;
-  --ds-font-sans: 'Inter', 'Manrope', sans-serif;
+  --ds-font-display: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+  --ds-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --ds-font-scale: 1;
   --ds-font-weight-bias: 500;
   --ds-line-height: 1.6;
@@ -13,6 +34,40 @@
   --ds-motion-duration: 0.4s;
 }
 
+html {
+  position: relative;
+  transition: font-size 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  width: 100%;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 19, 0.22);
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Live Design System Token Classes */
 .studio-display {
   font-family: var(--ds-font-display);
 }
@@ -41,6 +96,19 @@
 
 .studio-accent-border {
   border-color: var(--ds-accent);
+}
+
+/* Subtle editorial grid */
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 19, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 19, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+.dark .studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
 }
 
 /* Global Accessibility Controls */

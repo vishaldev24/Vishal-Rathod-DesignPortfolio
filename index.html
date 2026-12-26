@@ -1,124 +1,63 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <title>Vishal Rathod - Product Design Portfolio</title>
-    <meta name="description" content="A sophisticated, 2026-ready portfolio featuring spatial UI, kinetic typography, and deep charcoal aesthetics." />
-    <meta property="og:title" content="Vishal Rathod - Product Design Portfolio" />
-    <meta property="og:description" content="A sophisticated, 2026-ready portfolio featuring spatial UI, kinetic typography, and deep charcoal aesthetics." />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <title>Vishal Rathod — Product Designer &amp; Design Systems</title>
+    <meta
+      name="description"
+      content="Product Designer (UI/UX) with 3+ years of manufacturing QA leadership. Case studies across Fruit Counter, Zaheerabad 3D Digital Twin, Tarang, Aurakshan, Repairo, and Meridian."
+    />
+    <meta property="og:title" content="Vishal Rathod — Product Designer &amp; Design Systems" />
+    <meta
+      property="og:description"
+      content="From quality systems to digital products: accessible UI/UX case studies, token-driven design systems, and interactive 3D web experiences."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://portfolio-26-azure-five.vercel.app" />
+    <meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F5F4F0' font-family='monospace' font-weight='700' font-size='26'%3EVR%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CBN12W65CZ"></script>
     <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['var(--ds-font-sans)', 'Inter', 'sans-serif'],
-              display: ['Manrope', 'sans-serif'],
-              serif: ['var(--ds-font-display)', 'Playfair Display', 'serif'],
-              mono: ['JetBrains Mono', 'monospace'],
-            },
-            colors: {
-              charcoal: {
-                950: '#050505',
-                900: '#0d0d0d', 
-                800: '#121212',
-                700: '#1c1c1c',
-              },
-              paper: {
-                50: '#ffffff',
-                100: '#fafafa',
-                200: '#F2F4F7',
-                300: '#E4E7EC',
-              }
-            }
-          }
-        }
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
       }
-    </script>
-    <style>
-      html {
-        position: relative;
-        transition: font-size 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        -webkit-text-size-adjust: 100%;
-        overflow-x: clip;
-      }
-      body {
-        overflow-x: clip;
-        width: 100%;
-        max-width: 100%;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-      }
-      ::-webkit-scrollbar {
-        width: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #555;
-        border-radius: 10px;
-      }
-      .dark ::-webkit-scrollbar-track {
-        background: #0d0d0d;
-      }
-      .dark ::-webkit-scrollbar-thumb {
-        background: #333;
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@18.3.1",
-    "react/": "https://esm.sh/react@18.3.1/",
-    "react-dom": "https://esm.sh/react-dom@18.3.1",
-    "react-dom/": "https://esm.sh/react-dom@18.3.1/",
-    "framer-motion": "https://esm.sh/framer-motion@11.0.8?external=react,react-dom",
-    "lucide-react": "https://esm.sh/lucide-react@0.344.0?external=react,react-dom",
-    "three": "https://esm.sh/three@0.160.0",
-    "@react-three/fiber": "https://esm.sh/@react-three/fiber@8.15.16?external=react,react-dom,three",
-    "@react-three/drei": "https://esm.sh/@react-three/drei@9.99.0?external=react,react-dom,three,@react-three/fiber",
-    "gsap": "https://esm.sh/gsap@3.12.5",
-    "gsap/ScrollTrigger": "https://esm.sh/gsap@3.12.5/ScrollTrigger",
-    "gsap/ScrollToPlugin": "https://esm.sh/gsap@3.12.5/ScrollToPlugin",
-    "gsap/": "https://esm.sh/gsap@^3.14.2/"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CBN12W65CZ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+      gtag('js', new Date());
+      gtag('config', 'G-CBN12W65CZ');
 
-    gtag('config', 'G-CBN12W65CZ');
-  </script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const caseStudyLinks = document.querySelectorAll('a[href*="lovable.app"], a[href*="figma.site"], a[href*="vercel.app"]');
-      caseStudyLinks.forEach(function(link) {
-        link.addEventListener('click', function() {
+      document.addEventListener('click', function (e) {
+        const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        const href = link.getAttribute('href') || '';
+        if (
+          href.includes('lovable.app') ||
+          href.includes('figma.site') ||
+          href.includes('vercel.app') ||
+          href.includes('github.com/vishaldev24')
+        ) {
           gtag('event', 'click_case_study', {
-            'case_study_name': link.textContent.trim(),
-            'case_study_url': link.href
+            case_study_name: (link.textContent || '').trim().slice(0, 80),
+            case_study_url: href,
           });
-        });
+        }
       });
-    });
-  </script>
-</head>
-  <body class="bg-paper-200 text-charcoal-900 dark:bg-charcoal-900 dark:text-white transition-colors duration-500 relative studio-body">
+    </script>
+  </head>
+  <body class="bg-paper-200 text-charcoal-900 dark:bg-charcoal-950 dark:text-paper-50 transition-colors duration-300 relative studio-body antialiased">
     <div id="root" class="relative"></div>
-  <script type="module" src="/index.tsx"></script>
-</body>
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>
