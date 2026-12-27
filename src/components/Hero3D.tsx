@@ -1,0 +1,296 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowDownRight, Check, Copy, FileText, Layers, ShieldCheck, Sparkles } from 'lucide-react';
+import { PROFILE } from '../data/portfolio';
+import { useWalkthrough } from '../context/WalkthroughContext';
+import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+
+const ROW_TOP = [
+  'VISHAL RATHOD',
+  'PRODUCT DESIGNER',
+  'UI/UX SYSTEMS',
+  'QUALITY FIRST',
+  'VISHAL RATHOD',
+  'PRODUCT DESIGNER',
+  'UI/UX SYSTEMS',
+  'QUALITY FIRST',
+];
+
+const ROW_BOTTOM = [
+  '360° SPATIAL MOTION',
+  'BLENDER 4.5 3D',
+  'FIGMA VARIABLES',
+  'WCAG 2.2 AA',
+  '360° SPATIAL MOTION',
+  'BLENDER 4.5 3D',
+  'FIGMA VARIABLES',
+  'WCAG 2.2 AA',
+];
+
+export const Hero3D: React.FC = () => {
+  const { scrollTo, pushToast } = useWalkthrough();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = PROFILE.email;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    pushToast('Email copied', PROFILE.email);
+    window.setTimeout(() => setCopied(false), 2400);
+  };
+
+  return (
+    <section
+      id="hero"
+      className="relative z-10 min-h-[108svh] w-full pt-24 pb-10 flex flex-col justify-between overflow-hidden perspective-stage"
+    >
+      {/* Top Floating Micro Telemetry Row */}
+      <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 flex flex-wrap items-center justify-between gap-3 relative z-20">
+        <div
+          className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--surface) 72%, transparent)',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <span className="h-2 w-2 rounded-full bg-[#18B8D8] animate-pulse" />
+          <span className="font-mono text-[10px] tracking-[0.14em] uppercase font-semibold">
+            {PROFILE.availability} · {PROFILE.location}
+          </span>
+        </div>
+
+        <span
+          className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1 rounded-full border backdrop-blur-xl"
+          style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          <Sparkles className="w-3 h-3 text-[#F5C451]" />
+          2026 Spatial Edition · Blender 4.5
+        </span>
+      </div>
+
+      {/* Edge-to-Edge Kinetic Type Rows sweeping BEHIND the live 3D Blender Avatar Medallion */}
+      <div className="pointer-events-none absolute inset-x-0 top-[26%] sm:top-[22%] flex flex-col gap-3 opacity-[0.16] dark:opacity-[0.22] select-none z-0">
+        <div className="kinetic-row-left">
+          {ROW_TOP.map((word, idx) => (
+            <span
+              key={`t-${idx}`}
+              className="text-[clamp(3.6rem,9.5vw,9.4rem)] font-extrabold tracking-[-0.04em] leading-none mx-6 whitespace-nowrap"
+              style={{
+                color: idx % 2 === 0 ? 'var(--fg)' : 'transparent',
+                WebkitTextStroke: idx % 2 === 1 ? '1.5px var(--accent)' : undefined,
+              }}
+            >
+              {word} ·
+            </span>
+          ))}
+        </div>
+
+        <div className="kinetic-row-right">
+          {ROW_BOTTOM.map((word, idx) => (
+            <span
+              key={`b-${idx}`}
+              className="text-[clamp(3rem,8vw,8rem)] font-extrabold tracking-[-0.04em] leading-none mx-6 whitespace-nowrap"
+              style={{
+                color: idx % 2 === 1 ? 'var(--accent-violet)' : 'transparent',
+                WebkitTextStroke: idx % 2 === 0 ? '1.5px var(--muted)' : undefined,
+              }}
+            >
+              {word} ·
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Center Spatial Arena: Orbiting Floating UI Cards framing the live Blender 3D Avatar */}
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-5 md:px-10 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 py-8">
+        {/* Left Floating 3D UI Cards */}
+        <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-start">
+          <motion.div
+            initial={{ opacity: 0, x: -42, rotateY: 22 }}
+            animate={{ opacity: 1, x: 0, y: [0, -10, 0], rotateY: 8 }}
+            transition={{
+              opacity: { duration: 0.7 },
+              x: SPRING_SPATIAL,
+              y: { repeat: Infinity, duration: 5.2, ease: 'easeInOut' },
+            }}
+            className="w-full max-w-[235px]"
+          >
+            <TiltCard3D
+              maxTilt={14}
+              className="rounded-2xl border p-4 backdrop-blur-xl shadow-2xl"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 78%, transparent)',
+                borderColor: 'rgba(24,184,216,0.35)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-mono text-[9px] uppercase tracking-widest text-[#18B8D8]">QA Impact</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-[#18B8D8]" />
+              </div>
+              <div className="text-2xl font-extrabold tracking-tight">30% → 10%</div>
+              <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
+                Defects reduced · 35+ team
+              </p>
+            </TiltCard3D>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: -32, rotateY: 18 }}
+            animate={{ opacity: 1, x: 24, y: [0, 9, 0], rotateY: 12 }}
+            transition={{
+              opacity: { duration: 0.8, delay: 0.12 },
+              x: SPRING_SPATIAL,
+              y: { repeat: Infinity, duration: 6.1, ease: 'easeInOut' },
+            }}
+            className="w-full max-w-[225px]"
+          >
+            <TiltCard3D
+              maxTilt={14}
+              className="rounded-2xl border p-4 backdrop-blur-xl shadow-2xl"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 78%, transparent)',
+                borderColor: 'rgba(139,92,246,0.35)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-mono text-[9px] uppercase tracking-widest text-[#8B5CF6]">Repairo</span>
+                <Layers className="w-3.5 h-3.5 text-[#8B5CF6]" />
+              </div>
+              <div className="text-2xl font-extrabold tracking-tight">85 Screens</div>
+              <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
+                2,244+ Figma token bindings
+              </p>
+            </TiltCard3D>
+          </motion.div>
+        </div>
+
+        {/* Center clear viewport spotlight for Blender 4.5 3D Avatar Medallion */}
+        <div className="lg:col-span-6 h-[290px] sm:h-[340px] lg:h-[400px] pointer-events-none" aria-hidden="true" />
+
+        {/* Right Floating 3D UI Cards */}
+        <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-end">
+          <motion.div
+            initial={{ opacity: 0, x: 42, rotateY: -22 }}
+            animate={{ opacity: 1, x: 0, y: [0, 10, 0], rotateY: -8 }}
+            transition={{
+              opacity: { duration: 0.7 },
+              x: SPRING_SPATIAL,
+              y: { repeat: Infinity, duration: 5.6, ease: 'easeInOut' },
+            }}
+            className="w-full max-w-[235px]"
+          >
+            <TiltCard3D
+              maxTilt={14}
+              className="rounded-2xl border p-4 backdrop-blur-xl shadow-2xl"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 78%, transparent)',
+                borderColor: 'rgba(245,196,81,0.42)',
+              }}
+            >
+              <div className="font-mono text-[9px] uppercase tracking-widest text-[#F5C451] mb-1.5">
+                Aurakshan · A11y
+              </div>
+              <div className="text-2xl font-extrabold tracking-tight">98 / 100</div>
+              <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
+                Lighthouse accessibility check
+              </p>
+            </TiltCard3D>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 32, rotateY: -18 }}
+            animate={{ opacity: 1, x: -18, y: [0, -8, 0], rotateY: -12 }}
+            transition={{
+              opacity: { duration: 0.8, delay: 0.14 },
+              x: SPRING_SPATIAL,
+              y: { repeat: Infinity, duration: 4.9, ease: 'easeInOut' },
+            }}
+            className="w-full max-w-[225px]"
+          >
+            <TiltCard3D
+              maxTilt={14}
+              className="rounded-2xl border p-4 backdrop-blur-xl shadow-2xl"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 78%, transparent)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="font-mono text-[9px] uppercase tracking-widest text-[#18B8D8] mb-1.5">
+                Portfolio Scope
+              </div>
+              <div className="text-2xl font-extrabold tracking-tight">7 Projects</div>
+              <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
+                80% UX/UI · 20% Prototype
+              </p>
+            </TiltCard3D>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Bottom Anchored 2026 Editorial Headline & CTAs */}
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-5 md:px-10">
+        <div
+          className="rounded-3xl border p-6 md:p-8 backdrop-blur-xl shadow-2xl flex flex-col lg:flex-row lg:items-end justify-between gap-6"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 76%, transparent)',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <div className="max-w-[660px]">
+            <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-2">
+              {PROFILE.roleTitle} · {PROFILE.ratio}
+            </span>
+            <h1 className="text-[clamp(2.2rem,4.6vw,4.1rem)] font-extrabold tracking-[-0.04em] leading-[0.95] mb-3">
+              {PROFILE.headline}
+            </h1>
+            <p className="text-sm md:text-base leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {PROFILE.tagline}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <motion.button
+              type="button"
+              onClick={() => scrollTo('origin')}
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SPATIAL}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-semibold text-sm px-6 py-3.5 shadow-xl shadow-[#18B8D8]/25"
+            >
+              Walk Through 360°
+              <ArrowDownRight className="w-4 h-4" />
+            </motion.button>
+
+            <a
+              href={PROFILE.resumeUrl}
+              download
+              className="inline-flex items-center gap-2 rounded-full border font-mono text-xs px-5 py-3.5 hover:border-[#18B8D8] transition-colors"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Resume
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-2 rounded-full border font-mono text-xs px-5 py-3.5 hover:border-[#18B8D8] transition-colors"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'Copied' : 'Copy Email'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
