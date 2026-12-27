@@ -205,7 +205,9 @@ export const SpatialNav: React.FC = () => {
             alt={PROFILE.name}
             className="h-8 w-8 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
           />
-          <span className="font-bold text-sm tracking-tight">{PROFILE.name}</span>
+          <span className="font-bold text-sm tracking-tight">
+            {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
+          </span>
           <span
             className="hidden sm:inline font-mono text-[10px] tracking-widest border-l pl-2.5"
             style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}

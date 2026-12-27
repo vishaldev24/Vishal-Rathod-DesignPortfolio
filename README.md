@@ -1,4 +1,4 @@
-# Vishal Rathod — 2026 Spatial 3D Portfolio
+# Vishal Rathod DesignPortfolio
 
 A 360° spatial 3D UI walkthrough portfolio for **Vishal Rathod** (Product Designer & UI/UX Designer — 80% Product/UI/UX Design, 20% UI Engineering, Hyderabad / Remote, India), powered by **real Blender 4.5.3 LTS PBR models**, **React Three Fiber**, **GSAP ScrollTrigger**, **Lenis**, and **Framer Motion**.
 

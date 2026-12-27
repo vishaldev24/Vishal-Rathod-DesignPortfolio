@@ -220,7 +220,7 @@ export const ContactBay3D: React.FC = () => {
       </div>
 
       <footer className="border-t pt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
-        <span>© {new Date().getFullYear()} {PROFILE.name} — 2026 Spatial 360° Portfolio</span>
+        <span>© {new Date().getFullYear()} Vishal Rathod DesignPortfolio</span>
         <span>Blender 4.5 GLB · Three.js · GSAP · Lenis · Framer Motion</span>
       </footer>
     </section>
