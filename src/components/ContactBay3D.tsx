@@ -65,7 +65,7 @@ export const ContactBay3D: React.FC = () => {
   return (
     <section
       id="contact"
-      className="relative z-10 min-h-[100svh] max-w-[1440px] mx-auto px-5 md:px-10 py-24 flex flex-col justify-between gap-10 perspective-stage"
+      className="relative z-10 min-h-[calc(100svh-5rem)] max-w-[1440px] mx-auto px-5 md:px-10 pt-24 pb-12 flex flex-col justify-center gap-10 perspective-stage"
     >
       <div className="flex flex-wrap items-center gap-4">
         <img
@@ -218,11 +218,6 @@ export const ContactBay3D: React.FC = () => {
           />
         </motion.div>
       </div>
-
-      <footer className="border-t pt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
-        <span>© {new Date().getFullYear()} Vishal Rathod DesignPortfolio</span>
-        <span>Blender 4.5 GLB · Three.js · GSAP · Lenis · Framer Motion</span>
-      </footer>
     </section>
   );
 };

@@ -28,6 +28,16 @@ export const App: React.FC = () => {
         <ContactBay3D />
       </main>
 
+      <footer className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 pb-12">
+        <div
+          className="border-t pt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]"
+          style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          <span>© {new Date().getFullYear()} Vishal Rathod DesignPortfolio</span>
+          <span>Blender 4.5 GLB · Three.js · GSAP · Lenis · Framer Motion</span>
+        </div>
+      </footer>
+
       <ToastStack />
     </WalkthroughProvider>
   );
