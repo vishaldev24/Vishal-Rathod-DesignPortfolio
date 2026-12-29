@@ -1,12 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
 import { ORIGIN_STOPS } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
