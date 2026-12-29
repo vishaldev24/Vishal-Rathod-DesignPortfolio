@@ -1,20 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 import { PROFILE, SKILL_PILLARS, TOOL_STACK } from '../data/portfolio';
-import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+import { SPRING_SPATIAL, SpatialDragRange, TiltCard3D } from './SpatialPrimitives';
 
 export const CraftLab3D: React.FC = () => {
   const [swipePct, setSwipePct] = useState(55);
   const [fanOpen, setFanOpen] = useState(false);
-  const swipeRef = useRef<HTMLDivElement>(null);
-
-  const updateSwipe = (clientX: number) => {
-    const el = swipeRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setSwipePct(Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100)));
-  };
 
   return (
     <section
@@ -102,21 +94,29 @@ export const CraftLab3D: React.FC = () => {
 
       {/* Interactive Swipe-to-Reveal Strip + Tool Stack Fan-Out Arc */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div
-          ref={swipeRef}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            updateSwipe(e.clientX);
+        <SpatialDragRange
+          value={swipePct}
+          onChange={setSwipePct}
+          min={8}
+          max={92}
+          step={5}
+          largeStep={15}
+          clamp
+          dragMode="absolute"
+          dragRange={[0, 100]}
+          ariaLabel="Swipe between wireframe and high-fidelity UI"
+          ariaValueNow={Math.round(swipePct)}
+          ariaValueText={`${Math.round(swipePct)}% polished UI revealed`}
+          className="lg:col-span-6 flex flex-col gap-3"
+          surfaceClassName="relative flex-1 min-h-[210px] rounded-3xl border overflow-hidden cursor-ew-resize"
+          surfaceStyle={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+          controls={{
+            decreaseLabel: 'Decrease polished UI reveal by 5%',
+            decreaseText: 'Wireframe -5%',
+            increaseLabel: 'Increase polished UI reveal by 5%',
+            increaseText: 'Polished +5%',
+            statusText: `${Math.round(swipePct)}% UI`,
           }}
-          onPointerMove={(e) => e.buttons === 1 && updateSwipe(e.clientX)}
-          className="lg:col-span-6 relative min-h-[210px] rounded-3xl border overflow-hidden cursor-ew-resize select-none"
-          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-          role="slider"
-          aria-label="Swipe between wireframe and high-fidelity UI"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(swipePct)}
-          tabIndex={0}
         >
           <div className="absolute inset-0 spatial-grid p-6 flex flex-col justify-between">
             <span className="font-mono text-[10px] uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
@@ -139,7 +139,7 @@ export const CraftLab3D: React.FC = () => {
             </span>
             <div className="h-20 rounded-xl bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] p-4 flex flex-col justify-center text-white shadow-lg">
               <div className="font-bold">WCAG AA Contrast Verified</div>
-              <div className="font-mono text-[10px] opacity-90">Swipe ↔ to inspect craft delta</div>
+              <div className="font-mono text-[10px] opacity-90">Swipe ↔ or use arrow keys to inspect craft delta</div>
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export const CraftLab3D: React.FC = () => {
               ↔
             </div>
           </div>
-        </div>
+        </SpatialDragRange>
 
         <div
           className="lg:col-span-6 rounded-3xl border p-6 backdrop-blur-xl flex flex-col items-center justify-end relative min-h-[210px] overflow-hidden"

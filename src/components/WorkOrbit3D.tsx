@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Layers, Rotate3D, X } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
-import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+import { normalizeOrbitDegrees, SPRING_SPATIAL, SpatialDragRange, TiltCard3D } from './SpatialPrimitives';
+
+const ORBIT_STEP_RAD = (30 * Math.PI) / 180;
+const ORBIT_LARGE_STEP_RAD = (90 * Math.PI) / 180;
 
 export const WorkOrbit3D: React.FC = () => {
   const {
@@ -18,11 +21,7 @@ export const WorkOrbit3D: React.FC = () => {
   } = useWalkthrough();
 
   const [mounted, setMounted] = useState(false);
-  const dragRef = useRef<{ on: boolean; startX: number; startAngle: number }>({
-    on: false,
-    startX: 0,
-    startAngle: 0,
-  });
+  const orbitDegrees = normalizeOrbitDegrees(phoneOrbitOffset);
 
   useEffect(() => {
     setMounted(true);
@@ -142,19 +141,33 @@ export const WorkOrbit3D: React.FC = () => {
           </TiltCard3D>
         </motion.div>
 
-        <div
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            dragRef.current = { on: true, startX: e.clientX, startAngle: phoneOrbitOffset };
+        <SpatialDragRange
+          value={phoneOrbitOffset}
+          onChange={setPhoneOrbitOffset}
+          min={0}
+          max={Math.PI * 2}
+          step={ORBIT_STEP_RAD}
+          largeStep={ORBIT_LARGE_STEP_RAD}
+          clamp={false}
+          dragMode="relative"
+          dragSensitivity={0.012}
+          ariaLabel="Rotate 3D phone model 360 degrees"
+          ariaMin={0}
+          ariaMax={360}
+          ariaValueNow={orbitDegrees}
+          ariaValueText={`${orbitDegrees} degrees`}
+          className="lg:col-span-5 flex flex-col items-center gap-3"
+          surfaceClassName="w-full h-[300px] md:h-[360px] rounded-3xl flex items-end justify-center pb-2 cursor-grab active:cursor-grabbing"
+          controls={{
+            decreaseLabel: 'Rotate 3D phone left 30 degrees',
+            decreaseText: 'Rotate Left',
+            resetLabel: 'Reset 3D phone rotation to 0 degrees',
+            resetText: 'Reset',
+            onReset: () => setPhoneOrbitOffset(0),
+            increaseLabel: 'Rotate 3D phone right 30 degrees',
+            increaseText: 'Rotate Right',
+            className: 'justify-center',
           }}
-          onPointerMove={(e) => {
-            if (!dragRef.current.on) return;
-            const dx = e.clientX - dragRef.current.startX;
-            setPhoneOrbitOffset(dragRef.current.startAngle + dx * 0.012);
-          }}
-          onPointerUp={() => { dragRef.current.on = false; }}
-          onPointerCancel={() => { dragRef.current.on = false; }}
-          className="lg:col-span-5 h-[330px] md:h-[400px] flex items-end justify-center pb-2 cursor-grab active:cursor-grabbing select-none touch-pan-y"
         >
           <div
             className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 backdrop-blur-md font-mono text-[10px] tracking-[0.14em] uppercase"
@@ -164,10 +177,10 @@ export const WorkOrbit3D: React.FC = () => {
               color: 'var(--muted)',
             }}
           >
-            <Rotate3D className="w-3.5 h-3.5 text-[#18B8D8]" />
-            Drag to spin Blender phone 360°
+            <Rotate3D className="w-3.5 h-3.5 text-[#18B8D8]" aria-hidden="true" />
+            <span>Drag or use keys to spin 360° · {orbitDegrees}°</span>
           </div>
-        </div>
+        </SpatialDragRange>
 
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-2">
           {PROJECTS.map((p, idx) => (
