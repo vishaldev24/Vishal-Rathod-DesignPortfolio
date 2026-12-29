@@ -68,7 +68,7 @@ export const OriginWalkthrough3D: React.FC = () => {
     >
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-2">
+          <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--accent)] block mb-2">
             02 / 05 · 360° ORIGIN WALKTHROUGH
           </span>
           <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
@@ -92,7 +92,7 @@ export const OriginWalkthrough3D: React.FC = () => {
         }
       >
         {ORIGIN_STOPS.map((stop, idx) => {
-          const accent = idx === 0 ? '#18B8D8' : idx === 1 ? '#8B5CF6' : idx === 2 ? '#F5C451' : '#10B981';
+          const accent = idx === 0 ? 'var(--accent)' : idx === 1 ? 'var(--accent-violet)' : idx === 2 ? 'var(--accent-gold)' : 'var(--accent-emerald)';
           return (
             <motion.div
               key={stop.id}

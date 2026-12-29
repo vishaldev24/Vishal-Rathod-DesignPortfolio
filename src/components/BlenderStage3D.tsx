@@ -73,7 +73,7 @@ function buildProjectScreenTexture(project: ProjectRecord): THREE.CanvasTexture 
     ctx.fillText('9:41', 36, 48);
     ctx.fillText(`CASE ${project.index} / 07`, 332, 48);
 
-    ctx.fillStyle = project.accent;
+    ctx.fillStyle = project.accent.dark;
     ctx.beginPath();
     ctx.roundRect(36, 108, 210, 38, 19);
     ctx.fill();
@@ -90,14 +90,14 @@ function buildProjectScreenTexture(project: ProjectRecord): THREE.CanvasTexture 
     ctx.fillText(project.screenSubtitle, 36, 268);
 
     ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    ctx.strokeStyle = project.accent;
+    ctx.strokeStyle = project.accent.dark;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.roundRect(36, 326, 440, 320, 26);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = project.accent;
+    ctx.fillStyle = project.accent.dark;
     ctx.font = '700 18px monospace';
     ctx.fillText('SYSTEM SNAPSHOT', 66, 386);
     ctx.fillStyle = '#F4F5F8';
@@ -126,7 +126,7 @@ function buildProjectScreenTexture(project: ProjectRecord): THREE.CanvasTexture 
       ctx.beginPath();
       ctx.roundRect(36, 688 + i * 102, 440, 82, 18);
       ctx.fill();
-      ctx.fillStyle = i === 0 ? project.accent : '#27272A';
+      ctx.fillStyle = i === 0 ? project.accent.dark : '#27272A';
       ctx.beginPath();
       ctx.roundRect(62, 718 + i * 102, 18, 18, 5);
       ctx.fill();
