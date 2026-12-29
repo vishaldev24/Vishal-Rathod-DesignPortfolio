@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Copy, Download, Eraser, FileText, Phone, Send } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
@@ -7,6 +7,9 @@ import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 export const ContactBay3D: React.FC = () => {
   const { theme, pushToast } = useWalkthrough();
+  const nameId = useId();
+  const emailId = useId();
+  const messageId = useId();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
@@ -129,9 +132,50 @@ export const ContactBay3D: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3 mt-1">
-              <input type="text" required placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }} />
-              <input type="email" required placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }} />
-              <textarea required rows={3} placeholder="Tell me about the role or product..." value={msg} onChange={(e) => setMsg(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] resize-none" style={{ borderColor: 'var(--border)' }} />
+              <div>
+                <label htmlFor={nameId} className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--fg)' }}>
+                  Name
+                </label>
+                <input
+                  id={nameId}
+                  type="text"
+                  required
+                  autoComplete="name"
+                  placeholder="Alex Rivera"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-xl border border-[color:var(--border-control)] focus:border-[color:var(--focus-ring)] px-4 py-3 text-sm bg-transparent"
+                />
+              </div>
+              <div>
+                <label htmlFor={emailId} className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--fg)' }}>
+                  Email
+                </label>
+                <input
+                  id={emailId}
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-xl border border-[color:var(--border-control)] focus:border-[color:var(--focus-ring)] px-4 py-3 text-sm bg-transparent"
+                />
+              </div>
+              <div>
+                <label htmlFor={messageId} className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--fg)' }}>
+                  Message
+                </label>
+                <textarea
+                  id={messageId}
+                  required
+                  rows={3}
+                  placeholder="Role, timeline, or project details..."
+                  value={msg}
+                  onChange={(e) => setMsg(e.target.value)}
+                  className="w-full rounded-xl border border-[color:var(--border-control)] focus:border-[color:var(--focus-ring)] px-4 py-3 text-sm bg-transparent resize-none"
+                />
+              </div>
               <button type="submit" className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-semibold text-sm py-3.5 shadow-lg shadow-[#18B8D8]/25">
                 {sent ? <DrawnCheck className="w-4 h-4" color="#FFFFFF" /> : <Send className="w-4 h-4" />}
                 {sent ? 'Sent!' : 'Send Message'}

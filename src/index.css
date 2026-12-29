@@ -7,6 +7,8 @@
   --surface: #E8EAF0;
   --surface-elevated: #FFFFFF;
   --border: rgba(9, 11, 16, 0.11);
+  --border-control: rgba(9, 11, 16, 0.48);
+  --focus-ring: #0E7490;
   --fg: #090B10;
   --muted: #4F5666;
   --accent: #0EA5C6;
@@ -20,6 +22,8 @@ html.dark {
   --surface: #10131C;
   --surface-elevated: #161A26;
   --border: rgba(255, 255, 255, 0.09);
+  --border-control: rgba(255, 255, 255, 0.38);
+  --focus-ring: #18B8D8;
   --fg: #F4F5F8;
   --muted: #98A0B3;
   --accent: #18B8D8;
@@ -92,7 +96,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
