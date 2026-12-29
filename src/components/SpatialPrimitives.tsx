@@ -201,8 +201,11 @@ export const SpatialNav: React.FC = () => {
           className="flex items-center gap-2.5 text-left group"
         >
           <img
-            src="/assets/vishal-profile.jpg"
+            src="/assets/vishal-profile-128.webp"
             alt={PROFILE.name}
+            width={32}
+            height={32}
+            decoding="async"
             className="h-8 w-8 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
           />
           <span className="font-bold text-sm tracking-tight">

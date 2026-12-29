@@ -71,6 +71,11 @@ export const ContactBay3D: React.FC = () => {
         <img
           src="/assets/vishal-avatar.webp"
           alt="Vishal Rathod illustrated avatar"
+          width={64}
+          height={64}
+          loading="lazy"
+          decoding="async"
+          crossOrigin="anonymous"
           className="h-16 w-16 rounded-2xl object-cover border-2 border-[#18B8D8] shadow-xl"
         />
         <div>
