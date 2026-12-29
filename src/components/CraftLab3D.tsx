@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 import { PROFILE, SKILL_PILLARS, TOOL_STACK } from '../data/portfolio';
@@ -6,8 +6,32 @@ import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 export const CraftLab3D: React.FC = () => {
   const [swipePct, setSwipePct] = useState(55);
-  const [fanOpen, setFanOpen] = useState(false);
+  const [fanHovered, setFanHovered] = useState(false);
+  const [fanPinned, setFanPinned] = useState(false);
+  const [fanContainerWidth, setFanContainerWidth] = useState(0);
   const swipeRef = useRef<HTMLDivElement>(null);
+  const fanCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = fanCardRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      setFanContainerWidth(el.clientWidth);
+    };
+
+    updateWidth();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const isFanOpen = fanHovered || fanPinned;
+  const useArcLayout = fanContainerWidth >= 540;
+  const fanSpread = Math.min(470, Math.max(0, fanContainerWidth - 110));
 
   const updateSwipe = (clientX: number) => {
     const el = swipeRef.current;
@@ -151,42 +175,75 @@ export const CraftLab3D: React.FC = () => {
         </div>
 
         <div
+          ref={fanCardRef}
           className="lg:col-span-6 rounded-3xl border p-6 backdrop-blur-xl flex flex-col items-center justify-end relative min-h-[210px] overflow-hidden"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--surface) 78%, transparent)',
             borderColor: 'var(--border)',
           }}
-          onMouseEnter={() => setFanOpen(true)}
-          onMouseLeave={() => setFanOpen(false)}
+          onMouseEnter={() => setFanHovered(true)}
+          onMouseLeave={() => setFanHovered(false)}
         >
-          <div className="relative hidden md:flex items-end justify-center w-full h-[138px]">
-            {TOOL_STACK.map((tool, i) => {
-              const norm = i / (TOOL_STACK.length - 1) - 0.5;
-              return (
-                <motion.div
-                  key={tool.name}
-                  animate={
-                    fanOpen
-                      ? { x: norm * 470, y: Math.abs(norm) * Math.abs(norm) * 70 - 78, rotate: norm * 14, opacity: 1, scale: 1 }
-                      : { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.7 }
-                  }
-                  transition={{ ...SPRING_SPATIAL, delay: fanOpen ? i * 0.025 : 0 }}
-                  className="absolute rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
-                  style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
-                >
-                  <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
-                  <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
-                </motion.div>
-              );
-            })}
+          <div
+            className={
+              useArcLayout
+                ? 'relative hidden md:flex items-end justify-center w-full h-[138px]'
+                : 'hidden md:flex flex-col items-center justify-end gap-4 w-full min-h-[138px]'
+            }
+          >
+            {useArcLayout ? (
+              <div className="absolute inset-0 flex items-end justify-center pointer-events-none" aria-hidden={!isFanOpen}>
+                {TOOL_STACK.map((tool, i) => {
+                  const norm = i / (TOOL_STACK.length - 1) - 0.5;
+                  return (
+                    <motion.div
+                      key={tool.name}
+                      animate={
+                        isFanOpen
+                          ? { x: norm * fanSpread, y: Math.abs(norm) * Math.abs(norm) * 70 - 78, rotate: norm * 14, opacity: 1, scale: 1 }
+                          : { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.7 }
+                      }
+                      transition={{ ...SPRING_SPATIAL, delay: isFanOpen ? i * 0.025 : 0 }}
+                      className="absolute rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
+                      style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+                    >
+                      <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
+                      <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-center gap-2 w-full" aria-hidden={!isFanOpen}>
+                {TOOL_STACK.map((tool, i) => (
+                  <motion.div
+                    key={tool.name}
+                    initial={false}
+                    animate={
+                      isFanOpen
+                        ? { opacity: 1, scale: 1, y: 0 }
+                        : { opacity: 0, scale: 0.7, y: 12 }
+                    }
+                    transition={{ ...SPRING_SPATIAL, delay: isFanOpen ? i * 0.025 : 0 }}
+                    className="rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
+                    style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
+                    <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
 
             <button
               type="button"
-              onClick={() => setFanOpen((v) => !v)}
+              aria-expanded={isFanOpen}
+              aria-pressed={fanPinned}
+              onClick={() => setFanPinned((v) => !v)}
               className="relative z-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-mono text-[11px] font-semibold tracking-wider px-5 py-3 shadow-lg"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              {fanOpen ? 'STACK · 10 TOOLS' : 'HOVER TO FAN OUT TOOLS'}
+              {fanPinned ? 'PINNED · 10 TOOLS' : isFanOpen ? 'STACK · 10 TOOLS' : 'HOVER TO FAN OUT TOOLS'}
             </button>
           </div>
 
