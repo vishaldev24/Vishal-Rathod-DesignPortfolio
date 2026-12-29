@@ -53,6 +53,8 @@ interface WalkthroughValue {
   drawerProject: ProjectRecord | null;
   setDrawerProject: (p: ProjectRecord | null) => void;
   reducedMotion: boolean;
+  motionPaused: boolean;
+  toggleMotionPaused: () => void;
   isMobile: boolean;
   toasts: ToastItem[];
   pushToast: (title: string, detail?: string) => void;
@@ -97,11 +99,12 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [activeSkillIndex, setActiveSkillIndex] = useState(0);
   const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
   const [osReducedMotion, setOsReducedMotion] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const reducedMotion = osReducedMotion || manualReduceMotion;
+  const reducedMotion = osReducedMotion || manualReduceMotion || motionPaused;
 
   // Apply root HTML attributes cleanly
   useEffect(() => {
@@ -126,6 +129,10 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     });
   }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('motion-paused', motionPaused);
+  }, [motionPaused]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -226,6 +233,10 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [theme, reducedMotion]
   );
 
+  const toggleMotionPaused = useCallback(() => {
+    setMotionPaused((prev) => !prev);
+  }, []);
+
   const resetEnhancements = useCallback(() => {
     setLang('en');
     setTextScale(100);
@@ -235,6 +246,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setHighlightLinks(false);
     setReadingGuide(false);
     setManualReduceMotion(false);
+    setMotionPaused(false);
   }, []);
 
   const setActiveProjectIndex = useCallback((idx: number) => {
@@ -299,6 +311,8 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         drawerProject,
         setDrawerProject,
         reducedMotion,
+        motionPaused,
+        toggleMotionPaused,
         isMobile,
         toasts,
         pushToast,

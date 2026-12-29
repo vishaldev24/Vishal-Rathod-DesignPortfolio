@@ -186,7 +186,6 @@ p {
 .marquee-shell:hover .kinetic-row-right {
   animation-play-state: paused;
 }
-
 /* Reduce Motion (both OS preference and manual Accessibility panel switch) */
 html[data-reduce-motion='true'] .kinetic-row-left,
 html[data-reduce-motion='true'] .kinetic-row-right {
@@ -197,6 +196,12 @@ html[data-reduce-motion='true'] *::before,
 html[data-reduce-motion='true'] *::after {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
+}
+
+html.motion-paused .kinetic-row-left,
+html.motion-paused .kinetic-row-right,
+html.motion-paused .animate-pulse {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

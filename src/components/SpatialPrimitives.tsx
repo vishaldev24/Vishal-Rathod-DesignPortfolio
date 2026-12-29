@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
-import { Accessibility, Compass, Home, Layers, Mail, Moon, Sun, Wrench, X } from 'lucide-react';
+import { Accessibility, Compass, Home, Layers, Mail, Moon, Pause, Play, Sun, Wrench, X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { PROFILE } from '../data/portfolio';
 
@@ -167,8 +167,17 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, setEnhanceOpen } =
-    useWalkthrough();
+  const {
+    theme,
+    toggleTheme,
+    motionPaused,
+    toggleMotionPaused,
+    scrollProgress,
+    activeChapter,
+    scrollTo,
+    t,
+    setEnhanceOpen,
+  } = useWalkthrough();
   const items = [
     { id: 'hero', label: t.navIndex },
     { id: 'origin', label: t.navOrigin },
@@ -241,8 +250,28 @@ export const SpatialNav: React.FC = () => {
           ))}
         </div>
 
-        {/* Right Controls: Enhance/Accessibility/Translate + Light/Dark Circle Wipe */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Controls: Pause Motion + Enhance/Accessibility/Translate + Light/Dark Circle Wipe */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={motionPaused}
+            aria-label="Pause motion"
+            onClick={toggleMotionPaused}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors hover:border-[var(--accent)]"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: motionPaused ? 'var(--accent)' : 'var(--border)',
+              color: 'var(--fg)',
+            }}
+          >
+            {motionPaused ? (
+              <Play className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            ) : (
+              <Pause className="w-4 h-4 shrink-0 opacity-80" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">Pause motion</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setEnhanceOpen(true)}
@@ -254,7 +283,7 @@ export const SpatialNav: React.FC = () => {
               color: 'var(--fg)',
             }}
           >
-            <Accessibility className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+            <Accessibility className="w-4 h-4" style={{ color: 'var(--accent)' }} aria-hidden="true" />
             <span className="hidden sm:inline">{t.enhanceBtn}</span>
           </button>
 
@@ -274,12 +303,12 @@ export const SpatialNav: React.FC = () => {
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />
+                <Sun className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} aria-hidden="true" />
                 <span className="hidden sm:inline">{t.lightLabel}</span>
               </>
             ) : (
               <>
-                <Moon className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} />
+                <Moon className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} aria-hidden="true" />
                 <span className="hidden sm:inline">{t.darkLabel}</span>
               </>
             )}

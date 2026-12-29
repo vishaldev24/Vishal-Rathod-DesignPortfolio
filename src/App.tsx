@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { WalkthroughProvider } from './context/WalkthroughContext';
 import { DepthDots, MobileChapterDock, SpatialNav, ToastStack } from './components/SpatialPrimitives';
 import { AccessibilityPanel } from './components/AccessibilityPanel';
@@ -39,23 +40,25 @@ const Deferred3DStage: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <WalkthroughProvider>
-      <Deferred3DStage />
-      <DepthDots />
-      <SpatialNav />
-      <AccessibilityPanel />
+    <MotionConfig reducedMotion="user">
+      <WalkthroughProvider>
+        <Deferred3DStage />
+        <DepthDots />
+        <SpatialNav />
+        <AccessibilityPanel />
 
-      <main className="relative z-10 pb-24 md:pb-0">
-        <Hero3D />
-        <OriginWalkthrough3D />
-        <WorkOrbit3D />
-        <CraftLab3D />
-        <ContactBay3D />
-      </main>
+        <main className="relative z-10 pb-24 md:pb-0">
+          <Hero3D />
+          <OriginWalkthrough3D />
+          <WorkOrbit3D />
+          <CraftLab3D />
+          <ContactBay3D />
+        </main>
 
-      <MobileChapterDock />
-      <ToastStack />
-    </WalkthroughProvider>
+        <MobileChapterDock />
+        <ToastStack />
+      </WalkthroughProvider>
+    </MotionConfig>
   );
 };
 
