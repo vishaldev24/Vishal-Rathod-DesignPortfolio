@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
@@ -167,7 +167,10 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo } = useWalkthrough();
+  const { theme, toggleTheme, scrollProgressRef, subscribeScrollProgress, activeChapter, scrollTo } =
+    useWalkthrough();
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const degreeTextRef = useRef<HTMLSpanElement>(null);
   const items = [
     { id: 'hero', label: 'INDEX' },
     { id: 'origin', label: 'ORIGIN' },
@@ -175,14 +178,34 @@ export const SpatialNav: React.FC = () => {
     { id: 'craft', label: 'CRAFT' },
     { id: 'contact', label: 'CONNECT' },
   ];
-  const deg = Math.round(scrollProgress * 360);
+  const initialProgress = scrollProgressRef.current;
+  const initialDeg = Math.round(initialProgress * 360);
+  const lastDegRef = useRef(initialDeg);
+  lastDegRef.current = initialDeg;
+
+  useEffect(() => {
+    const applyProgress = (progress: number) => {
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+      const deg = Math.round(progress * 360);
+      if (degreeTextRef.current && deg !== lastDegRef.current) {
+        lastDegRef.current = deg;
+        degreeTextRef.current.textContent = `360° · ${String(deg).padStart(3, '0')}°`;
+      }
+    };
+
+    applyProgress(scrollProgressRef.current);
+    return subscribeScrollProgress(applyProgress);
+  }, [scrollProgressRef, subscribeScrollProgress]);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
       <div className="h-[2.5px] w-full" style={{ backgroundColor: 'var(--border)' }}>
         <div
+          ref={progressBarRef}
           className="h-full origin-left bg-gradient-to-r from-[#18B8D8] via-[#8B5CF6] to-[#F5C451]"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          style={{ transform: `scaleX(${initialProgress})` }}
         />
       </div>
 
@@ -209,10 +232,11 @@ export const SpatialNav: React.FC = () => {
             {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
           </span>
           <span
+            ref={degreeTextRef}
             className="hidden sm:inline font-mono text-[10px] tracking-widest border-l pl-2.5"
             style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}
           >
-            360° · {String(deg).padStart(3, '0')}°
+            360° · {String(initialDeg).padStart(3, '0')}°
           </span>
         </button>
 

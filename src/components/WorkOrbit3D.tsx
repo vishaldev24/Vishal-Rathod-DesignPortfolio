@@ -11,8 +11,7 @@ export const WorkOrbit3D: React.FC = () => {
     activeProject,
     activeProjectIndex,
     setActiveProjectIndex,
-    phoneOrbitOffset,
-    setPhoneOrbitOffset,
+    phoneOrbitOffsetRef,
     drawerProject,
     setDrawerProject,
   } = useWalkthrough();
@@ -145,12 +144,12 @@ export const WorkOrbit3D: React.FC = () => {
         <div
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            dragRef.current = { on: true, startX: e.clientX, startAngle: phoneOrbitOffset };
+            dragRef.current = { on: true, startX: e.clientX, startAngle: phoneOrbitOffsetRef.current };
           }}
           onPointerMove={(e) => {
             if (!dragRef.current.on) return;
             const dx = e.clientX - dragRef.current.startX;
-            setPhoneOrbitOffset(dragRef.current.startAngle + dx * 0.012);
+            phoneOrbitOffsetRef.current = dragRef.current.startAngle + dx * 0.012;
           }}
           onPointerUp={() => { dragRef.current.on = false; }}
           onPointerCancel={() => { dragRef.current.on = false; }}
