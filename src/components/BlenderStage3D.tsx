@@ -400,21 +400,75 @@ const BlenderCubeSculpture: React.FC = () => {
 const BlenderPhoneShowcase: React.FC = () => {
   const { scene } = useGLTF('/models/spatial_phone.glb');
   const groupRef = useRef<THREE.Group>(null);
-  const { activeProjectIndex, phoneOrbitOffset, isMobile, reducedMotion } = useWalkthrough();
+  const { activeChapter, activeProjectIndex, phoneOrbitOffset, isMobile, reducedMotion } = useWalkthrough();
 
-  const textures = useMemo(() => PROJECTS.map((p) => buildProjectScreenTexture(p)), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
-
-  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
+  const textureCacheRef = useRef<Map<number, THREE.CanvasTexture>>(new Map());
+  const screenMaterialRef = useRef<THREE.MeshBasicMaterial | null>(null);
+  const [isWorkVisible, setIsWorkVisible] = useState(false);
 
   useEffect(() => {
-    const tex = textures[activeProjectIndex];
+    const workEl = document.getElementById('work');
+    if (!workEl) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsWorkVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsWorkVisible(entry.isIntersecting);
+        }
+      },
+      { rootMargin: '200px 0px', threshold: 0 }
+    );
+    observer.observe(workEl);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const material = new THREE.MeshBasicMaterial({ toneMapped: false });
+    screenMaterialRef.current = material;
     cloned.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh && obj.name === 'ScreenPlane') {
-        (obj as THREE.Mesh).material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+        (obj as THREE.Mesh).material = material;
       }
     });
-  }, [cloned, textures, activeProjectIndex]);
+    return () => {
+      screenMaterialRef.current = null;
+      material.dispose();
+    };
+  }, [cloned]);
+
+  useEffect(() => {
+    const cache = textureCacheRef.current;
+    return () => {
+      cache.forEach((tex) => tex.dispose());
+      cache.clear();
+    };
+  }, []);
+
+  const isWorkActive = isWorkVisible || activeChapter === 3 || activeProjectIndex !== 0;
+
+  useEffect(() => {
+    if (!isWorkActive) return;
+    const material = screenMaterialRef.current;
+    if (!material) return;
+    const project = PROJECTS[activeProjectIndex];
+    if (!project) return;
+
+    let tex = textureCacheRef.current.get(activeProjectIndex);
+    if (!tex) {
+      tex = buildProjectScreenTexture(project);
+      textureCacheRef.current.set(activeProjectIndex, tex);
+    }
+    if (material.map !== tex) {
+      material.map = tex;
+      material.needsUpdate = true;
+    }
+  }, [cloned, isWorkActive, activeProjectIndex]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
