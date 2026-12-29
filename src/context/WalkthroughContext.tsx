@@ -3,10 +3,12 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS, type ProjectRecord } from '../data/portfolio';
+import { TRANSLATIONS, type LangCode, type UIStrings } from '../data/translations';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export type ThemeMode = 'dark' | 'light';
+export type CvdMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'grayscale';
 
 export interface ToastItem {
   id: string;
@@ -17,6 +19,26 @@ export interface ToastItem {
 interface WalkthroughValue {
   theme: ThemeMode;
   toggleTheme: (origin?: { x: number; y: number }) => void;
+  lang: LangCode;
+  setLang: (l: LangCode) => void;
+  t: UIStrings;
+  textScale: number;
+  setTextScale: (n: number) => void;
+  highContrast: boolean;
+  setHighContrast: (v: boolean) => void;
+  cvdMode: CvdMode;
+  setCvdMode: (m: CvdMode) => void;
+  dyslexia: boolean;
+  setDyslexia: (v: boolean) => void;
+  highlightLinks: boolean;
+  setHighlightLinks: (v: boolean) => void;
+  readingGuide: boolean;
+  setReadingGuide: (v: boolean) => void;
+  manualReduceMotion: boolean;
+  setManualReduceMotion: (v: boolean) => void;
+  resetEnhancements: () => void;
+  enhanceOpen: boolean;
+  setEnhanceOpen: (v: boolean) => void;
   scrollProgress: number;
   activeChapter: number;
   activeProjectIndex: number;
@@ -24,6 +46,10 @@ interface WalkthroughValue {
   activeProject: ProjectRecord;
   phoneOrbitOffset: number;
   setPhoneOrbitOffset: (rad: number) => void;
+  phoneAutoOrbit: boolean;
+  setPhoneAutoOrbit: (v: boolean) => void;
+  activeSkillIndex: number;
+  setActiveSkillIndex: (i: number) => void;
   drawerProject: ProjectRecord | null;
   setDrawerProject: (p: ProjectRecord | null) => void;
   reducedMotion: boolean;
@@ -46,7 +72,7 @@ const CHAPTER_IDS = ['hero', 'origin', 'work', 'craft', 'contact'];
 const THEME_STORAGE_KEY = 'vr-portfolio-theme';
 
 const getInitialTheme = (): ThemeMode => {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (stored === 'dark' || stored === 'light') {
@@ -55,43 +81,62 @@ const getInitialTheme = (): ThemeMode => {
   } catch {
     // Ignore storage access errors in restricted/private environments
   }
-  try {
-    if (
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-color-scheme: light)').matches
-    ) {
-      return 'light';
-    }
-  } catch {
-    // Ignore matchMedia errors
-  }
-  return 'dark';
+  return 'light';
 };
 
 export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Persist user theme choice (defaults cleanly to Light Mode when unset)
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [lang, setLang] = useState<LangCode>('en');
+  const [textScale, setTextScale] = useState(100);
+  const [highContrast, setHighContrast] = useState(false);
+  const [cvdMode, setCvdMode] = useState<CvdMode>('none');
+  const [dyslexia, setDyslexia] = useState(false);
+  const [highlightLinks, setHighlightLinks] = useState(false);
+  const [readingGuide, setReadingGuide] = useState(false);
+  const [manualReduceMotion, setManualReduceMotion] = useState(false);
+  const [enhanceOpen, setEnhanceOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState(1);
   const [activeProjectIndex, setActiveProjectIndexState] = useState(0);
   const [phoneOrbitOffset, setPhoneOrbitOffset] = useState(0);
+  const [phoneAutoOrbit, setPhoneAutoOrbit] = useState(false);
+  const [activeSkillIndex, setActiveSkillIndex] = useState(0);
   const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [osReducedMotion, setOsReducedMotion] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
 
+  const reducedMotion = osReducedMotion || manualReduceMotion;
+
+  // Apply root HTML attributes cleanly
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.lang = lang;
+    root.style.fontSize = `${(16 * textScale) / 100}px`;
+    root.dataset.highContrast = highContrast ? 'true' : 'false';
+    root.dataset.cvd = cvdMode;
+    root.dataset.dyslexia = dyslexia ? 'true' : 'false';
+    root.dataset.highlightLinks = highlightLinks ? 'true' : 'false';
+    root.dataset.reduceMotion = reducedMotion ? 'true' : 'false';
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore storage write errors in restricted/private environments
     }
-  }, [theme]);
+    const metaTheme = document.querySelectorAll('meta[name="theme-color"]');
+    metaTheme.forEach((m) => {
+      if (!m.getAttribute('media')) {
+        m.setAttribute('content', theme === 'dark' ? '#090B10' : '#F8F9FB');
+      }
+    });
+  }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncMotion = () => setReducedMotion(mq.matches);
+    const syncMotion = () => setOsReducedMotion(mq.matches);
     const syncSize = () => setIsMobile(window.innerWidth < 860);
     syncMotion();
     syncSize();
@@ -148,6 +193,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, [reducedMotion]);
 
+  // Preserve beloved circular ink-drop View Transition theme wipe
   const toggleTheme = useCallback(
     (origin?: { x: number; y: number }) => {
       const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
@@ -187,6 +233,17 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [theme, reducedMotion]
   );
 
+  const resetEnhancements = useCallback(() => {
+    setLang('en');
+    setTextScale(100);
+    setHighContrast(false);
+    setCvdMode('none');
+    setDyslexia(false);
+    setHighlightLinks(false);
+    setReadingGuide(false);
+    setManualReduceMotion(false);
+  }, []);
+
   const setActiveProjectIndex = useCallback((idx: number) => {
     setActiveProjectIndexState(((idx % PROJECTS.length) + PROJECTS.length) % PROJECTS.length);
   }, []);
@@ -215,6 +272,26 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       value={{
         theme,
         toggleTheme,
+        lang,
+        setLang,
+        t: TRANSLATIONS[lang],
+        textScale,
+        setTextScale,
+        highContrast,
+        setHighContrast,
+        cvdMode,
+        setCvdMode,
+        dyslexia,
+        setDyslexia,
+        highlightLinks,
+        setHighlightLinks,
+        readingGuide,
+        setReadingGuide,
+        manualReduceMotion,
+        setManualReduceMotion,
+        resetEnhancements,
+        enhanceOpen,
+        setEnhanceOpen,
         scrollProgress,
         activeChapter,
         activeProjectIndex,
@@ -222,6 +299,10 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         activeProject: PROJECTS[activeProjectIndex],
         phoneOrbitOffset,
         setPhoneOrbitOffset,
+        phoneAutoOrbit,
+        setPhoneAutoOrbit,
+        activeSkillIndex,
+        setActiveSkillIndex,
         drawerProject,
         setDrawerProject,
         reducedMotion,
