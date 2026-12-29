@@ -4,69 +4,81 @@
 
 :root {
   /* Paper Light Mode (Default — WCAG 2.2 AA+ verified contrast >= 4.5:1) */
-  --bg: #F8F9FB;
-  --surface: #EEF0F4;
-  --surface-elevated: #FFFFFF;
+  --bg: #f8f9fb;
+  --surface: #eef0f4;
+  --surface-elevated: #ffffff;
   --border: rgba(14, 17, 23, 0.16);
-  --fg: #0E1117;             /* ~18.5:1 on #FFFFFF */
-  --muted: #434A59;          /* ~8.8:1 on #FFFFFF */
-  --accent: #006E8B;         /* ~5.8:1 on #FFFFFF */
-  --accent-fg: #FFFFFF;      /* ~5.8:1 on #006E8B */
-  --accent-violet: #6222C4;  /* ~7.8:1 on #FFFFFF */
-  --accent-gold: #8A5A00;    /* ~5.5:1 on #FFFFFF */
-  --accent-success: #046C4E; /* ~6.3:1 on #FFFFFF */
+  --fg: #0e1117; /* ~18.5:1 on #FFFFFF */
+  --muted: #434a59; /* ~8.8:1 on #FFFFFF */
+  --accent: #006e8b; /* ~5.8:1 on #FFFFFF */
+  --accent-fg: #ffffff; /* ~5.8:1 on #006E8B */
+  --accent-violet: #6222c4; /* ~7.8:1 on #FFFFFF */
+  --accent-gold: #8a5a00; /* ~5.5:1 on #FFFFFF */
+  --accent-success: #046c4e; /* ~6.3:1 on #FFFFFF */
   --grid: rgba(14, 17, 23, 0.055);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
-  --font-display: 'Space Grotesk', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif;
-  --font-body: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif;
+  --font-display:
+    'Space Grotesk', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil',
+    'Noto Sans Kannada', system-ui, sans-serif;
+  --font-body:
+    'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada',
+    system-ui, sans-serif;
 }
 
 html.dark {
   /* Obsidian Dark Mode — WCAG 2.2 AA+ verified contrast >= 4.5:1 */
-  --bg: #090B10;
+  --bg: #090b10;
   --surface: #121620;
-  --surface-elevated: #181D2A;
+  --surface-elevated: #181d2a;
   --border: rgba(244, 246, 250, 0.16);
-  --fg: #F4F6FA;             /* ~17.5:1 on #090B10 */
-  --muted: #B6BED0;          /* ~9.4:1 on #090B10 */
-  --accent: #2AD1F0;         /* ~10.8:1 on #090B10 */
-  --accent-fg: #070A0F;      /* ~10.8:1 on #2AD1F0 */
-  --accent-violet: #B69DFF;  /* ~8.3:1 on #090B10 */
-  --accent-gold: #F8CC5B;    /* ~12.4:1 on #090B10 */
-  --accent-success: #34D399; /* ~9.9:1 on #090B10 */
+  --fg: #f4f6fa; /* ~17.5:1 on #090B10 */
+  --muted: #b6bed0; /* ~9.4:1 on #090B10 */
+  --accent: #2ad1f0; /* ~10.8:1 on #090B10 */
+  --accent-fg: #070a0f; /* ~10.8:1 on #2AD1F0 */
+  --accent-violet: #b69dff; /* ~8.3:1 on #090B10 */
+  --accent-gold: #f8cc5b; /* ~12.4:1 on #090B10 */
+  --accent-success: #34d399; /* ~9.9:1 on #090B10 */
   --grid: rgba(42, 209, 240, 0.06);
 }
 
 /* High Contrast Accessibility Override */
 html[data-high-contrast='true'] {
-  --bg: #FFFFFF;
-  --surface: #FFFFFF;
-  --surface-elevated: #FFFFFF;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
   --border: #000000;
   --fg: #000000;
   --muted: #111111;
-  --accent: #004A6E;
-  --accent-violet: #3B0086;
-  --accent-gold: #5C3D00;
+  --accent: #004a6e;
+  --accent-violet: #3b0086;
+  --accent-gold: #5c3d00;
 }
 html.dark[data-high-contrast='true'] {
   --bg: #000000;
   --surface: #000000;
-  --surface-elevated: #0A0A0A;
-  --border: #FFFFFF;
-  --fg: #FFFFFF;
-  --muted: #F0F0F0;
-  --accent: #5EEAFF;
-  --accent-violet: #D8B4FE;
-  --accent-gold: #FFE066;
+  --surface-elevated: #0a0a0a;
+  --border: #ffffff;
+  --fg: #ffffff;
+  --muted: #f0f0f0;
+  --accent: #5eeaff;
+  --accent-violet: #d8b4fe;
+  --accent-gold: #ffe066;
 }
 
 /* Color-Blindness Vision Filters (backed by SVG feColorMatrix) */
-html[data-cvd='deuteranopia'] { filter: url(#cvd-deuteranopia); }
-html[data-cvd='protanopia'] { filter: url(#cvd-protanopia); }
-html[data-cvd='tritanopia'] { filter: url(#cvd-tritanopia); }
-html[data-cvd='grayscale'] { filter: grayscale(100%) contrast(1.06); }
+html[data-cvd='deuteranopia'] {
+  filter: url(#cvd-deuteranopia);
+}
+html[data-cvd='protanopia'] {
+  filter: url(#cvd-protanopia);
+}
+html[data-cvd='tritanopia'] {
+  filter: url(#cvd-tritanopia);
+}
+html[data-cvd='grayscale'] {
+  filter: grayscale(100%) contrast(1.06);
+}
 
 /* Dyslexia-Friendly Reading Mode */
 html[data-dyslexia='true'] body {
@@ -110,7 +122,12 @@ body {
 }
 
 /* Crisp Global Typographic Scale H1-H6 */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-display);
   color: var(--fg);
   margin: 0;
@@ -165,12 +182,20 @@ p {
 
 /* Smooth Kinetic Type Marquee Rows */
 @keyframes marqueeLeft {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 @keyframes marqueeRight {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0%); }
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
 }
 .kinetic-row-left {
   display: flex;
@@ -230,7 +255,10 @@ html[data-reduce-motion='true'] *::after {
     inset 0 -1px 1px rgba(14, 17, 23, 0.06),
     0 10px 26px -10px rgba(14, 17, 23, 0.16),
     0 2px 6px rgba(14, 17, 23, 0.05);
-  transition: transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
 }
 .liquid-glass-pill::before {
   content: '';
@@ -285,8 +313,14 @@ html.dark .liquid-glass-pill:hover {
 
 /* Jelly panel glossy liquid sweep */
 @keyframes jellySheen {
-  0% { transform: translateX(-115%) skewX(-18deg); opacity: 0.75; }
-  100% { transform: translateX(160%) skewX(-18deg); opacity: 0; }
+  0% {
+    transform: translateX(-115%) skewX(-18deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(160%) skewX(-18deg);
+    opacity: 0;
+  }
 }
 .jelly-sheen {
   animation: jellySheen 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -294,8 +328,12 @@ html.dark .liquid-glass-pill:hover {
 
 /* Auto-slide progress ring sweep */
 @keyframes lensProgress {
-  0% { stroke-dashoffset: 100.5; }
-  100% { stroke-dashoffset: 0; }
+  0% {
+    stroke-dashoffset: 100.5;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
 }
 .lens-progress-ring {
   animation: lensProgress 3s linear forwards;
@@ -303,20 +341,20 @@ html.dark .liquid-glass-pill:hover {
 
 /* Studio lens carousel curved progressive blur masks */
 .lens-blur-mask-left {
-  -webkit-mask-image: linear-gradient(to left, transparent 4%, rgba(0,0,0,0.45) 30%, black 72%);
-  mask-image: linear-gradient(to left, transparent 4%, rgba(0,0,0,0.45) 30%, black 72%);
+  -webkit-mask-image: linear-gradient(to left, transparent 4%, rgba(0, 0, 0, 0.45) 30%, black 72%);
+  mask-image: linear-gradient(to left, transparent 4%, rgba(0, 0, 0, 0.45) 30%, black 72%);
 }
 .lens-blur-mask-right {
-  -webkit-mask-image: linear-gradient(to right, transparent 4%, rgba(0,0,0,0.45) 30%, black 72%);
-  mask-image: linear-gradient(to right, transparent 4%, rgba(0,0,0,0.45) 30%, black 72%);
+  -webkit-mask-image: linear-gradient(to right, transparent 4%, rgba(0, 0, 0, 0.45) 30%, black 72%);
+  mask-image: linear-gradient(to right, transparent 4%, rgba(0, 0, 0, 0.45) 30%, black 72%);
 }
 
 /* Subtle rounded dark edge fade inside curved panoramic cards */
 .lens-vignette-left {
-  background: linear-gradient(to left, rgba(0,0,0,0) 40%, rgba(10,12,18,0.34) 100%);
+  background: linear-gradient(to left, rgba(0, 0, 0, 0) 40%, rgba(10, 12, 18, 0.34) 100%);
 }
 .lens-vignette-right {
-  background: linear-gradient(to right, rgba(0,0,0,0) 40%, rgba(10,12,18,0.34) 100%);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 40%, rgba(10, 12, 18, 0.34) 100%);
 }
 
 /* View Transition Circular Ink-Drop Theme Wipe */
@@ -325,8 +363,12 @@ html.dark .liquid-glass-pill:hover {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) { z-index: 9999; }
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
 
 :focus-visible {
   outline: 2.5px solid var(--accent);

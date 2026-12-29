@@ -48,7 +48,8 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#F24E1E',
-    working: 'Build structured screens, interactive flows, component variants, and clean Dev Mode handoff files.',
+    working:
+      'Build structured screens, interactive flows, component variants, and clean Dev Mode handoff files.',
   },
   {
     name: 'FigJam',
@@ -56,7 +57,8 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/figma/A259FF',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#7C3AED',
-    working: 'Map user journeys, run synthesis workshops, and align product assumptions visually before UI starts.',
+    working:
+      'Map user journeys, run synthesis workshops, and align product assumptions visually before UI starts.',
   },
   {
     name: 'Variables',
@@ -64,7 +66,8 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/figma/0ACF83',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#007796',
-    working: 'Maintain semantic color, spacing, and mode tokens — 62 variables & 2,244+ bindings in Repairo.',
+    working:
+      'Maintain semantic color, spacing, and mode tokens — 62 variables & 2,244+ bindings in Repairo.',
   },
   {
     name: 'Auto Layout',
@@ -72,25 +75,29 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/figma/1ABCFE',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#0284C7',
-    working: 'Structure responsive frames that resize reliably across small Android phones and wide desktops.',
+    working:
+      'Structure responsive frames that resize reliably across small Android phones and wide desktops.',
   },
   {
     name: 'User Flows',
     icon: Workflow,
     color: '#6D28D9',
-    working: 'Chart happy paths, dropouts, and recovery paths so engineers never guess missing states.',
+    working:
+      'Chart happy paths, dropouts, and recovery paths so engineers never guess missing states.',
   },
   {
     name: 'Interviews',
     icon: Users,
     color: '#6D28D9',
-    working: 'Listen for real distrust and friction — like the Aurakshan pivot away from passive tracking.',
+    working:
+      'Listen for real distrust and friction — like the Aurakshan pivot away from passive tracking.',
   },
   {
     name: 'Edge States',
     icon: Layers,
     color: '#6D28D9',
-    working: 'Design empty, offline, loading, and plain-language error screens first, inspired by QA roots.',
+    working:
+      'Design empty, offline, loading, and plain-language error screens first, inspired by QA roots.',
   },
   {
     name: 'WCAG 2.2 AA',
@@ -99,7 +106,8 @@ const SKILLS: SkillItem[] = [
     faviconUrl: 'https://www.google.com/s2/favicons?domain=w3.org&sz=64',
     invertInDark: true,
     color: '#047857',
-    working: 'Verify color contrast (4.5:1+), 44px minimum touch targets, keyboard focus rings, and clear labels.',
+    working:
+      'Verify color contrast (4.5:1+), 44px minimum touch targets, keyboard focus rings, and clear labels.',
   },
   {
     name: 'Root-Cause QA',
@@ -113,7 +121,8 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/lighthouse/F44B21',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.chrome.com&sz=64',
     color: '#D9461E',
-    working: 'Audit real rendered builds for performance and accessibility — e.g. 98/100 A11y on Aurakshan.',
+    working:
+      'Audit real rendered builds for performance and accessibility — e.g. 98/100 A11y on Aurakshan.',
   },
   {
     name: 'Maze Testing',
@@ -160,7 +169,8 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/jira/0052CC',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=atlassian.com&sz=64',
     color: '#0052CC',
-    working: 'Track bug triage tickets (like QA-01 to QA-06), sprint priorities, and design QA reviews.',
+    working:
+      'Track bug triage tickets (like QA-01 to QA-06), sprint priorities, and design QA reviews.',
   },
   {
     name: 'GitHub',
@@ -178,7 +188,8 @@ const SKILLS: SkillItem[] = [
     faviconUrl: 'https://www.google.com/s2/favicons?domain=vercel.com&sz=64',
     invertInDark: true,
     color: '#0E1117',
-    working: 'Deploy live browser prototypes fast so ideas can be tested directly on real mobile devices.',
+    working:
+      'Deploy live browser prototypes fast so ideas can be tested directly on real mobile devices.',
   },
   {
     name: 'Claude AI',
@@ -186,7 +197,8 @@ const SKILLS: SkillItem[] = [
     iconUrl: 'https://cdn.simpleicons.org/claude/D97757',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=claude.ai&sz=64',
     color: '#B4532E',
-    working: 'Direct code generation and critique while I own product decisions, layout, and QA verification.',
+    working:
+      'Direct code generation and critique while I own product decisions, layout, and QA verification.',
   },
   {
     name: 'Lovable',
@@ -209,7 +221,8 @@ const SkillBrandIcon: React.FC<{
   );
 
   const Icon = skill.icon;
-  const imgSrc = stage === 'primary' ? skill.iconUrl : stage === 'favicon' ? skill.faviconUrl : undefined;
+  const imgSrc =
+    stage === 'primary' ? skill.iconUrl : stage === 'favicon' ? skill.faviconUrl : undefined;
 
   if (stage === 'lucide' || !imgSrc) {
     return (
@@ -236,8 +249,8 @@ const SkillBrandIcon: React.FC<{
         invertOnFilled
           ? 'brightness-0 invert'
           : darkMode && skill.invertInDark
-          ? 'brightness-0 invert'
-          : ''
+            ? 'brightness-0 invert'
+            : ''
       }`}
     />
   );
@@ -325,7 +338,10 @@ export const CraftLab3D: React.FC = () => {
                 }}
               >
                 <SkillBrandIcon skill={sk} sizeClass="w-5 h-5" darkMode={darkMode} />
-                <span className="text-sm font-bold whitespace-nowrap" style={{ color: 'var(--fg)' }}>
+                <span
+                  className="text-sm font-bold whitespace-nowrap"
+                  style={{ color: 'var(--fg)' }}
+                >
                   {sk.name}
                 </span>
               </motion.button>
@@ -406,7 +422,9 @@ export const CraftLab3D: React.FC = () => {
                     }}
                   >
                     <SkillBrandIcon skill={sk} sizeClass="w-4 h-4" darkMode={darkMode} />
-                    <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate">{sk.name}</span>
+                    <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate">
+                      {sk.name}
+                    </span>
                   </button>
                 );
               })}
@@ -494,7 +512,10 @@ export const CraftLab3D: React.FC = () => {
               >
                 WCAG AA+ Contrast Verified
               </div>
-              <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent-success)' }}>
+              <span
+                className="font-mono text-xs font-semibold"
+                style={{ color: 'var(--accent-success)' }}
+              >
                 ✓ Ready for handoff
               </span>
             </div>
@@ -536,7 +557,10 @@ export const CraftLab3D: React.FC = () => {
           </div>
 
           {/* Responsive Interactive Tool Stack Fan (arc spring on toggle/hover, clean wrapping grid on narrow mobile) */}
-          <div className="pt-3 border-t flex flex-col gap-3" style={{ borderColor: 'var(--border)' }}>
+          <div
+            className="pt-3 border-t flex flex-col gap-3"
+            style={{ borderColor: 'var(--border)' }}
+          >
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
@@ -552,7 +576,10 @@ export const CraftLab3D: React.FC = () => {
                 <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
                 <span>{fanOpen ? 'Collapse Tool Fan' : 'Fan Out Core Tool Stack (10)'}</span>
               </button>
-              <span className="hidden sm:inline font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
+              <span
+                className="hidden sm:inline font-mono text-[10px]"
+                style={{ color: 'var(--muted)' }}
+              >
                 Tap any icon to inspect
               </span>
             </div>

@@ -1,6 +1,11 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { WalkthroughProvider } from './context/WalkthroughContext';
-import { DepthDots, MobileChapterDock, SpatialNav, ToastStack } from './components/SpatialPrimitives';
+import {
+  DepthDots,
+  MobileChapterDock,
+  SpatialNav,
+  ToastStack,
+} from './components/SpatialPrimitives';
 import { AccessibilityPanel } from './components/AccessibilityPanel';
 import { Hero3D } from './components/Hero3D';
 import { OriginWalkthrough3D } from './components/OriginWalkthrough3D';

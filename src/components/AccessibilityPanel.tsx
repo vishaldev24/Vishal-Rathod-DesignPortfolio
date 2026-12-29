@@ -135,7 +135,10 @@ export const AccessibilityPanel: React.FC = () => {
                     color: 'var(--fg)',
                   }}
                 >
-                  <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--border)' }}>
+                  <div
+                    className="flex items-center justify-between border-b pb-4"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
                     <div>
                       <h2 className="text-xl font-bold">{t.a11yTitle}</h2>
                       <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
@@ -155,7 +158,10 @@ export const AccessibilityPanel: React.FC = () => {
 
                   {/* Language Switcher (7 Languages) */}
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--accent)' }}>
+                    <div
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
                       <Globe className="w-4 h-4" />
                       {t.a11yLang}
                     </div>
@@ -177,7 +183,9 @@ export const AccessibilityPanel: React.FC = () => {
                             }}
                           >
                             <div className="text-sm font-semibold">{l.native}</div>
-                            <div className="text-xs" style={{ color: 'var(--muted)' }}>{l.label}</div>
+                            <div className="text-xs" style={{ color: 'var(--muted)' }}>
+                              {l.label}
+                            </div>
                           </button>
                         );
                       })}
@@ -186,7 +194,10 @@ export const AccessibilityPanel: React.FC = () => {
 
                   {/* Text Size Scale */}
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--accent)' }}>
+                    <div
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
                       <Type className="w-4 h-4" />
                       {t.a11yTextSize} ({textScale}%)
                     </div>
@@ -214,7 +225,10 @@ export const AccessibilityPanel: React.FC = () => {
 
                   {/* Color-Blindness Filters */}
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--accent)' }}>
+                    <div
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
                       <Eye className="w-4 h-4" />
                       {t.a11yVision}
                     </div>
@@ -245,7 +259,11 @@ export const AccessibilityPanel: React.FC = () => {
                     {[
                       { label: t.a11yHighContrast, val: highContrast, set: setHighContrast },
                       { label: t.a11yDyslexia, val: dyslexia, set: setDyslexia },
-                      { label: t.a11yReduceMotion, val: manualReduceMotion, set: setManualReduceMotion },
+                      {
+                        label: t.a11yReduceMotion,
+                        val: manualReduceMotion,
+                        set: setManualReduceMotion,
+                      },
                       { label: t.a11yLinks, val: highlightLinks, set: setHighlightLinks },
                       { label: t.a11yReadingGuide, val: readingGuide, set: setReadingGuide },
                     ].map((row) => (

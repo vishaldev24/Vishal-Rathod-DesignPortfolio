@@ -67,7 +67,10 @@ export const DepthDots: React.FC = () => {
     []
   );
   return (
-    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-35" aria-hidden="true">
+    <div
+      className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-35"
+      aria-hidden="true"
+    >
       {dots.map((d, i) => (
         <span
           key={i}
@@ -145,7 +148,10 @@ export const ToastStack: React.FC = () => {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold leading-snug">{t.title}</p>
               {t.detail && (
-                <p className="font-mono text-[11px] mt-0.5 truncate" style={{ color: 'var(--muted)' }}>
+                <p
+                  className="font-mono text-[11px] mt-0.5 truncate"
+                  style={{ color: 'var(--muted)' }}
+                >
                   {t.detail}
                 </p>
               )}
@@ -333,7 +339,9 @@ export const MobileChapterDock: React.FC = () => {
                 />
               )}
               <Icon className="w-4 h-4 relative z-10" />
-              <span className="relative z-10 leading-none truncate max-w-full">{ch.label.split(' ')[0]}</span>
+              <span className="relative z-10 leading-none truncate max-w-full">
+                {ch.label.split(' ')[0]}
+              </span>
             </button>
           );
         })}

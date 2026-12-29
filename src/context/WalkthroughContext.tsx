@@ -148,7 +148,8 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       let curr = 1;
       for (let i = 0; i < CHAPTER_IDS.length; i++) {
-        const el = document.getElementById(CHAPTER_IDS[i]);
+        const chapterId = CHAPTER_IDS[i];
+        const el = chapterId ? document.getElementById(chapterId) : null;
         if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.44) {
           curr = i + 1;
         }
@@ -260,6 +261,11 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     else el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const activeProject = PROJECTS[activeProjectIndex] ?? PROJECTS[0];
+  if (!activeProject) {
+    throw new Error('PROJECTS must contain at least one project');
+  }
+
   return (
     <WalkthroughContext.Provider
       value={{
@@ -289,7 +295,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         activeChapter,
         activeProjectIndex,
         setActiveProjectIndex,
-        activeProject: PROJECTS[activeProjectIndex],
+        activeProject,
         phoneOrbitOffset,
         setPhoneOrbitOffset,
         phoneAutoOrbit,

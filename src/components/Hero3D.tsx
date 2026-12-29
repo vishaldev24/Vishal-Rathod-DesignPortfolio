@@ -61,7 +61,10 @@ export const Hero3D: React.FC = () => {
             borderColor: 'var(--border)',
           }}
         >
-          <span className="h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--accent)' }} />
+          <span
+            className="h-2 w-2 rounded-full animate-pulse"
+            style={{ backgroundColor: 'var(--accent)' }}
+          />
           <span className="font-mono text-xs tracking-[0.08em] uppercase font-semibold">
             {t.available} · {PROFILE.location}
           </span>
@@ -132,7 +135,12 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>QA Impact</span>
+                <span
+                  className="font-mono text-[11px] font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  QA Impact
+                </span>
                 <ShieldCheck className="w-4 h-4" style={{ color: 'var(--accent)' }} />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">30% → 10%</div>
@@ -161,7 +169,12 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-violet)' }}>Repairo</span>
+                <span
+                  className="font-mono text-[11px] font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--accent-violet)' }}
+                >
+                  Repairo
+                </span>
                 <Layers className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">85 Screens</div>
@@ -173,7 +186,10 @@ export const Hero3D: React.FC = () => {
         </div>
 
         {/* Center clear viewport spotlight for Blender 4.5 3D Avatar Medallion */}
-        <div className="lg:col-span-6 h-[290px] sm:h-[340px] lg:h-[400px] pointer-events-none" aria-hidden="true" />
+        <div
+          className="lg:col-span-6 h-[290px] sm:h-[340px] lg:h-[400px] pointer-events-none"
+          aria-hidden="true"
+        />
 
         {/* Right Floating 3D UI Cards */}
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-end">
@@ -195,7 +211,10 @@ export const Hero3D: React.FC = () => {
                 borderColor: 'rgba(245,196,81,0.42)',
               }}
             >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--accent-gold)' }}>
+              <div
+                className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5"
+                style={{ color: 'var(--accent-gold)' }}
+              >
                 Aurakshan · A11y
               </div>
               <div className="text-2xl font-extrabold tracking-tight">98 / 100</div>
@@ -223,7 +242,10 @@ export const Hero3D: React.FC = () => {
                 borderColor: 'var(--border)',
               }}
             >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--accent)' }}>
+              <div
+                className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5"
+                style={{ color: 'var(--accent)' }}
+              >
                 Portfolio Scope
               </div>
               <div className="text-2xl font-extrabold tracking-tight">7 Projects</div>
@@ -245,7 +267,10 @@ export const Hero3D: React.FC = () => {
           }}
         >
           <div className="max-w-[660px]">
-            <span className="font-mono text-xs font-semibold tracking-[0.12em] uppercase block mb-2" style={{ color: 'var(--accent)' }}>
+            <span
+              className="font-mono text-xs font-semibold tracking-[0.12em] uppercase block mb-2"
+              style={{ color: 'var(--accent)' }}
+            >
               {PROFILE.roleTitle} · {PROFILE.ratio}
             </span>
             <h1 className="mb-3">{t.heroHeadline}</h1>
@@ -284,7 +309,11 @@ export const Hero3D: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-full border font-mono text-xs font-semibold px-5 py-3.5 hover:border-[var(--accent)] transition-colors"
               style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+              {copied ? (
+                <Check className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <Copy className="w-4 h-4" />
+              )}
               {copied ? t.copied : t.copyEmail}
             </button>
           </div>

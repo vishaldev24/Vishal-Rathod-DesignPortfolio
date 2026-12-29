@@ -192,7 +192,8 @@ export const PROJECTS: ProjectRecord[] = [
       'Conventional feeds optimize for passive scrolling and badge urgency instead of user wellbeing or original intent.',
     solution:
       'Elevated Shield controls out of buried settings into primary navigation alongside natural session boundaries and reduced-motion states.',
-    impact: '20+ mobile-first screens and 80+ reusable Figma components with documented spacing scales.',
+    impact:
+      '20+ mobile-first screens and 80+ reusable Figma components with documented spacing scales.',
     skills: ['Product Strategy', 'Design System', 'Mobile-First UI', 'Documented Pivot'],
     coverImage: '/assets/tarang-home.png',
     caseStudyUrl: 'https://tarang-case-study.vercel.app',
@@ -285,8 +286,14 @@ export const PROJECTS: ProjectRecord[] = [
       'Standard 2D maps flatten the everyday character, scale, and landmarks of smaller Indian towns.',
     solution:
       'Guided an explorable browser concept highlighting real local landmarks, road corridors, and simplified mobile touch controls.',
-    impact: 'Live interactive experiment showcasing creative direction and product QA. Code built with AI assistance.',
-    skills: ['Creative Direction', 'Spatial UX Ideas', 'Mobile Controls QA', 'AI-Assisted Prototyping'],
+    impact:
+      'Live interactive experiment showcasing creative direction and product QA. Code built with AI assistance.',
+    skills: [
+      'Creative Direction',
+      'Spatial UX Ideas',
+      'Mobile Controls QA',
+      'AI-Assisted Prototyping',
+    ],
     prototypeUrl: 'https://zhb-gta.vercel.app',
     githubUrl: 'https://github.com/vishaldev24/zhb-gta',
     accent: '#FB923C',

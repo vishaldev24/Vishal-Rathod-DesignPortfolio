@@ -82,10 +82,12 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     copyEmail: 'Copy Email',
     copied: 'Copied',
     originTitle: 'Quality Systems → Digital Products',
-    originSub: 'Scroll through every chapter from civil engineering & QA leadership into product design.',
+    originSub:
+      'Scroll through every chapter from civil engineering & QA leadership into product design.',
     projectsEyebrow: '03 / 05 · SELECTED WORK',
     projectsTitle: 'Projects & Case Studies',
-    projectsSub: 'Clean editorial breakdown of all 7 works. Select any project to inspect it on the framed 3D stage.',
+    projectsSub:
+      'Clean editorial breakdown of all 7 works. Select any project to inspect it on the framed 3D stage.',
     filterAll: 'All',
     filterUx: 'UX Hands-On',
     filterAi: 'AI-Directed',
@@ -95,7 +97,8 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     liveLink: 'Open Live',
     skillsEyebrow: '04 / 05 · CAPABILITIES & CRAFT',
     skillsTitle: 'Skills & Working System',
-    skillsSub: 'No fake percentage bars — clear capability pillars, real tools, and transparent process.',
+    skillsSub:
+      'No fake percentage bars — clear capability pillars, real tools, and transparent process.',
     honestHeading: 'My Honest Workflow',
     compareTitle: 'Wireframe ↔ Production UI',
     toolsTitle: 'Tools & Ecosystem',

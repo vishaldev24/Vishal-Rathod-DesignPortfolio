@@ -68,7 +68,10 @@ export const OriginWalkthrough3D: React.FC = () => {
     >
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-2" style={{ color: 'var(--accent)' }}>
+          <span
+            className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-2"
+            style={{ color: 'var(--accent)' }}
+          >
             02 / 05 · 360° ORIGIN WALKTHROUGH
           </span>
           <h2>{t.originTitle}</h2>
@@ -92,10 +95,10 @@ export const OriginWalkthrough3D: React.FC = () => {
             idx === 0
               ? 'var(--accent)'
               : idx === 1
-              ? 'var(--accent-violet)'
-              : idx === 2
-              ? 'var(--accent-gold)'
-              : 'var(--accent-success)';
+                ? 'var(--accent-violet)'
+                : idx === 2
+                  ? 'var(--accent-gold)'
+                  : 'var(--accent-success)';
           return (
             <motion.div
               key={stop.id}
@@ -124,7 +127,10 @@ export const OriginWalkthrough3D: React.FC = () => {
                 </div>
 
                 <div>
-                  <div className="text-3xl font-extrabold tracking-tight mb-2" style={{ color: accent }}>
+                  <div
+                    className="text-3xl font-extrabold tracking-tight mb-2"
+                    style={{ color: accent }}
+                  >
                     {stop.metric}
                   </div>
                   <h3 className="text-2xl font-bold tracking-tight">{stop.title}</h3>

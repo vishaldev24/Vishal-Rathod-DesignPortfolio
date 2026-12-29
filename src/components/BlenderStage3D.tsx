@@ -377,9 +377,27 @@ export const BlenderStage3D: React.FC = () => {
           <pointLight position={[4, -2, 3]} intensity={1.45} color="#8B5CF6" distance={16} />
 
           <Environment resolution={64} frames={1}>
-            <Lightformer form="ring" intensity={2.1} position={[0, 4, 3]} scale={6} color="#FFFFFF" />
-            <Lightformer form="rect" intensity={1.7} position={[-5, 2, 2]} scale={[5, 2, 1]} color="#18B8D8" />
-            <Lightformer form="rect" intensity={1.5} position={[5, -2, 2]} scale={[5, 2, 1]} color="#8B5CF6" />
+            <Lightformer
+              form="ring"
+              intensity={2.1}
+              position={[0, 4, 3]}
+              scale={6}
+              color="#FFFFFF"
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.7}
+              position={[-5, 2, 2]}
+              scale={[5, 2, 1]}
+              color="#18B8D8"
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.5}
+              position={[5, -2, 2]}
+              scale={[5, 2, 1]}
+              color="#8B5CF6"
+            />
           </Environment>
 
           <Suspense fallback={null}>

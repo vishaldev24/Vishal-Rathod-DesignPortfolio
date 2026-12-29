@@ -3,6 +3,7 @@
 A 360° spatial 3D UI walkthrough portfolio for **Vishal Rathod** (Product Designer & UI/UX Designer — 80% Product/UI/UX Design, 20% UI Engineering, Hyderabad / Remote, India), powered by **real Blender 4.5.3 LTS PBR models**, **React Three Fiber**, **GSAP ScrollTrigger**, **Lenis**, and **Framer Motion**.
 
 ## Highlights
+
 - **Blender 4.5 Assets (`public/models/`):**
   - `vishal_avatar_rig.glb` (`.blend` included) — Double-beveled obsidian & champagne-gold gyroscopic medallion with Teal & Violet orbital rings framing Vishal's illustrated avatar (and brushed `VR` monogram reverse side), gliding smoothly through all 5 chapters.
   - `studio_sculpture.glb` (`.blend` included) — Faceted obsidian core with brushed titanium rings and floating glass UI plates.
@@ -13,6 +14,7 @@ A 360° spatial 3D UI walkthrough portfolio for **Vishal Rathod** (Product Desig
 - **Craft, Honest AI Workflow & Sketchpad (`#craft`, `#contact`):** Opposing 3D skill pillars, full AI honesty statement, Swipe-to-Reveal comparison strip, Fan-Out Tool Stack Arc (incl. Blender 4.5), contact form + one-click email copy (`DrawnCheck` + toast), and interactive HTML5 Blueprint Sketchpad.
 
 ## Run Locally
+
 ```bash
 npm install --legacy-peer-deps
 npm run dev      # http://localhost:3002

@@ -37,7 +37,7 @@ export const ContactBay3D: React.FC = () => {
   const { theme, pushToast, t } = useWalkthrough();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const [topic, setTopic] = useState<string>(TOPICS[0] ?? 'Product Design Role');
   const [msg, setMsg] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [submitNote, setSubmitNote] = useState('');
@@ -102,18 +102,21 @@ export const ContactBay3D: React.FC = () => {
     ctx.lineJoin = 'round';
 
     const drawOne = (s: SketchStroke) => {
-      if (s.points.length === 0) return;
+      const firstPoint = s.points[0];
+      if (!firstPoint) return;
       ctx.globalAlpha = s.tool === 'highlighter' ? 0.34 : 1;
       ctx.strokeStyle = resolveInkColor(s.inkKey);
       ctx.lineWidth = s.tool === 'highlighter' ? s.weight * 3.2 : s.weight;
       ctx.beginPath();
       // Points are normalized [0..1] so drawings survive viewport resize & rotation!
-      ctx.moveTo(s.points[0].x * r.width, s.points[0].y * r.height);
+      ctx.moveTo(firstPoint.x * r.width, firstPoint.y * r.height);
       if (s.points.length === 1) {
-        ctx.lineTo(s.points[0].x * r.width + 0.1, s.points[0].y * r.height + 0.1);
+        ctx.lineTo(firstPoint.x * r.width + 0.1, firstPoint.y * r.height + 0.1);
       } else {
         for (let i = 1; i < s.points.length; i++) {
-          ctx.lineTo(s.points[i].x * r.width, s.points[i].y * r.height);
+          const pt = s.points[i];
+          if (!pt) continue;
+          ctx.lineTo(pt.x * r.width, pt.y * r.height);
         }
       }
       ctx.stroke();
@@ -478,8 +481,8 @@ export const ContactBay3D: React.FC = () => {
                 {submitState === 'sending'
                   ? 'Sending…'
                   : submitState === 'sent'
-                  ? 'Delivered!'
-                  : t.sendMessage}
+                    ? 'Delivered!'
+                    : t.sendMessage}
               </motion.button>
             </form>
 
@@ -495,8 +498,8 @@ export const ContactBay3D: React.FC = () => {
                     submitState === 'sent'
                       ? 'var(--accent-success)'
                       : submitState === 'fallback'
-                      ? 'var(--accent-gold)'
-                      : 'var(--border)',
+                        ? 'var(--accent-gold)'
+                        : 'var(--border)',
                   color: 'var(--fg)',
                 }}
               >
@@ -504,9 +507,15 @@ export const ContactBay3D: React.FC = () => {
                   {submitState === 'sent' ? (
                     <DrawnCheck className="w-4 h-4 shrink-0 mt-0.5" color="var(--accent-success)" />
                   ) : submitState === 'fallback' ? (
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent-gold)' }} />
+                    <AlertCircle
+                      className="w-4 h-4 shrink-0 mt-0.5"
+                      style={{ color: 'var(--accent-gold)' }}
+                    />
                   ) : (
-                    <Loader2 className="w-4 h-4 shrink-0 mt-0.5 animate-spin" style={{ color: 'var(--accent)' }} />
+                    <Loader2
+                      className="w-4 h-4 shrink-0 mt-0.5 animate-spin"
+                      style={{ color: 'var(--accent)' }}
+                    />
                   )}
                   <span>{submitNote}</span>
                 </div>
@@ -525,7 +534,10 @@ export const ContactBay3D: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 min-h-[38px] rounded-full border px-3.5 py-1.5 font-semibold"
-                      style={{ borderColor: 'var(--accent-success)', color: 'var(--accent-success)' }}
+                      style={{
+                        borderColor: 'var(--accent-success)',
+                        color: 'var(--accent-success)',
+                      }}
                     >
                       <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                     </a>
