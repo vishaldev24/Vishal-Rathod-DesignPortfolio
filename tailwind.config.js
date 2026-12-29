@@ -5,16 +5,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#07080D',
-        surfaceDark: '#10131C',
-        paper: '#F4F5F8',
-        surfaceLight: '#E8EAF0',
-        tealBrand: '#18B8D8',
-        violetBrand: '#8B5CF6',
-        goldBrand: '#F5C451',
+        obsidian: '#090B10',
+        surfaceDark: '#121620',
+        paper: '#F8F9FB',
+        surfaceLight: '#EEF0F4',
+        tealBrand: '#007796',
+        tealBright: '#22C8E8',
+        violetBrand: '#6D28D9',
+        violetBright: '#A78BFA',
+        goldBrand: '#9A6700',
+        goldBright: '#F5C451',
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Noto Sans Devanagari"', '"Noto Sans Telugu"', '"Noto Sans Tamil"', '"Noto Sans Kannada"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', '"Noto Sans Devanagari"', '"Noto Sans Telugu"', '"Noto Sans Tamil"', '"Noto Sans Kannada"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
     },

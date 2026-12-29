@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-26-vishal.vercel.app/sitemap.xml
+Sitemap: https://vishal-rathod-designportfolio.vercel.app/sitemap.xml
