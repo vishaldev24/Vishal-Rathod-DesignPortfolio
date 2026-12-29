@@ -43,9 +43,33 @@ export const useWalkthrough = () => {
 };
 
 const CHAPTER_IDS = ['hero', 'origin', 'work', 'craft', 'contact'];
+const THEME_STORAGE_KEY = 'vr-portfolio-theme';
+
+const getInitialTheme = (): ThemeMode => {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors in restricted/private environments
+  }
+  try {
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: light)').matches
+    ) {
+      return 'light';
+    }
+  } catch {
+    // Ignore matchMedia errors
+  }
+  return 'dark';
+};
 
 export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState(1);
   const [activeProjectIndex, setActiveProjectIndexState] = useState(0);
@@ -58,6 +82,11 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write errors in restricted/private environments
+    }
   }, [theme]);
 
   useEffect(() => {
