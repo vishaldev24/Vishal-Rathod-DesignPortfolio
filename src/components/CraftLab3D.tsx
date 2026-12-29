@@ -23,7 +23,7 @@ export const CraftLab3D: React.FC = () => {
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-2">
+          <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--accent)] block mb-2">
             04 / 05 · REAL SKILLS &amp; HONEST WORKFLOW
           </span>
           <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
@@ -39,7 +39,7 @@ export const CraftLab3D: React.FC = () => {
       {/* 4 Real Skill Pillars */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {SKILL_PILLARS.map((pillar, i) => {
-          const accent = i === 0 ? '#18B8D8' : i === 1 ? '#8B5CF6' : i === 2 ? '#10B981' : '#F5C451';
+          const accent = i === 0 ? 'var(--accent)' : i === 1 ? 'var(--accent-violet)' : i === 2 ? 'var(--accent-emerald)' : 'var(--accent-gold)';
           return (
             <motion.div
               key={pillar.title}
@@ -86,14 +86,20 @@ export const CraftLab3D: React.FC = () => {
         className="rounded-3xl border p-6 md:p-8 backdrop-blur-xl flex flex-col md:flex-row gap-5 items-start"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--surface) 82%, transparent)',
-          borderColor: 'rgba(24,184,216,0.42)',
+          borderColor: 'color-mix(in srgb, var(--accent) 42%, transparent)',
         }}
       >
-        <div className="h-11 w-11 rounded-2xl bg-[#18B8D8]/15 text-[#18B8D8] flex items-center justify-center shrink-0">
+        <div
+          className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--accent) 15%, transparent)',
+            color: 'var(--accent)',
+          }}
+        >
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div>
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-1.5">
+          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--accent)] block mb-1.5">
             My Honest Workflow
           </span>
           <p className="text-sm md:text-base leading-relaxed">{PROFILE.aiHonestyStatement}</p>
@@ -134,17 +140,30 @@ export const CraftLab3D: React.FC = () => {
               clipPath: `inset(0 ${100 - swipePct}% 0 0)`,
             }}
           >
-            <span className="font-mono text-[10px] uppercase tracking-widest text-[#18B8D8] font-semibold">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)] font-semibold">
               Polished UI ({Math.round(swipePct)}%)
             </span>
-            <div className="h-20 rounded-xl bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] p-4 flex flex-col justify-center text-white shadow-lg">
+            <div
+              className="h-20 rounded-xl p-4 flex flex-col justify-center shadow-lg"
+              style={{
+                backgroundColor: 'var(--accent-cta-from)',
+                backgroundImage: 'linear-gradient(to right, var(--accent-cta-from), var(--accent-cta-to))',
+                color: 'var(--accent-cta-fg)',
+              }}
+            >
               <div className="font-bold">WCAG AA Contrast Verified</div>
               <div className="font-mono text-[10px] opacity-90">Swipe ↔ to inspect craft delta</div>
             </div>
           </div>
 
-          <div className="absolute top-0 bottom-0 w-[2px] bg-[#18B8D8] pointer-events-none" style={{ left: `${swipePct}%` }}>
-            <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-[#18B8D8] text-[#07080D] flex items-center justify-center font-mono text-[10px] font-bold shadow-xl">
+          <div
+            className="absolute top-0 bottom-0 w-[2px] pointer-events-none"
+            style={{ left: `${swipePct}%`, backgroundColor: 'var(--accent)' }}
+          >
+            <div
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full flex items-center justify-center font-mono text-[10px] font-bold shadow-xl"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--bg)' }}
+            >
               ↔
             </div>
           </div>
@@ -175,7 +194,7 @@ export const CraftLab3D: React.FC = () => {
                   style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
                 >
                   <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
-                  <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
+                  <div className="font-mono text-[8px] text-[var(--accent)] uppercase">{tool.tag}</div>
                 </motion.div>
               );
             })}
@@ -183,7 +202,12 @@ export const CraftLab3D: React.FC = () => {
             <button
               type="button"
               onClick={() => setFanOpen((v) => !v)}
-              className="relative z-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-mono text-[11px] font-semibold tracking-wider px-5 py-3 shadow-lg"
+              className="relative z-10 inline-flex items-center gap-2 rounded-full font-mono text-[11px] font-semibold tracking-wider px-5 py-3 shadow-lg"
+              style={{
+                backgroundColor: 'var(--accent-cta-from)',
+                backgroundImage: 'linear-gradient(to right, var(--accent-cta-from), var(--accent-cta-to))',
+                color: 'var(--accent-cta-fg)',
+              }}
             >
               <Sparkles className="w-3.5 h-3.5" />
               {fanOpen ? 'STACK · 10 TOOLS' : 'HOVER TO FAN OUT TOOLS'}

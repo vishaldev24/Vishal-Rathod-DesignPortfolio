@@ -46,7 +46,7 @@ export const TiltCard3D: React.FC<{
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
           style={{
             opacity: glow.on ? 0.24 : 0,
-            background: `radial-gradient(360px circle at ${glow.x}% ${glow.y}%, rgba(24,184,216,0.42), rgba(139,92,246,0.18) 38%, transparent 64%)`,
+            background: `radial-gradient(360px circle at ${glow.x}% ${glow.y}%, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent-violet) 18%, transparent) 38%, transparent 64%)`,
           }}
         />
         {children}
@@ -62,7 +62,7 @@ export const DepthDots: React.FC = () => {
         left: `${(i * 19 + 5) % 100}%`,
         top: `${(i * 37 + 9) % 100}%`,
         size: 2 + (i % 3),
-        color: i % 3 === 0 ? '#18B8D8' : i % 3 === 1 ? '#8B5CF6' : '#F5C451',
+        color: i % 3 === 0 ? 'var(--accent)' : i % 3 === 1 ? 'var(--accent-violet)' : 'var(--accent-gold)',
       })),
     []
   );
@@ -87,7 +87,7 @@ export const DepthDots: React.FC = () => {
 };
 
 export const DrawnCheck: React.FC<{ color?: string; className?: string }> = ({
-  color = '#18B8D8',
+  color = 'var(--accent)',
   className = 'w-5 h-5',
 }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -181,8 +181,11 @@ export const SpatialNav: React.FC = () => {
     <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
       <div className="h-[2.5px] w-full" style={{ backgroundColor: 'var(--border)' }}>
         <div
-          className="h-full origin-left bg-gradient-to-r from-[#18B8D8] via-[#8B5CF6] to-[#F5C451]"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          className="h-full origin-left"
+          style={{
+            transform: `scaleX(${scrollProgress})`,
+            backgroundImage: 'linear-gradient(to right, var(--accent), var(--accent-violet), var(--accent-gold))',
+          }}
         />
       </div>
 
@@ -203,7 +206,7 @@ export const SpatialNav: React.FC = () => {
           <img
             src="/assets/vishal-profile.jpg"
             alt={PROFILE.name}
-            className="h-8 w-8 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
+            className="h-8 w-8 rounded-full object-cover object-top border-2 border-[var(--accent)] transition-transform group-hover:scale-105"
           />
           <span className="font-bold text-sm tracking-tight">
             {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
@@ -230,7 +233,8 @@ export const SpatialNav: React.FC = () => {
                 <motion.span
                   layoutId="spatial-nav-dot"
                   transition={SPRING_SPATIAL}
-                  className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6]"
+                  className="absolute left-0 right-0 -bottom-0.5 h-[2px]"
+                  style={{ backgroundImage: 'linear-gradient(to right, var(--accent), var(--accent-violet))' }}
                 />
               )}
             </button>
@@ -243,10 +247,9 @@ export const SpatialNav: React.FC = () => {
             const r = e.currentTarget.getBoundingClientRect();
             toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
           }}
-          className="rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest transition-colors hover:border-[#18B8D8]"
+          className="rounded-full border border-[var(--border)] px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest transition-colors hover:border-[var(--accent)]"
           style={{
             backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
             color: 'var(--fg)',
           }}
           aria-label="Toggle Light and Dark studio mode"

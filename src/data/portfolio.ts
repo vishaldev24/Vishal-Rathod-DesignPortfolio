@@ -1,3 +1,8 @@
+export interface ThemeAccentPair {
+  light: string;
+  dark: string;
+}
+
 export interface ProjectRecord {
   id: string;
   index: string;
@@ -13,7 +18,7 @@ export interface ProjectRecord {
   solution: string;
   impact: string;
   skills: string[];
-  accent: string;
+  accent: ThemeAccentPair;
   coverImage?: string;
   caseStudyUrl?: string;
   prototypeUrl?: string;
@@ -127,7 +132,7 @@ export const PROJECTS: ProjectRecord[] = [
     skills: ['Low-Literacy UX', 'Figma Variables', 'Auto Layout', 'Dev Mode Specs'],
     caseStudyUrl: 'https://repairo-case-showcase.lovable.app',
     prototypeUrl: 'https://action-flee-78878932.figma.site/',
-    accent: '#38BDF8',
+    accent: { light: '#0369A1', dark: '#38BDF8' },
     screenSubtitle: 'Customers · Technicians · Vendors',
     screenStat: '85 Screens · 2,244+ Tokens',
   },
@@ -151,7 +156,7 @@ export const PROJECTS: ProjectRecord[] = [
     skills: ['User Interviews', 'Trauma-Informed UX', 'High-Stress UI', 'WCAG 2.2 AA'],
     caseStudyUrl: 'https://aurakshan-cs-safe.lovable.app/',
     prototypeUrl: 'https://memory-vary-27909173.figma.site/',
-    accent: '#818CF8',
+    accent: { light: '#4338CA', dark: '#818CF8' },
     screenSubtitle: 'Drishti Deepfake Shield · Safe SOS',
     screenStat: '98/100 Lighthouse A11y',
   },
@@ -177,7 +182,7 @@ export const PROJECTS: ProjectRecord[] = [
     caseStudyUrl: 'https://tarang-case-study.vercel.app',
     prototypeUrl: 'https://revamp-shush-22720965.figma.site/',
     githubUrl: 'https://github.com/vishaldev24/tarang-case-study',
-    accent: '#FF4D00',
+    accent: { light: '#B83700', dark: '#FF4D00' },
     screenSubtitle: 'Eco Mode · Calm Mode · Shield',
     screenStat: '20+ Screens · 80+ Components',
   },
@@ -203,7 +208,7 @@ export const PROJECTS: ProjectRecord[] = [
     coverImage: '/assets/fruit-alphonso.jpg',
     prototypeUrl: 'https://fruitcounter-project.vercel.app',
     githubUrl: 'https://github.com/vishaldev24/Fruitcounter-project',
-    accent: '#F59E0B',
+    accent: { light: '#92400E', dark: '#F59E0B' },
     screenSubtitle: '30 Fruits · Whole/Cut Preview',
     screenStat: 'Interactive Checkout · QA-01–06',
   },
@@ -226,7 +231,7 @@ export const PROJECTS: ProjectRecord[] = [
     impact: 'Lighthouse: 98 Performance · 94 Accessibility · 100 Best Practices · 100 SEO.',
     skills: ['Fintech IA', 'Rapid Validation', 'Lighthouse Audit', 'AI-Assisted Prototyping'],
     prototypeUrl: 'https://meridian-sage-six.vercel.app/',
-    accent: '#2DD4BF',
+    accent: { light: '#0F766E', dark: '#2DD4BF' },
     screenSubtitle: 'Daily Spend · Budgets · History',
     screenStat: 'Lighthouse 98 / 94 / 100 / 100',
   },
@@ -250,7 +255,7 @@ export const PROJECTS: ProjectRecord[] = [
     skills: ['Creative Direction', 'Spatial UX Ideas', 'Mobile Controls QA', 'AI-Assisted Prototyping'],
     prototypeUrl: 'https://zhb-gta.vercel.app',
     githubUrl: 'https://github.com/vishaldev24/zhb-gta',
-    accent: '#FB923C',
+    accent: { light: '#9A3412', dark: '#FB923C' },
     screenSubtitle: 'Hometown 3D Landmark Guide',
     screenStat: 'Interactive Browser Concept',
   },
@@ -272,7 +277,7 @@ export const PROJECTS: ProjectRecord[] = [
       'Created a dual-viewport architecture separating desktop editorial discovery from thumb-first mobile filtering and checkout.',
     impact: 'Consistent 12-col / 4-col responsive retail system reducing visual clutter.',
     skills: ['Responsive Grids', 'E-Commerce UI', 'Collection Filters', 'Merchandising'],
-    accent: '#A855F7',
+    accent: { light: '#7E22CE', dark: '#C084FC' },
     screenSubtitle: 'Desktop & Mobile Merch Store',
     screenStat: '12-Col / 4-Col Retail System',
   },
