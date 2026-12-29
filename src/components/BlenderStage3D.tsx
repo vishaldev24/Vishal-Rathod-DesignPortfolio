@@ -264,12 +264,24 @@ const MorphBridgeParticles: React.FC = () => {
   );
 };
 
+const AVATAR_TARGET_POS = new THREE.Vector3();
+const AVATAR_TARGET_SCALE = new THREE.Vector3();
+const CUBE_TARGET_SCALE = new THREE.Vector3();
+const CUBE_TARGET_POS = new THREE.Vector3();
+
 /* REAL Blender 4.5 3D Avatar Medallion walking through the entire 360° portfolio */
 const BlenderAvatarGuide: React.FC = () => {
   const { scene } = useGLTF('/models/vishal_avatar_rig.glb');
   const avatarTex = useTexture('/assets/vishal-avatar.webp');
   const monogramTex = useMemo(() => buildMonogramTexture(), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const { tealRing, violetRing } = useMemo(
+    () => ({
+      tealRing: cloned.getObjectByName('GyroTeal'),
+      violetRing: cloned.getObjectByName('GyroViolet'),
+    }),
+    [cloned]
+  );
   const groupRef = useRef<THREE.Group>(null);
   const { scrollProgress, activeChapter, isMobile, reducedMotion } = useWalkthrough();
 
@@ -338,8 +350,10 @@ const BlenderAvatarGuide: React.FC = () => {
       ry = state.clock.elapsedTime * 0.35;
     }
 
-    g.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 3.8));
-    g.scale.lerp(new THREE.Vector3(ts, ts, ts), Math.min(1, dt * 4.2));
+    AVATAR_TARGET_POS.set(tx, ty, tz);
+    AVATAR_TARGET_SCALE.set(ts, ts, ts);
+    g.position.lerp(AVATAR_TARGET_POS, Math.min(1, dt * 3.8));
+    g.scale.lerp(AVATAR_TARGET_SCALE, Math.min(1, dt * 4.2));
 
     if (!reducedMotion) {
       g.rotation.y += (ry + state.pointer.x * 0.24 - g.rotation.y) * Math.min(1, dt * 4.5);
@@ -347,8 +361,6 @@ const BlenderAvatarGuide: React.FC = () => {
     }
 
     // Subtle counter-rotation on Blender gyro rings inside the avatar rig
-    const tealRing = cloned.getObjectByName('GyroTeal');
-    const violetRing = cloned.getObjectByName('GyroViolet');
     if (tealRing && !reducedMotion) tealRing.rotation.z += dt * 0.45;
     if (violetRing && !reducedMotion) violetRing.rotation.x -= dt * 0.32;
   });
@@ -376,12 +388,14 @@ const BlenderCubeSculpture: React.FC = () => {
 
     const showCube = activeChapter === 1 || activeChapter === 2;
     const goalScale = showCube ? (isMobile ? 0.56 : 0.92) : 0.02;
-    g.scale.lerp(new THREE.Vector3(goalScale, goalScale, goalScale), Math.min(1, dt * 3.8));
+    CUBE_TARGET_SCALE.set(goalScale, goalScale, goalScale);
+    g.scale.lerp(CUBE_TARGET_SCALE, Math.min(1, dt * 3.8));
     g.visible = g.scale.x > 0.04;
 
     const tx = activeChapter === 1 ? 0 : Math.sin(scrollProgress * Math.PI * 2) * 1.9;
     const ty = activeChapter === 1 ? 0 : Math.cos(scrollProgress * Math.PI * 2) * 0.45;
-    g.position.lerp(new THREE.Vector3(tx, ty, -2.5), Math.min(1, dt * 3.5));
+    CUBE_TARGET_POS.set(tx, ty, -2.5);
+    g.position.lerp(CUBE_TARGET_POS, Math.min(1, dt * 3.5));
 
     if (!reducedMotion) {
       g.rotation.y = scrollProgress * Math.PI * 2.5 + state.clock.elapsedTime * 0.16;
@@ -400,12 +414,37 @@ const BlenderCubeSculpture: React.FC = () => {
 const BlenderPhoneShowcase: React.FC = () => {
   const { scene } = useGLTF('/models/spatial_phone.glb');
   const groupRef = useRef<THREE.Group>(null);
+  const workVisibleRef = useRef(false);
   const { activeProjectIndex, phoneOrbitOffset, isMobile, reducedMotion } = useWalkthrough();
 
   const textures = useMemo(() => PROJECTS.map((p) => buildProjectScreenTexture(p)), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
 
   useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
+
+  useEffect(() => {
+    const workEl = document.getElementById('work');
+    if (!workEl || typeof IntersectionObserver === 'undefined') {
+      workVisibleRef.current = false;
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (entry) {
+          workVisibleRef.current = entry.isIntersecting;
+        }
+      },
+      { rootMargin: '-42% 0px -55% 0px', threshold: 0 }
+    );
+
+    observer.observe(workEl);
+    return () => {
+      observer.disconnect();
+      workVisibleRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const tex = textures[activeProjectIndex];
@@ -421,12 +460,7 @@ const BlenderPhoneShowcase: React.FC = () => {
     const g = groupRef.current;
     if (!g) return;
 
-    const workEl = document.getElementById('work');
-    let visibleTarget = 0;
-    if (workEl) {
-      const r = workEl.getBoundingClientRect();
-      visibleTarget = r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.42 ? 1 : 0;
-    }
+    const visibleTarget = workVisibleRef.current ? 1 : 0;
 
     const goalScale = visibleTarget * (isMobile ? 0.5 : 0.78);
     const nextScale = g.scale.x + (goalScale - g.scale.x) * Math.min(1, dt * 6);
