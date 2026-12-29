@@ -191,7 +191,7 @@ const MORPH_FRAG = /* glsl */ `
 `;
 
 const MorphBridgeParticles: React.FC = () => {
-  const { scrollProgress, reducedMotion, theme } = useWalkthrough();
+  const { scrollProgressRef, reducedMotion, theme } = useWalkthrough();
   const count = 2400;
   const smoothRef = useRef(0);
 
@@ -244,7 +244,7 @@ const MorphBridgeParticles: React.FC = () => {
   useEffect(() => () => geo.dispose(), [geo]);
 
   useFrame((state, delta) => {
-    const targetMorph = THREE.MathUtils.clamp((scrollProgress - 0.18) / 0.36, 0, 1);
+    const targetMorph = THREE.MathUtils.clamp((scrollProgressRef.current - 0.18) / 0.36, 0, 1);
     smoothRef.current += (targetMorph - smoothRef.current) * Math.min(1, delta * 5);
     uniforms.uMorph.value = smoothRef.current;
     uniforms.uTime.value = reducedMotion ? 0 : state.clock.elapsedTime;
@@ -271,7 +271,7 @@ const BlenderAvatarGuide: React.FC = () => {
   const monogramTex = useMemo(() => buildMonogramTexture(), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
   const groupRef = useRef<THREE.Group>(null);
-  const { scrollProgress, activeChapter, isMobile, reducedMotion } = useWalkthrough();
+  const { scrollProgressRef, activeChapter, isMobile, reducedMotion } = useWalkthrough();
 
   useEffect(() => {
     avatarTex.flipY = false;
@@ -294,6 +294,7 @@ const BlenderAvatarGuide: React.FC = () => {
     const dt = Math.min(delta, 0.05);
     const g = groupRef.current;
     if (!g) return;
+    const scrollProgress = scrollProgressRef.current;
 
     // Choreographed 360° spatial walkthrough path through ALL 5 chapters!
     let tx = 0;
@@ -367,12 +368,13 @@ const BlenderCubeSculpture: React.FC = () => {
   const { scene } = useGLTF('/models/studio_sculpture.glb');
   const cloned = useMemo(() => scene.clone(true), [scene]);
   const groupRef = useRef<THREE.Group>(null);
-  const { scrollProgress, activeChapter, isMobile, reducedMotion } = useWalkthrough();
+  const { scrollProgressRef, activeChapter, isMobile, reducedMotion } = useWalkthrough();
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const g = groupRef.current;
     if (!g) return;
+    const scrollProgress = scrollProgressRef.current;
 
     const showCube = activeChapter === 1 || activeChapter === 2;
     const goalScale = showCube ? (isMobile ? 0.56 : 0.92) : 0.02;
@@ -400,7 +402,8 @@ const BlenderCubeSculpture: React.FC = () => {
 const BlenderPhoneShowcase: React.FC = () => {
   const { scene } = useGLTF('/models/spatial_phone.glb');
   const groupRef = useRef<THREE.Group>(null);
-  const { activeProjectIndex, phoneOrbitOffset, isMobile, reducedMotion } = useWalkthrough();
+  const { activeProjectIndex, phoneOrbitOffsetRef, workVisibleRef, isMobile, reducedMotion } =
+    useWalkthrough();
 
   const textures = useMemo(() => PROJECTS.map((p) => buildProjectScreenTexture(p)), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
@@ -421,12 +424,7 @@ const BlenderPhoneShowcase: React.FC = () => {
     const g = groupRef.current;
     if (!g) return;
 
-    const workEl = document.getElementById('work');
-    let visibleTarget = 0;
-    if (workEl) {
-      const r = workEl.getBoundingClientRect();
-      visibleTarget = r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.42 ? 1 : 0;
-    }
+    const visibleTarget = workVisibleRef.current ? 1 : 0;
 
     const goalScale = visibleTarget * (isMobile ? 0.5 : 0.78);
     const nextScale = g.scale.x + (goalScale - g.scale.x) * Math.min(1, dt * 6);
@@ -438,7 +436,7 @@ const BlenderPhoneShowcase: React.FC = () => {
       (reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.1) * 0.05) + (isMobile ? 0.05 : -0.14),
       1.0
     );
-    g.rotation.y = phoneOrbitOffset + (reducedMotion ? 0 : state.pointer.x * 0.2);
+    g.rotation.y = phoneOrbitOffsetRef.current + (reducedMotion ? 0 : state.pointer.x * 0.2);
     g.rotation.x = reducedMotion ? 0 : -state.pointer.y * 0.1;
   });
 
