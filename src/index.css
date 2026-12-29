@@ -8,6 +8,8 @@
   --surface: #EEF0F4;
   --surface-elevated: #FFFFFF;
   --border: rgba(14, 17, 23, 0.16);
+  --border-control: rgba(9, 11, 16, 0.48);
+  --focus-ring: #0E7490;
   --fg: #0E1117;             /* ~18.5:1 on #FFFFFF */
   --muted: #434A59;          /* ~8.8:1 on #FFFFFF */
   --accent: #006E8B;         /* ~5.8:1 on #FFFFFF */
@@ -28,6 +30,8 @@ html.dark {
   --surface: #121620;
   --surface-elevated: #181D2A;
   --border: rgba(244, 246, 250, 0.16);
+  --border-control: rgba(255, 255, 255, 0.38);
+  --focus-ring: #18B8D8;
   --fg: #F4F6FA;             /* ~17.5:1 on #090B10 */
   --muted: #B6BED0;          /* ~9.4:1 on #090B10 */
   --accent: #2AD1F0;         /* ~10.8:1 on #090B10 */
@@ -44,6 +48,8 @@ html[data-high-contrast='true'] {
   --surface: #FFFFFF;
   --surface-elevated: #FFFFFF;
   --border: #000000;
+  --border-control: #000000;
+  --focus-ring: #004A6E;
   --fg: #000000;
   --muted: #111111;
   --accent: #004A6E;
@@ -55,6 +61,8 @@ html.dark[data-high-contrast='true'] {
   --surface: #000000;
   --surface-elevated: #0A0A0A;
   --border: #FFFFFF;
+  --border-control: #FFFFFF;
+  --focus-ring: #5EEAFF;
   --fg: #FFFFFF;
   --muted: #F0F0F0;
   --accent: #5EEAFF;
@@ -82,7 +90,7 @@ html[data-highlight-links='true'] a {
   text-underline-offset: 4px !important;
 }
 html[data-highlight-links='true'] :focus-visible {
-  outline: 3px solid var(--accent) !important;
+  outline: 3px solid var(--focus-ring) !important;
   outline-offset: 4px !important;
 }
 
@@ -329,6 +337,6 @@ html.dark .liquid-glass-pill:hover {
 ::view-transition-new(root) { z-index: 9999; }
 
 :focus-visible {
-  outline: 2.5px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }

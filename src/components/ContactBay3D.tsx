@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -35,6 +35,9 @@ interface SketchStroke {
 
 export const ContactBay3D: React.FC = () => {
   const { theme, pushToast, t } = useWalkthrough();
+  const nameId = useId();
+  const emailId = useId();
+  const messageId = useId();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -427,38 +430,53 @@ export const ContactBay3D: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3 mt-1">
-              <input
-                type="text"
-                required
-                autoComplete="name"
-                placeholder={t.namePlaceholder}
-                aria-label="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[var(--accent)]"
-                style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
-              />
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                placeholder={t.emailPlaceholder}
-                aria-label="Your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[var(--accent)]"
-                style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
-              />
-              <textarea
-                required
-                rows={3}
-                placeholder={t.msgPlaceholder}
-                aria-label="Your message"
-                value={msg}
-                onChange={(e) => setMsg(e.target.value)}
-                className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[var(--accent)] resize-none"
-                style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
-              />
+              <div>
+                <label htmlFor={nameId} className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--fg)' }}>
+                  Name
+                </label>
+                <input
+                  id={nameId}
+                  type="text"
+                  required
+                  autoComplete="name"
+                  placeholder={t.namePlaceholder}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full min-h-[46px] rounded-xl border border-[color:var(--border-control)] focus:border-[color:var(--focus-ring)] px-4 py-3 text-sm bg-transparent"
+                  style={{ color: 'var(--fg)' }}
+                />
+              </div>
+              <div>
+                <label htmlFor={emailId} className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--fg)' }}>
+                  Email
+                </label>
+                <input
+                  id={emailId}
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder={t.emailPlaceholder}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full min-h-[46px] rounded-xl border border-[color:var(--border-control)] focus:border-[color:var(--focus-ring)] px-4 py-3 text-sm bg-transparent"
+                  style={{ color: 'var(--fg)' }}
+                />
+              </div>
+              <div>
+                <label htmlFor={messageId} className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--fg)' }}>
+                  Message
+                </label>
+                <textarea
+                  id={messageId}
+                  required
+                  rows={3}
+                  placeholder={t.msgPlaceholder}
+                  value={msg}
+                  onChange={(e) => setMsg(e.target.value)}
+                  className="w-full rounded-xl border border-[color:var(--border-control)] focus:border-[color:var(--focus-ring)] px-4 py-3 text-sm bg-transparent resize-none"
+                  style={{ color: 'var(--fg)' }}
+                />
+              </div>
 
               <motion.button
                 type="submit"
