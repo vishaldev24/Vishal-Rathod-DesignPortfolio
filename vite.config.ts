@@ -8,9 +8,21 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          motion: ['framer-motion', 'gsap', 'lenis'],
+        manualChunks(id) {
+          if (id.includes('vite/preload-helper')) {
+            return 'react';
+          }
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            return 'react';
+          }
+          if (/[\\/]node_modules[\\/](three|@react-three[\\/](?:fiber|drei))[\\/]/.test(id)) {
+            return 'three';
+          }
+          if (/[\\/]node_modules[\\/](framer-motion|gsap|lenis)[\\/]/.test(id)) {
+            return 'motion';
+          }
+          return undefined;
         },
       },
     },
