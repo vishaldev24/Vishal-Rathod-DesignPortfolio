@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Vishal Rathod VR Monogram">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10131C" />
+      <stop offset="100%" stop-color="#07080D" />
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18B8D8" />
+      <stop offset="50%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#F5C451" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F5C451" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="url(#ringGrad)" stroke-width="2" opacity="0.85" />
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#18B8D8" stroke-width="1" opacity="0.28" />
+  <!-- Geometric V -->
+  <path d="M15 21H20.8L25.6 36.2L30.4 21H35.8L28.2 43H22.8L15 21Z" fill="#F4F5F8" />
+  <!-- Geometric R -->
+  <path d="M37 21H46.2C49.9 21 52.3 23.1 52.3 26.6C52.3 29.3 50.8 31.2 48.2 32L52.8 43H47.2L43.2 32.8H41.8V43H37V21ZM41.8 25.1V29.1H45.4C46.9 29.1 47.7 28.3 47.7 27.1C47.7 25.9 46.9 25.1 45.4 25.1H41.8Z" fill="url(#goldGrad)" />
+</svg>

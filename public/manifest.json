@@ -1,0 +1,23 @@
+{
+  "name": "Vishal Rathod - Product Designer (UI/UX) Portfolio",
+  "short_name": "Vishal Rathod",
+  "description": "Vishal Rathod — Product Designer (UI/UX) portfolio featuring accessible Figma design systems, UX case studies, and interactive 3D spatial UI prototypes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080D",
+  "theme_color": "#07080D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
