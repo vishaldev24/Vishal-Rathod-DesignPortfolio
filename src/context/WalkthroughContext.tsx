@@ -55,6 +55,15 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isMobile, setIsMobile] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
+  const toastTimersRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -165,12 +174,23 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const pushToast = useCallback((title: string, detail?: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev.slice(-3), { id, title, detail }]);
-    window.setTimeout(() => {
+    const existingTimer = toastTimersRef.current.get(id);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+    }
+    const timerId = window.setTimeout(() => {
+      toastTimersRef.current.delete(id);
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3400);
+    toastTimersRef.current.set(id, timerId);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
+    const timerId = toastTimersRef.current.get(id);
+    if (timerId !== undefined) {
+      window.clearTimeout(timerId);
+      toastTimersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
