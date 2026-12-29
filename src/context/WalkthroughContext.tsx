@@ -32,6 +32,8 @@ interface WalkthroughValue {
   pushToast: (title: string, detail?: string) => void;
   dismissToast: (id: string) => void;
   scrollTo: (id: string) => void;
+  pauseScroll: () => void;
+  resumeScroll: () => void;
 }
 
 const WalkthroughContext = createContext<WalkthroughValue | null>(null);
@@ -55,6 +57,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isMobile, setIsMobile] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
+  const scrollPausedRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -101,6 +104,9 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       smoothWheel: true,
     });
     lenisRef.current = lenis;
+    if (scrollPausedRef.current) {
+      lenis.stop();
+    }
 
     lenis.on('scroll', () => {
       ScrollTrigger.update();
@@ -181,6 +187,16 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     else el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const pauseScroll = useCallback(() => {
+    scrollPausedRef.current = true;
+    lenisRef.current?.stop();
+  }, []);
+
+  const resumeScroll = useCallback(() => {
+    scrollPausedRef.current = false;
+    lenisRef.current?.start();
+  }, []);
+
   return (
     <WalkthroughContext.Provider
       value={{
@@ -201,6 +217,8 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         pushToast,
         dismissToast,
         scrollTo,
+        pauseScroll,
+        resumeScroll,
       }}
     >
       {children}
