@@ -204,7 +204,6 @@ export const WorkOrbit3D: React.FC = () => {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const shouldRestoreFocusRef = useRef(false);
   const [mounted, setMounted] = useState(false);
-
   useEffect(() => setMounted(true), []);
 
   const filtered = useMemo(() => {

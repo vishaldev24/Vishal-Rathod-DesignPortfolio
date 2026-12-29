@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Accessibility,
@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
-import { SPRING_SPATIAL } from './SpatialPrimitives';
+import { SPRING_SPATIAL, SpatialDragRange } from './SpatialPrimitives';
 
 interface SkillItem {
   name: string;
@@ -248,7 +248,6 @@ export const CraftLab3D: React.FC = () => {
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
   const [fanOpen, setFanOpen] = useState(false);
   const [swipePct, setSwipePct] = useState(55);
-  const swipeRef = useRef<HTMLDivElement>(null);
   const darkMode = theme === 'dark';
 
   const coreFanTools = [
@@ -265,13 +264,6 @@ export const CraftLab3D: React.FC = () => {
   ]
     .map((n) => SKILLS.find((s) => s.name === n))
     .filter((s): s is SkillItem => Boolean(s));
-
-  const updateSwipe = (clientX: number) => {
-    const el = swipeRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setSwipePct(Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100)));
-  };
 
   return (
     <section
@@ -428,37 +420,29 @@ export const CraftLab3D: React.FC = () => {
             </span>
           </div>
 
-          <div
-            ref={swipeRef}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              updateSwipe(e.clientX);
+          <SpatialDragRange
+            value={swipePct}
+            onChange={setSwipePct}
+            min={8}
+            max={92}
+            step={5}
+            largeStep={15}
+            clamp
+            dragMode="absolute"
+            dragRange={[0, 100]}
+            ariaLabel="Compare wireframe and production UI"
+            ariaValueNow={Math.round(swipePct)}
+            ariaValueText={`${Math.round(swipePct)}% production UI revealed`}
+            className="flex-1 flex flex-col gap-3"
+            surfaceClassName="relative flex-1 min-h-[175px] rounded-xl border overflow-hidden cursor-ew-resize"
+            surfaceStyle={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+            controls={{
+              decreaseLabel: 'Decrease production UI reveal by 5%',
+              decreaseText: 'Wireframe -5%',
+              increaseLabel: 'Increase production UI reveal by 5%',
+              increaseText: 'Production +5%',
+              statusText: `${Math.round(swipePct)}% UI`,
             }}
-            onPointerMove={(e) => e.buttons === 1 && updateSwipe(e.clientX)}
-            onKeyDown={(e) => {
-              const stepAmt = e.shiftKey ? 15 : 5;
-              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                setSwipePct((p) => Math.min(92, p + stepAmt));
-              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                setSwipePct((p) => Math.max(8, p - stepAmt));
-              } else if (e.key === 'Home') {
-                e.preventDefault();
-                setSwipePct(8);
-              } else if (e.key === 'End') {
-                e.preventDefault();
-                setSwipePct(92);
-              }
-            }}
-            className="relative flex-1 min-h-[175px] rounded-xl border overflow-hidden cursor-ew-resize select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
-            role="slider"
-            aria-label="Compare wireframe and production UI"
-            aria-valuemin={8}
-            aria-valuemax={92}
-            aria-valuenow={Math.round(swipePct)}
-            tabIndex={0}
           >
             <div className="absolute inset-0 spatial-grid p-5 flex flex-col justify-between">
               <span className="font-mono text-xs uppercase" style={{ color: 'var(--muted)' }}>
@@ -510,7 +494,7 @@ export const CraftLab3D: React.FC = () => {
                 ↔
               </div>
             </div>
-          </div>
+          </SpatialDragRange>
         </div>
 
         <div
