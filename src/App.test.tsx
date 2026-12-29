@@ -24,15 +24,20 @@ describe('App', () => {
   });
 
   it('toggles studio theme from the top navigation bar', async () => {
+    localStorage.clear();
     const user = userEvent.setup();
     render(<App />);
 
-    const themeToggle = screen.getByRole('button', {
-      name: 'Toggle Light and Dark studio mode',
+    const toDarkToggle = screen.getByRole('button', {
+      name: 'Switch to dark mode',
     });
-    expect(themeToggle).toHaveTextContent('PAPER LIGHT');
+    expect(toDarkToggle).toBeInTheDocument();
 
-    await user.click(themeToggle);
-    expect(themeToggle).toHaveTextContent('OBSIDIAN DARK');
+    await user.click(toDarkToggle);
+    expect(
+      screen.getByRole('button', {
+        name: 'Switch to light mode',
+      })
+    ).toBeInTheDocument();
   });
 });

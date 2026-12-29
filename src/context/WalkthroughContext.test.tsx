@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WalkthroughProvider, useWalkthrough } from './WalkthroughContext';
 import { PROJECTS } from '../data/portfolio';
 
@@ -57,6 +57,10 @@ const ContextHarness: React.FC = () => {
 };
 
 describe('WalkthroughContext', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it('throws when useWalkthrough is called outside WalkthroughProvider', () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const BrokenConsumer: React.FC = () => {
@@ -70,7 +74,7 @@ describe('WalkthroughContext', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('provides defaults and toggles dark/light theme', async () => {
+  it('provides defaults and toggles light/dark theme', async () => {
     const user = userEvent.setup();
     render(
       <WalkthroughProvider>
@@ -78,19 +82,19 @@ describe('WalkthroughContext', () => {
       </WalkthroughProvider>
     );
 
-    expect(screen.getByTestId('theme')).toHaveTextContent('dark');
+    expect(screen.getByTestId('theme')).toHaveTextContent('light');
     expect(screen.getByTestId('chapter')).toHaveTextContent('1');
     expect(screen.getByTestId('project-index')).toHaveTextContent('0');
     expect(screen.getByTestId('project-id')).toHaveTextContent(PROJECTS[0]?.id ?? '');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-
-    await user.click(screen.getByRole('button', { name: 'Toggle Theme' }));
-    expect(screen.getByTestId('theme')).toHaveTextContent('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
 
     await user.click(screen.getByRole('button', { name: 'Toggle Theme' }));
     expect(screen.getByTestId('theme')).toHaveTextContent('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Toggle Theme' }));
+    expect(screen.getByTestId('theme')).toHaveTextContent('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
   it('wraps activeProjectIndex safely for negative and out-of-bounds indices', async () => {

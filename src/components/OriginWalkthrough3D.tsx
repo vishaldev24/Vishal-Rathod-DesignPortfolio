@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { isMobile, reducedMotion } = useWalkthrough();
+  const { isMobile, reducedMotion, t } = useWalkthrough();
 
   useEffect(() => {
     const sec = sectionRef.current;
@@ -68,19 +68,17 @@ export const OriginWalkthrough3D: React.FC = () => {
     >
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-2">
+          <span
+            className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-2"
+            style={{ color: 'var(--accent)' }}
+          >
             02 / 05 · 360° ORIGIN WALKTHROUGH
           </span>
-          <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
-            Quality Systems →<br />
-            Digital Products
-          </h2>
+          <h2>{t.originTitle}</h2>
         </div>
 
-        <p className="text-sm max-w-[380px]" style={{ color: 'var(--muted)' }}>
-          {isMobile
-            ? 'Scroll down through all four chapters from civil engineering & QA leadership into product design.'
-            : 'Scroll to glide left-to-right and up-and-down through 3D space across every career milestone →'}
+        <p className="text-[15px] max-w-[400px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+          {t.originSub}
         </p>
       </div>
 
@@ -94,7 +92,13 @@ export const OriginWalkthrough3D: React.FC = () => {
       >
         {ORIGIN_STOPS.map((stop, idx) => {
           const accent =
-            idx === 0 ? '#18B8D8' : idx === 1 ? '#8B5CF6' : idx === 2 ? '#F5C451' : '#10B981';
+            idx === 0
+              ? 'var(--accent)'
+              : idx === 1
+                ? 'var(--accent-violet)'
+                : idx === 2
+                  ? 'var(--accent-gold)'
+                  : 'var(--accent-success)';
           return (
             <motion.div
               key={stop.id}
