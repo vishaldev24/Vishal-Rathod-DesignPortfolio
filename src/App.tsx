@@ -1,7 +1,8 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { WalkthroughProvider } from './context/WalkthroughContext';
-import { DepthDots, SpatialNav, ToastStack } from './components/SpatialPrimitives';
+import { DepthDots, MobileChapterDock, SpatialNav, ToastStack } from './components/SpatialPrimitives';
+import { AccessibilityPanel } from './components/AccessibilityPanel';
 import { Hero3D } from './components/Hero3D';
 import { OriginWalkthrough3D } from './components/OriginWalkthrough3D';
 import { WorkOrbit3D } from './components/WorkOrbit3D';
@@ -12,17 +13,41 @@ const BlenderStage3D = React.lazy(() =>
   import('./components/BlenderStage3D').then((m) => ({ default: m.BlenderStage3D }))
 );
 
+/** Defers heavy Three.js chunk download until after first paint / browser idle for instant FCP. */
+const Deferred3DStage: React.FC = () => {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => setReady(true), { timeout: 900 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const tid = window.setTimeout(() => setReady(true), 220);
+    return () => window.clearTimeout(tid);
+  }, []);
+
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <BlenderStage3D />
+    </Suspense>
+  );
+};
+
 export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <WalkthroughProvider>
-        <Suspense fallback={null}>
-          <BlenderStage3D />
-        </Suspense>
+        <Deferred3DStage />
         <DepthDots />
         <SpatialNav />
+        <AccessibilityPanel />
 
-        <main className="relative z-10">
+        <main className="relative z-10 pb-24 md:pb-0">
           <Hero3D />
           <OriginWalkthrough3D />
           <WorkOrbit3D />
@@ -30,6 +55,7 @@ export const App: React.FC = () => {
           <ContactBay3D />
         </main>
 
+        <MobileChapterDock />
         <ToastStack />
       </WalkthroughProvider>
     </MotionConfig>
