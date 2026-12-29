@@ -22,7 +22,7 @@ export interface ProjectRecord {
   screenStat: string;
 }
 
-export interface OriginStop {
+interface OriginStop {
   id: string;
   index: string;
   period: string;
@@ -30,7 +30,6 @@ export interface OriginStop {
   subtitle: string;
   metric: string;
   detail: string;
-  accent: string;
 }
 
 export const PROFILE = {
@@ -47,15 +46,8 @@ export const PROFILE = {
   linkedin: 'https://linkedin.com/in/vishal-rathod-productdesigner',
   github: 'https://github.com/vishaldev24',
   resumeUrl: '/assets/vishal-rathod-resume.pdf',
-  portraitUrl: '/assets/vishal-profile.jpg',
   aiHonestyStatement:
     'Full transparency: my core craft is product thinking, UX flows, Figma systems, accessibility, and quality review. For code-heavy web and 3D builds (including this portfolio, Fruit Counter, and Zaheerabad Explorer), I direct the product decisions, critique, and testing while AI tools (Figma AI, Claude, Lovable, Stitch, Antigravity) handle the engineering execution.',
-  stats: [
-    { value: '30% → 10%', label: 'Defect rate reduced in QA leadership' },
-    { value: '85', label: 'System screens designed (Repairo)' },
-    { value: '2,244+', label: 'Figma token-referenced bindings' },
-    { value: '98/100', label: 'Lighthouse A11y (Aurakshan)' },
-  ],
 };
 
 export const ORIGIN_STOPS: OriginStop[] = [
@@ -68,7 +60,6 @@ export const ORIGIN_STOPS: OriginStop[] = [
     metric: '80% Distinction',
     detail:
       'First Class with Distinction — trained my eye for blueprints, tolerances, structural clarity, and disciplined documentation.',
-    accent: '#FF4D00',
   },
   {
     id: 'qa',
@@ -79,7 +70,6 @@ export const ORIGIN_STOPS: OriginStop[] = [
     metric: '30% → 10%',
     detail:
       'TV manufacturing lines for Samsung, Xiaomi, OnePlus, Nokia, Motorola, Panasonic, Itel & Lloyd. Cut defect rates with my team and trained 40+ inspectors.',
-    accent: '#38BDF8',
   },
   {
     id: 'ux',
@@ -90,7 +80,6 @@ export const ORIGIN_STOPS: OriginStop[] = [
     metric: '5 Certifications',
     detail:
       'Structured career transition into product design, Figma systems, WCAG accessibility standards, and basic web literacy to collaborate clearly with engineers.',
-    accent: '#10B981',
   },
   {
     id: 'present',
@@ -101,7 +90,6 @@ export const ORIGIN_STOPS: OriginStop[] = [
     metric: '7 Featured Works',
     detail:
       'Leading UX strategy and Figma systems directly, while directing AI tools and Blender 4.5 assets to bring ambitious interactive concepts to life and QA-test every detail.',
-    accent: '#A855F7',
   },
 ];
 
@@ -282,7 +270,6 @@ export const SKILL_PILLARS = [
   {
     index: '01',
     title: 'Product & UX Design',
-    accent: '#FF4D00',
     items: [
       'Problem framing & user flows',
       'Information architecture & wireframing',
@@ -294,7 +281,6 @@ export const SKILL_PILLARS = [
   {
     index: '02',
     title: 'Design Systems & Figma',
-    accent: '#38BDF8',
     items: [
       'Figma Variables & Auto Layout',
       '62+ variables / 2,244+ token bindings',
@@ -306,7 +292,6 @@ export const SKILL_PILLARS = [
   {
     index: '03',
     title: 'Quality & Accessibility',
-    accent: '#10B981',
     items: [
       'WCAG 2.2 AA contrast & focus practice',
       'Root-cause analysis & golden samples',
@@ -316,10 +301,8 @@ export const SKILL_PILLARS = [
     ],
   },
   {
-    id: 'ai',
     index: '04',
     title: 'AI-Directed Prototyping',
-    accent: '#F59E0B',
     items: [
       'Product direction, critique & iteration',
       'Prompt-guided prototyping (not hand-coding)',

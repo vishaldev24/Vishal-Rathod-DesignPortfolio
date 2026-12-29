@@ -4,11 +4,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS, type ProjectRecord } from '../data/portfolio';
 
-gsap.registerPlugin(ScrollTrigger);
+type ThemeMode = 'dark' | 'light';
 
-export type ThemeMode = 'dark' | 'light';
-
-export interface ToastItem {
+interface ToastItem {
   id: string;
   title: string;
   detail?: string;
