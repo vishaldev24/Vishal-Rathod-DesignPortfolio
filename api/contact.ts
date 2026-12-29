@@ -19,6 +19,7 @@ export interface ContactFieldErrors {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_NAME_LENGTH = 120;
 const MAX_EMAIL_LENGTH = 254;
+const MAX_TOPIC_LENGTH = 120;
 const MAX_MESSAGE_LENGTH = 5000;
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
@@ -59,12 +60,15 @@ function parseBody(rawBody: unknown): Record<string, unknown> | null {
 export function validateContactPayload(body: Record<string, unknown>): {
   name: string;
   email: string;
+  topic: string;
   message: string;
   fieldErrors: ContactFieldErrors;
   error?: string;
 } {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const topic =
+    typeof body.topic === 'string' ? body.topic.trim().slice(0, MAX_TOPIC_LENGTH) : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
 
   const fieldErrors: ContactFieldErrors = {};
@@ -88,7 +92,7 @@ export function validateContactPayload(body: Record<string, unknown>): {
   }
 
   const firstError = fieldErrors.name ?? fieldErrors.email ?? fieldErrors.message;
-  return { name, email, message, fieldErrors, error: firstError };
+  return { name, email, topic, message, fieldErrors, error: firstError };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -107,7 +111,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ ok: true });
   }
 
-  const { name, email, message, fieldErrors, error } = validateContactPayload(body);
+  const { name, email, topic, message, fieldErrors, error } = validateContactPayload(body);
   if (error) {
     return res.status(400).json({ error, fieldErrors });
   }
@@ -125,12 +129,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const safeSubjectName = stripHeaderBreaks(name);
+  const safeSubjectTopic = stripHeaderBreaks(topic);
   const safeReplyTo = stripHeaderBreaks(email);
+  const subject = safeSubjectTopic
+    ? `[Portfolio] ${safeSubjectTopic} — ${safeSubjectName}`
+    : `Portfolio inquiry from ${safeSubjectName}`;
+
   const textBody = [
     'New portfolio inquiry',
     '=====================',
     `Name: ${name}`,
     `Email: ${email}`,
+    ...(topic ? [`Topic: ${topic}`] : []),
     '',
     'Message:',
     message,
@@ -140,7 +150,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #0f172a;">
       <h2 style="margin: 0 0 16px;">New Portfolio Inquiry</h2>
       <p style="margin: 0 0 8px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
-      <p style="margin: 0 0 16px;"><strong>Email:</strong> <a href="mailto:${escapeHtml(safeReplyTo)}">${escapeHtml(email)}</a></p>
+      <p style="margin: 0 0 8px;"><strong>Email:</strong> <a href="mailto:${escapeHtml(safeReplyTo)}">${escapeHtml(email)}</a></p>
+      ${topic ? `<p style="margin: 0 0 16px;"><strong>Topic:</strong> ${escapeHtml(topic)}</p>` : ''}
       <div style="padding: 16px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; white-space: pre-wrap;">${escapeHtml(message)}</div>
     </div>
   `.trim();
@@ -156,7 +167,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         from: fromEmail,
         to: [toEmail],
         reply_to: safeReplyTo,
-        subject: `Portfolio inquiry from ${safeSubjectName}`,
+        subject,
         text: textBody,
         html: htmlBody,
       }),
