@@ -28,7 +28,7 @@ const ROW_BOTTOM = [
 ];
 
 export const Hero3D: React.FC = () => {
-  const { scrollTo, pushToast } = useWalkthrough();
+  const { scrollTo, pushToast, t } = useWalkthrough();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -61,9 +61,9 @@ export const Hero3D: React.FC = () => {
             borderColor: 'var(--border)',
           }}
         >
-          <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
-          <span className="font-mono text-[10px] tracking-[0.14em] uppercase font-semibold">
-            {PROFILE.availability} · {PROFILE.location}
+          <span className="h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--accent)' }} />
+          <span className="font-mono text-xs tracking-[0.08em] uppercase font-semibold">
+            {t.available} · {PROFILE.location}
           </span>
         </div>
 
@@ -71,7 +71,7 @@ export const Hero3D: React.FC = () => {
           className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1 rounded-full border backdrop-blur-xl"
           style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
-          <Sparkles className="w-3 h-3 text-[var(--accent-gold)]" />
+          <Sparkles className="w-3 h-3" style={{ color: 'var(--accent-gold)' }} />
           2026 Spatial Edition · Blender 4.5
         </span>
       </div>
@@ -132,8 +132,8 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-[var(--accent)]">QA Impact</span>
-                <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>QA Impact</span>
+                <ShieldCheck className="w-4 h-4" style={{ color: 'var(--accent)' }} />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">30% → 10%</div>
               <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
@@ -161,8 +161,8 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-[var(--accent-violet)]">Repairo</span>
-                <Layers className="w-3.5 h-3.5 text-[var(--accent-violet)]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-violet)' }}>Repairo</span>
+                <Layers className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">85 Screens</div>
               <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
@@ -195,7 +195,7 @@ export const Hero3D: React.FC = () => {
                 borderColor: 'color-mix(in srgb, var(--accent-gold) 42%, transparent)',
               }}
             >
-              <div className="font-mono text-[9px] uppercase tracking-widest text-[var(--accent-gold)] mb-1.5">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--accent-gold)' }}>
                 Aurakshan · A11y
               </div>
               <div className="text-2xl font-extrabold tracking-tight">98 / 100</div>
@@ -223,7 +223,7 @@ export const Hero3D: React.FC = () => {
                 borderColor: 'var(--border)',
               }}
             >
-              <div className="font-mono text-[9px] uppercase tracking-widest text-[var(--accent)] mb-1.5">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--accent)' }}>
                 Portfolio Scope
               </div>
               <div className="text-2xl font-extrabold tracking-tight">7 Projects</div>
@@ -245,14 +245,12 @@ export const Hero3D: React.FC = () => {
           }}
         >
           <div className="max-w-[660px]">
-            <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--accent)] block mb-2">
+            <span className="font-mono text-xs font-semibold tracking-[0.12em] uppercase block mb-2" style={{ color: 'var(--accent)' }}>
               {PROFILE.roleTitle} · {PROFILE.ratio}
             </span>
-            <h1 className="text-[clamp(2.2rem,4.6vw,4.1rem)] font-extrabold tracking-[-0.04em] leading-[0.95] mb-3">
-              {PROFILE.headline}
-            </h1>
-            <p className="text-sm md:text-base leading-relaxed" style={{ color: 'var(--muted)' }}>
-              {PROFILE.tagline}
+            <h1 className="mb-3">{t.heroHeadline}</h1>
+            <p className="text-base leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {t.heroTagline}
             </p>
           </div>
 
@@ -263,35 +261,31 @@ export const Hero3D: React.FC = () => {
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
               transition={SPRING_SPATIAL}
-              className="inline-flex items-center gap-2 rounded-full font-semibold text-sm px-6 py-3.5 shadow-xl"
-              style={{
-                backgroundColor: 'var(--accent-cta-from)',
-                backgroundImage: 'linear-gradient(to right, var(--accent-cta-from), var(--accent-cta-to))',
-                color: 'var(--accent-cta-fg)',
-              }}
+              className="inline-flex items-center gap-2 rounded-full font-semibold text-sm px-6 py-3.5 shadow-xl min-h-[44px]"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
-              Walk Through 360°
+              {t.walkthroughCta}
               <ArrowDownRight className="w-4 h-4" />
             </motion.button>
 
             <a
               href={PROFILE.resumeUrl}
               download
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] font-mono text-xs px-5 py-3.5 hover:border-[var(--accent)] transition-[border-color]"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] font-mono text-xs font-semibold px-5 py-3.5 hover:border-[var(--accent)] transition-[border-color]"
               style={{ backgroundColor: 'var(--surface)' }}
             >
-              <FileText className="w-3.5 h-3.5" />
-              Resume
+              <FileText className="w-4 h-4" />
+              {t.resumeCta}
             </a>
 
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] font-mono text-xs px-5 py-3.5 hover:border-[var(--accent)] transition-[border-color]"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] font-mono text-xs font-semibold px-5 py-3.5 hover:border-[var(--accent)] transition-[border-color]"
               style={{ backgroundColor: 'var(--surface)' }}
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? 'Copied' : 'Copy Email'}
+              {copied ? <Check className="w-4 h-4" style={{ color: 'var(--accent-success)' }} /> : <Copy className="w-4 h-4" />}
+              {copied ? t.copied : t.copyEmail}
             </button>
           </div>
         </div>

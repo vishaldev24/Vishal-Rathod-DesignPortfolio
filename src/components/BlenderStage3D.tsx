@@ -1,10 +1,9 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, useGLTF, useTexture, Float } from '@react-three/drei';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import { Environment, Float, Lightformer, useGLTF, useTexture } from '@react-three/drei';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { useWalkthrough } from '../context/WalkthroughContext';
-import { PROJECTS, type ProjectRecord } from '../data/portfolio';
 
 /* Procedural Rear Monogram Texture for the 3D Avatar Medallion back */
 function buildMonogramTexture(): THREE.CanvasTexture {
@@ -44,112 +43,7 @@ function buildMonogramTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/* Crisp UI preview textures mapped right-side-up onto Blender's ScreenPlane */
-function buildProjectScreenTexture(project: ProjectRecord): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 1080;
-  const ctx = c.getContext('2d');
-  if (ctx) {
-    ctx.fillStyle = '#080A12';
-    ctx.fillRect(0, 0, 512, 1080);
-
-    ctx.strokeStyle = 'rgba(24,184,216,0.06)';
-    for (let x = 0; x < 512; x += 32) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, 1080);
-      ctx.stroke();
-    }
-    for (let y = 0; y < 1080; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(512, y);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = '#98A0B3';
-    ctx.font = '600 18px monospace';
-    ctx.fillText('9:41', 36, 48);
-    ctx.fillText(`CASE ${project.index} / 07`, 332, 48);
-
-    ctx.fillStyle = project.accent.dark;
-    ctx.beginPath();
-    ctx.roundRect(36, 108, 210, 38, 19);
-    ctx.fill();
-    ctx.fillStyle = '#07080D';
-    ctx.font = '700 15px monospace';
-    ctx.fillText(project.ownershipType === 'ux-led' ? 'UX HANDS-ON' : 'AI-DIRECTED', 56, 132);
-
-    ctx.fillStyle = '#F4F5F8';
-    ctx.font = '800 54px sans-serif';
-    ctx.fillText(project.title.slice(0, 14), 36, 224);
-
-    ctx.fillStyle = '#98A0B3';
-    ctx.font = '500 22px sans-serif';
-    ctx.fillText(project.screenSubtitle, 36, 268);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    ctx.strokeStyle = project.accent.dark;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(36, 326, 440, 320, 26);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = project.accent.dark;
-    ctx.font = '700 18px monospace';
-    ctx.fillText('SYSTEM SNAPSHOT', 66, 386);
-    ctx.fillStyle = '#F4F5F8';
-    ctx.font = '700 30px sans-serif';
-    ctx.fillText(project.screenStat, 66, 444);
-
-    ctx.fillStyle = '#A1A1AA';
-    ctx.font = '500 19px sans-serif';
-    ctx.fillText(project.timeline + ' · ' + project.role.slice(0, 24), 66, 512);
-
-    let px = 66;
-    project.skills.slice(0, 2).forEach((sk) => {
-      const w = Math.min(180, sk.length * 10 + 28);
-      ctx.fillStyle = 'rgba(255,255,255,0.09)';
-      ctx.beginPath();
-      ctx.roundRect(px, 560, w, 40, 20);
-      ctx.fill();
-      ctx.fillStyle = '#F4F5F8';
-      ctx.font = '600 14px monospace';
-      ctx.fillText(sk.slice(0, 14), px + 14, 586);
-      px += w + 12;
-    });
-
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = 'rgba(255,255,255,0.045)';
-      ctx.beginPath();
-      ctx.roundRect(36, 688 + i * 102, 440, 82, 18);
-      ctx.fill();
-      ctx.fillStyle = i === 0 ? project.accent.dark : '#27272A';
-      ctx.beginPath();
-      ctx.roundRect(62, 718 + i * 102, 18, 18, 5);
-      ctx.fill();
-      ctx.fillStyle = '#F4F5F8';
-      ctx.font = '600 20px sans-serif';
-      const label = i === 0 ? 'Problem Framing' : i === 1 ? 'UX Flow & System' : 'QA & Launch';
-      ctx.fillText(label, 98, 735 + i * 102);
-    }
-
-    ctx.fillStyle = 'rgba(244,245,248,0.45)';
-    ctx.beginPath();
-    ctx.roundRect(186, 1034, 140, 6, 3);
-    ctx.fill();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.flipY = false;
-  tex.anisotropy = 4;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/* Custom GLSL 360° Morph Constellation bridging the Cube Sculpture -> Smartphone Screen! */
+/* Custom GLSL 360° Morph Constellation bridging the Cube Sculpture -> Screen Plane */
 const MORPH_VERT = /* glsl */ `
   attribute vec3 aTarget;
   attribute float aColorMix;
@@ -161,17 +55,16 @@ const MORPH_VERT = /* glsl */ `
   void main() {
     float burst = sin(uMorph * 3.14159);
     vec3 pos = mix(position, aTarget, uMorph);
-    // Outward swirl bloom during the cube-to-screen morph seam
     float ang = uTime * 0.4 + aColorMix * 6.2831;
-    pos.x += sin(ang) * burst * 1.45;
-    pos.y += cos(ang * 1.2) * burst * 0.95;
-    pos.z += sin(ang * 0.8) * burst * 1.1;
+    pos.x += sin(ang) * burst * 1.4;
+    pos.y += cos(ang * 1.2) * burst * 0.9;
+    pos.z += sin(ang * 0.8) * burst * 1.05;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    gl_PointSize = 18.0 / max(2.2, -mvPos.z);
+    gl_PointSize = 16.0 / max(2.2, -mvPos.z);
     vMix = aColorMix;
-    vAlpha = 0.25 + burst * 0.72;
+    vAlpha = 0.22 + burst * 0.68;
   }
 `;
 
@@ -191,8 +84,8 @@ const MORPH_FRAG = /* glsl */ `
 `;
 
 const MorphBridgeParticles: React.FC = () => {
-  const { scrollProgress, reducedMotion, theme } = useWalkthrough();
-  const count = 2400;
+  const { scrollProgress, reducedMotion, isMobile, theme } = useWalkthrough();
+  const count = isMobile ? 650 : 1650;
   const smoothRef = useRef(0);
 
   const geo = useMemo(() => {
@@ -202,7 +95,6 @@ const MorphBridgeParticles: React.FC = () => {
     const colorMix = new Float32Array(count);
 
     for (let i = 0; i < count; i++) {
-      // Cube shell / orbital halo
       const face = i % 6;
       const u = (Math.random() - 0.5) * 3.1;
       const v = (Math.random() - 0.5) * 3.1;
@@ -211,15 +103,23 @@ const MorphBridgeParticles: React.FC = () => {
       let cy = v;
       let cz = half;
       if (face === 1) cz = -half;
-      else if (face === 2) { cx = half; cz = u; }
-      else if (face === 3) { cx = -half; cz = u; }
-      else if (face === 4) { cy = half; cz = u; }
-      else if (face === 5) { cy = -half; cz = u; }
+      else if (face === 2) {
+        cx = half;
+        cz = u;
+      } else if (face === 3) {
+        cx = -half;
+        cz = u;
+      } else if (face === 4) {
+        cy = half;
+        cz = u;
+      } else if (face === 5) {
+        cy = -half;
+        cz = u;
+      }
       cubePos[i * 3] = cx;
       cubePos[i * 3 + 1] = cy;
       cubePos[i * 3 + 2] = cz - 0.8;
 
-      // Rectangular mobile screen silhouette
       phonePos[i * 3] = (Math.random() - 0.5) * 1.95;
       phonePos[i * 3 + 1] = (Math.random() - 0.5) * 3.65;
       phonePos[i * 3 + 2] = (Math.random() - 0.5) * 0.18 + 0.5;
@@ -231,7 +131,7 @@ const MorphBridgeParticles: React.FC = () => {
     g.setAttribute('aTarget', new THREE.BufferAttribute(phonePos, 3));
     g.setAttribute('aColorMix', new THREE.BufferAttribute(colorMix, 1));
     return g;
-  }, []);
+  }, [count]);
 
   const uniforms = useMemo(
     () => ({
@@ -264,7 +164,7 @@ const MorphBridgeParticles: React.FC = () => {
   );
 };
 
-/* REAL Blender 4.5 3D Avatar Medallion walking through the entire 360° portfolio */
+/* REAL Blender 4.5 3D Avatar Medallion walking through the 360° portfolio */
 const BlenderAvatarGuide: React.FC = () => {
   const { scene } = useGLTF('/models/vishal_avatar_rig.glb');
   const avatarTex = useTexture('/assets/vishal-avatar.webp');
@@ -295,62 +195,57 @@ const BlenderAvatarGuide: React.FC = () => {
     const g = groupRef.current;
     if (!g) return;
 
-    // Choreographed 360° spatial walkthrough path through ALL 5 chapters!
     let tx = 0;
     let ty = 0.05;
     let tz = 1.65;
-    let ts = isMobile ? 0.62 : 0.88;
+    let ts = isMobile ? 0.56 : 0.88;
     let ry = Math.sin(state.clock.elapsedTime * 0.55) * 0.16;
 
     if (activeChapter === 1) {
-      // Hero center spotlight framing the kinetic type rows & floating cards
       tx = 0;
       ty = isMobile ? 0.55 : 0.08;
       tz = isMobile ? 0.9 : 1.5;
-      ts = isMobile ? 0.58 : 0.92;
+      ts = isMobile ? 0.56 : 0.92;
     } else if (activeChapter === 2) {
-      // Origin guide drifting left above/beside the waving cards
       tx = isMobile ? 0 : -2.6;
       ty = isMobile ? 1.5 : 0.85;
       tz = -0.8;
-      ts = isMobile ? 0.34 : 0.58;
+      ts = isMobile ? 0.28 : 0.58;
       ry = 0.42;
     } else if (activeChapter === 3) {
-      // Gracefully steps back as floating halo so Blender Phone takes center stage
-      tx = isMobile ? 1.15 : 3.25;
-      ty = isMobile ? 1.95 : 1.35;
-      tz = -2.4;
-      ts = isMobile ? 0.24 : 0.42;
+      // Quietly tuck away on mobile #work so curved carousel & filter tabs stay spotless!
+      tx = isMobile ? 1.4 : 3.25;
+      ty = isMobile ? 2.4 : 1.35;
+      tz = -2.6;
+      ts = isMobile ? 0.001 : 0.42;
       ry = -0.5 + scrollProgress * 1.4;
     } else if (activeChapter === 4) {
-      // Craft Lab right-side floating companion
       tx = isMobile ? 0 : 2.85;
       ty = isMobile ? 1.4 : 0.5;
       tz = -1.2;
-      ts = isMobile ? 0.32 : 0.56;
+      ts = isMobile ? 0.001 : 0.56;
       ry = -0.35 + scrollProgress * 2.1;
     } else {
-      // Contact warm front-right farewell orbit (rotates smoothly full 360°)
       tx = isMobile ? 0 : 2.55;
       ty = isMobile ? 1.4 : 0.8;
       tz = -0.6;
-      ts = isMobile ? 0.32 : 0.6;
+      ts = isMobile ? 0.001 : 0.6;
       ry = state.clock.elapsedTime * 0.35;
     }
 
     g.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 3.8));
-    g.scale.lerp(new THREE.Vector3(ts, ts, ts), Math.min(1, dt * 4.2));
+    g.scale.lerp(new THREE.Vector3(ts, ts, ts), Math.min(1, dt * 4.5));
+    g.visible = g.scale.x > 0.04;
 
-    if (!reducedMotion) {
+    if (!reducedMotion && g.visible) {
       g.rotation.y += (ry + state.pointer.x * 0.24 - g.rotation.y) * Math.min(1, dt * 4.5);
       g.rotation.x += (-state.pointer.y * 0.16 - g.rotation.x) * Math.min(1, dt * 4.5);
     }
 
-    // Subtle counter-rotation on Blender gyro rings inside the avatar rig
     const tealRing = cloned.getObjectByName('GyroTeal');
     const violetRing = cloned.getObjectByName('GyroViolet');
-    if (tealRing && !reducedMotion) tealRing.rotation.z += dt * 0.45;
-    if (violetRing && !reducedMotion) violetRing.rotation.x -= dt * 0.32;
+    if (tealRing && !reducedMotion && g.visible) tealRing.rotation.z += dt * 0.45;
+    if (violetRing && !reducedMotion && g.visible) violetRing.rotation.x -= dt * 0.32;
   });
 
   return (
@@ -362,7 +257,6 @@ const BlenderAvatarGuide: React.FC = () => {
   );
 };
 
-/* Upgraded Cube/Sculpture smoothly morphing away as Phone enters in #work */
 const BlenderCubeSculpture: React.FC = () => {
   const { scene } = useGLTF('/models/studio_sculpture.glb');
   const cloned = useMemo(() => scene.clone(true), [scene]);
@@ -375,7 +269,7 @@ const BlenderCubeSculpture: React.FC = () => {
     if (!g) return;
 
     const showCube = activeChapter === 1 || activeChapter === 2;
-    const goalScale = showCube ? (isMobile ? 0.56 : 0.92) : 0.02;
+    const goalScale = showCube ? (isMobile ? 0.5 : 0.9) : 0.02;
     g.scale.lerp(new THREE.Vector3(goalScale, goalScale, goalScale), Math.min(1, dt * 3.8));
     g.visible = g.scale.x > 0.04;
 
@@ -383,7 +277,7 @@ const BlenderCubeSculpture: React.FC = () => {
     const ty = activeChapter === 1 ? 0 : Math.cos(scrollProgress * Math.PI * 2) * 0.45;
     g.position.lerp(new THREE.Vector3(tx, ty, -2.5), Math.min(1, dt * 3.5));
 
-    if (!reducedMotion) {
+    if (!reducedMotion && g.visible) {
       g.rotation.y = scrollProgress * Math.PI * 2.5 + state.clock.elapsedTime * 0.16;
       g.rotation.x = Math.sin(scrollProgress * Math.PI * 2) * 0.35;
     }
@@ -396,55 +290,43 @@ const BlenderCubeSculpture: React.FC = () => {
   );
 };
 
-/* REAL Blender 4.5 Titanium Smartphone Chassis rising smoothly from the Morph Seam in #work */
-const BlenderPhoneShowcase: React.FC = () => {
-  const { scene } = useGLTF('/models/spatial_phone.glb');
-  const groupRef = useRef<THREE.Group>(null);
-  const { activeProjectIndex, phoneOrbitOffset, isMobile, reducedMotion } = useWalkthrough();
-
-  const textures = useMemo(() => PROJECTS.map((p) => buildProjectScreenTexture(p)), []);
+const BlenderCraftOrb: React.FC = () => {
+  const { scene } = useGLTF('/models/craft_orb.glb');
   const cloned = useMemo(() => scene.clone(true), [scene]);
-
-  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
-
-  useEffect(() => {
-    const tex = textures[activeProjectIndex];
-    cloned.traverse((obj) => {
-      if ((obj as THREE.Mesh).isMesh && obj.name === 'ScreenPlane') {
-        (obj as THREE.Mesh).material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-      }
-    });
-  }, [cloned, textures, activeProjectIndex]);
+  const groupRef = useRef<THREE.Group>(null);
+  const { activeChapter, activeSkillIndex, isMobile, reducedMotion } = useWalkthrough();
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const g = groupRef.current;
     if (!g) return;
 
-    const workEl = document.getElementById('work');
-    let visibleTarget = 0;
-    if (workEl) {
-      const r = workEl.getBoundingClientRect();
-      visibleTarget = r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.42 ? 1 : 0;
+    const showOrb = !isMobile && (activeChapter === 4 || activeChapter === 5);
+    const goalScale = showOrb ? (activeChapter === 4 ? 0.72 : 0.52) : 0.01;
+    g.scale.lerp(new THREE.Vector3(goalScale, goalScale, goalScale), Math.min(1, dt * 4.2));
+    g.visible = g.scale.x > 0.04;
+
+    const tx = activeChapter === 4 ? 3.55 : 3.25;
+    const ty = activeChapter === 4 ? 1.55 : 1.45;
+    g.position.lerp(new THREE.Vector3(tx, ty, -2.2), Math.min(1, dt * 3.8));
+
+    if (!reducedMotion && g.visible) {
+      const targetRotY = activeSkillIndex * (Math.PI / 2) + state.clock.elapsedTime * 0.22;
+      g.rotation.y += (targetRotY - g.rotation.y) * Math.min(1, dt * 3.5);
+      g.rotation.x = Math.sin(state.clock.elapsedTime * 0.35) * 0.22 - state.pointer.y * 0.18;
+
+      const tRing = cloned.getObjectByName('AstrolabeTeal');
+      const vRing = cloned.getObjectByName('AstrolabeViolet');
+      const gRing = cloned.getObjectByName('AstrolabeGold');
+      if (tRing) tRing.rotation.z += dt * 0.45;
+      if (vRing) vRing.rotation.x -= dt * 0.35;
+      if (gRing) gRing.rotation.y += dt * 0.28;
     }
-
-    const goalScale = visibleTarget * (isMobile ? 0.5 : 0.78);
-    const nextScale = g.scale.x + (goalScale - g.scale.x) * Math.min(1, dt * 6);
-    g.scale.setScalar(nextScale);
-    g.visible = nextScale > 0.04;
-
-    g.position.set(
-      isMobile ? 0 : 0.06,
-      (reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.1) * 0.05) + (isMobile ? 0.05 : -0.14),
-      1.0
-    );
-    g.rotation.y = phoneOrbitOffset + (reducedMotion ? 0 : state.pointer.x * 0.2);
-    g.rotation.x = reducedMotion ? 0 : -state.pointer.y * 0.1;
   });
 
   return (
     <group ref={groupRef} scale={0}>
-      <Float speed={1.5} rotationIntensity={0.07} floatIntensity={0.1}>
+      <Float speed={1.2} rotationIntensity={0.08} floatIntensity={0.14}>
         <primitive object={cloned} />
       </Float>
     </group>
@@ -462,7 +344,7 @@ class StageErrorBoundary extends React.Component<{ children: React.ReactNode }, 
 }
 
 export const BlenderStage3D: React.FC = () => {
-  const { theme, reducedMotion } = useWalkthrough();
+  const { theme, reducedMotion, isMobile } = useWalkthrough();
   const [ok, setOk] = useState(true);
 
   useEffect(() => {
@@ -480,32 +362,36 @@ export const BlenderStage3D: React.FC = () => {
     <StageErrorBoundary>
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Canvas
-          dpr={[1, 1.75]}
+          dpr={isMobile ? [1, 1.25] : [1, 1.5]}
           camera={{ fov: 38, near: 0.1, far: 60, position: [0, 0.15, 7.6] }}
-          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          gl={{
+            antialias: !isMobile,
+            alpha: true,
+            powerPreference: 'high-performance',
+            stencil: false,
+          }}
         >
           <ambientLight intensity={theme === 'dark' ? 0.48 : 0.78} />
           <directionalLight position={[4, 5, 5]} intensity={theme === 'dark' ? 1.45 : 1.7} />
-          <pointLight position={[-4, 1, 3]} intensity={1.7} color="#18B8D8" distance={16} />
-          <pointLight position={[4, -2, 3]} intensity={1.5} color="#8B5CF6" distance={16} />
+          <pointLight position={[-4, 1, 3]} intensity={1.65} color="#18B8D8" distance={16} />
+          <pointLight position={[4, -2, 3]} intensity={1.45} color="#8B5CF6" distance={16} />
 
-          <Environment resolution={128} frames={1}>
-            <Lightformer form="ring" intensity={2.2} position={[0, 4, 3]} scale={6} color="#FFFFFF" />
-            <Lightformer form="rect" intensity={1.8} position={[-5, 2, 2]} scale={[5, 2, 1]} color="#18B8D8" />
-            <Lightformer form="rect" intensity={1.6} position={[5, -2, 2]} scale={[5, 2, 1]} color="#8B5CF6" />
-            <Lightformer form="ring" intensity={1.2} position={[0, -3, 2]} scale={3} color="#F5C451" />
+          <Environment resolution={64} frames={1}>
+            <Lightformer form="ring" intensity={2.1} position={[0, 4, 3]} scale={6} color="#FFFFFF" />
+            <Lightformer form="rect" intensity={1.7} position={[-5, 2, 2]} scale={[5, 2, 1]} color="#18B8D8" />
+            <Lightformer form="rect" intensity={1.5} position={[5, -2, 2]} scale={[5, 2, 1]} color="#8B5CF6" />
           </Environment>
 
           <Suspense fallback={null}>
             <MorphBridgeParticles />
             <BlenderCubeSculpture />
             <BlenderAvatarGuide />
-            <BlenderPhoneShowcase />
+            {!isMobile && <BlenderCraftOrb />}
           </Suspense>
 
-          {!reducedMotion && theme === 'dark' && (
+          {!reducedMotion && !isMobile && theme === 'dark' && (
             <EffectComposer multisampling={0}>
-              <Bloom luminanceThreshold={0.94} intensity={0.32} mipmapBlur />
+              <Bloom luminanceThreshold={0.94} intensity={0.28} mipmapBlur />
             </EffectComposer>
           )}
         </Canvas>
@@ -514,6 +400,7 @@ export const BlenderStage3D: React.FC = () => {
   );
 };
 
+// Only preload the 3 active GLB assets (removed unused spatial_phone & phone_pedestal preloads!)
 useGLTF.preload('/models/vishal_avatar_rig.glb');
 useGLTF.preload('/models/studio_sculpture.glb');
-useGLTF.preload('/models/spatial_phone.glb');
+useGLTF.preload('/models/craft_orb.glb');
