@@ -1,17 +1,86 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vishal Rathod DesignPortfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Vishal Rathod — Product Designer (UI/UX) Portfolio</title>
     <meta
       name="description"
-      content="Vishal Rathod DesignPortfolio — 360° spatial 3D UI walkthrough portfolio for Product Designer (UI/UX), Design Systems, and Blender 4.5 interactive showcase."
+      content="Product Designer (UI/UX) bringing 3+ years of TV manufacturing QA leadership to digital products — accessible Figma systems, UX case studies, and interactive prototypes."
     />
+    <meta name="author" content="Vishal Rathod" />
+    <meta name="theme-color" content="#F8F9FB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090B10" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Vishal UX" />
+
+    <!-- PWA Manifest & App Icons -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="canonical" href="https://vishal-rathod-designportfolio.vercel.app/" />
+
+    <!-- Open Graph / Social Share Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vishal Rathod DesignPortfolio" />
+    <meta property="og:title" content="Vishal Rathod — Product Designer (UI/UX)" />
+    <meta
+      property="og:description"
+      content="I design what doesn't break. 3+ years QA leadership applied to accessible Figma systems, case studies (Repairo, Aurakshan, Tarang), and interactive prototypes."
+    />
+    <meta property="og:url" content="https://vishal-rathod-designportfolio.vercel.app/" />
+    <meta property="og:image" content="/assets/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vishal Rathod — Product Designer (UI/UX) Portfolio Preview" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vishal Rathod — Product Designer (UI/UX)" />
+    <meta
+      name="twitter:description"
+      content="Accessible Figma systems, low-literacy & safety UX case studies, and interactive prototypes from Hyderabad, India."
+    />
+    <meta name="twitter:image" content="/assets/og-preview.png" />
+
+    <!-- Instant Theme Restore Before First Paint (prevents flash) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vr-portfolio-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured Data (Person) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Vishal Rathod",
+        "jobTitle": "Product Designer (UI/UX)",
+        "email": "mailto:vishaldev2401@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Hyderabad",
+          "addressCountry": "IN"
+        },
+        "sameAs": [
+          "https://linkedin.com/in/vishal-rathod-productdesigner",
+          "https://github.com/vishaldev24"
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>

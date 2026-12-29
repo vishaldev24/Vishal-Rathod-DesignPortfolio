@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Accessibility, Compass, Home, Layers, Mail, Moon, Sun, Wrench, X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { PROFILE } from '../data/portfolio';
 
@@ -120,7 +120,7 @@ export const ToastStack: React.FC = () => {
   const { toasts, dismissToast } = useWalkthrough();
   return (
     <div
-      className="fixed bottom-5 right-5 z-[400] flex flex-col gap-2.5 max-w-[min(350px,calc(100vw-2rem))] pointer-events-none"
+      className="fixed bottom-20 md:bottom-5 left-4 md:left-5 z-[400] flex flex-col gap-2.5 max-w-[min(350px,calc(100vw-2rem))] pointer-events-none"
       role="region"
       aria-live="polite"
       aria-label="Notifications"
@@ -167,21 +167,22 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo } = useWalkthrough();
+  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, setEnhanceOpen } =
+    useWalkthrough();
   const items = [
-    { id: 'hero', label: 'INDEX' },
-    { id: 'origin', label: 'ORIGIN' },
-    { id: 'work', label: 'PROJECTS' },
-    { id: 'craft', label: 'CRAFT' },
-    { id: 'contact', label: 'CONNECT' },
+    { id: 'hero', label: t.navIndex },
+    { id: 'origin', label: t.navOrigin },
+    { id: 'work', label: t.navProjects },
+    { id: 'craft', label: t.navSkills },
+    { id: 'contact', label: t.navConnect },
   ];
   const deg = Math.round(scrollProgress * 360);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
-      <div className="h-[2.5px] w-full" style={{ backgroundColor: 'var(--border)' }}>
+      <div className="h-[3px] w-full" style={{ backgroundColor: 'var(--border)' }}>
         <div
-          className="h-full origin-left bg-gradient-to-r from-[#18B8D8] via-[#8B5CF6] to-[#F5C451]"
+          className="h-full origin-left bg-gradient-to-r from-[#007796] via-[#6D28D9] to-[#9A6700] dark:from-[#22C8E8] dark:via-[#A78BFA] dark:to-[#F5C451]"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
@@ -190,26 +191,28 @@ export const SpatialNav: React.FC = () => {
         aria-label="Primary"
         className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-10 backdrop-blur-xl border-b"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg) 76%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--bg) 86%, transparent)',
           borderColor: 'var(--border)',
         }}
       >
-        {/* Small tasteful profile avatar badge + name + 360° angle */}
+        {/* Small profile chip + crisp readable brand */}
         <button
           type="button"
           onClick={() => scrollTo('hero')}
-          className="flex items-center gap-2.5 text-left group"
+          className="flex items-center gap-2.5 text-left group min-w-0"
         >
           <img
             src="/assets/vishal-profile.jpg"
             alt={PROFILE.name}
-            className="h-8 w-8 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
+            className="h-8 w-8 rounded-full object-cover object-top border-2 shrink-0"
+            style={{ borderColor: 'var(--accent)' }}
           />
-          <span className="font-bold text-sm tracking-tight">
-            {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
+          <span className="font-bold text-sm tracking-tight truncate">
+            {PROFILE.name}{' '}
+            <span className="hidden lg:inline font-medium opacity-75">DesignPortfolio</span>
           </span>
           <span
-            className="hidden sm:inline font-mono text-[10px] tracking-widest border-l pl-2.5"
+            className="hidden xl:inline font-mono text-[11px] tracking-wider border-l pl-2.5"
             style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}
           >
             360° · {String(deg).padStart(3, '0')}°
@@ -222,7 +225,7 @@ export const SpatialNav: React.FC = () => {
               key={it.id}
               type="button"
               onClick={() => scrollTo(it.id)}
-              className="relative font-mono text-[11px] tracking-[0.14em] py-1 transition-colors"
+              className="relative font-mono text-xs font-medium tracking-[0.08em] py-1 transition-colors whitespace-nowrap"
               style={{ color: activeChapter === idx + 1 ? 'var(--fg)' : 'var(--muted)' }}
             >
               {it.label}
@@ -230,30 +233,111 @@ export const SpatialNav: React.FC = () => {
                 <motion.span
                   layoutId="spatial-nav-dot"
                   transition={SPRING_SPATIAL}
-                  className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6]"
+                  className="absolute left-0 right-0 -bottom-0.5 h-[2px]"
+                  style={{ backgroundColor: 'var(--accent)' }}
                 />
               )}
             </button>
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-          }}
-          className="rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest transition-colors hover:border-[#18B8D8]"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
-            color: 'var(--fg)',
-          }}
-          aria-label="Toggle Light and Dark studio mode"
-        >
-          {theme === 'dark' ? 'PAPER LIGHT' : 'OBSIDIAN DARK'}
-        </button>
+        {/* Right Controls: Enhance/Accessibility/Translate + Light/Dark Circle Wipe */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setEnhanceOpen(true)}
+            aria-label={t.a11yTitle}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+              color: 'var(--fg)',
+            }}
+          >
+            <Accessibility className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+            <span className="hidden sm:inline">{t.enhanceBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            }}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+              color: 'var(--fg)',
+            }}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />
+                <span className="hidden sm:inline">{t.lightLabel}</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} />
+                <span className="hidden sm:inline">{t.darkLabel}</span>
+              </>
+            )}
+          </button>
+        </div>
       </nav>
     </header>
+  );
+};
+
+/* Thumb-friendly Mobile Web-App Bottom Chapter Navigation Dock (md:hidden, respects safe-area insets) */
+export const MobileChapterDock: React.FC = () => {
+  const { activeChapter, scrollTo, t } = useWalkthrough();
+  const chapters = [
+    { id: 'hero', label: t.navIndex, icon: Home },
+    { id: 'origin', label: t.navOrigin, icon: Compass },
+    { id: 'work', label: t.navProjects, icon: Layers },
+    { id: 'craft', label: t.navSkills, icon: Wrench },
+    { id: 'contact', label: t.navConnect, icon: Mail },
+  ];
+
+  return (
+    <nav
+      aria-label="Mobile chapter navigation"
+      className="md:hidden fixed left-3 right-3 z-[220] rounded-2xl border backdrop-blur-xl shadow-2xl px-1.5 py-1.5"
+      style={{
+        bottom: 'calc(0.65rem + var(--safe-bottom))',
+        backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 90%, transparent)',
+        borderColor: 'var(--border)',
+      }}
+    >
+      <div className="grid grid-cols-5 gap-1">
+        {chapters.map((ch, idx) => {
+          const Icon = ch.icon;
+          const active = activeChapter === idx + 1;
+          return (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => scrollTo(ch.id)}
+              aria-current={active ? 'page' : undefined}
+              className="relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors"
+              style={{ color: active ? 'var(--accent-fg)' : 'var(--muted)' }}
+            >
+              {active && (
+                <motion.span
+                  layoutId="mobile-chapter-pill"
+                  transition={SPRING_SPATIAL}
+                  className="absolute inset-0 rounded-xl"
+                  style={{ backgroundColor: 'var(--accent)' }}
+                />
+              )}
+              <Icon className="w-4 h-4 relative z-10" />
+              <span className="relative z-10 leading-none truncate max-w-full">{ch.label.split(' ')[0]}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 };
