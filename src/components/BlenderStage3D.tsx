@@ -211,10 +211,19 @@ const MorphBridgeParticles: React.FC = () => {
       let cy = v;
       let cz = half;
       if (face === 1) cz = -half;
-      else if (face === 2) { cx = half; cz = u; }
-      else if (face === 3) { cx = -half; cz = u; }
-      else if (face === 4) { cy = half; cz = u; }
-      else if (face === 5) { cy = -half; cz = u; }
+      else if (face === 2) {
+        cx = half;
+        cz = u;
+      } else if (face === 3) {
+        cx = -half;
+        cz = u;
+      } else if (face === 4) {
+        cy = half;
+        cz = u;
+      } else if (face === 5) {
+        cy = -half;
+        cz = u;
+      }
       cubePos[i * 3] = cx;
       cubePos[i * 3 + 1] = cy;
       cubePos[i * 3 + 2] = cz - 0.8;
@@ -425,7 +434,8 @@ const BlenderPhoneShowcase: React.FC = () => {
     let visibleTarget = 0;
     if (workEl) {
       const r = workEl.getBoundingClientRect();
-      visibleTarget = r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.42 ? 1 : 0;
+      visibleTarget =
+        r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.42 ? 1 : 0;
     }
 
     const goalScale = visibleTarget * (isMobile ? 0.5 : 0.78);
@@ -435,7 +445,8 @@ const BlenderPhoneShowcase: React.FC = () => {
 
     g.position.set(
       isMobile ? 0 : 0.06,
-      (reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.1) * 0.05) + (isMobile ? 0.05 : -0.14),
+      (reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.1) * 0.05) +
+        (isMobile ? 0.05 : -0.14),
       1.0
     );
     g.rotation.y = phoneOrbitOffset + (reducedMotion ? 0 : state.pointer.x * 0.2);
@@ -490,10 +501,34 @@ export const BlenderStage3D: React.FC = () => {
           <pointLight position={[4, -2, 3]} intensity={1.5} color="#8B5CF6" distance={16} />
 
           <Environment resolution={128} frames={1}>
-            <Lightformer form="ring" intensity={2.2} position={[0, 4, 3]} scale={6} color="#FFFFFF" />
-            <Lightformer form="rect" intensity={1.8} position={[-5, 2, 2]} scale={[5, 2, 1]} color="#18B8D8" />
-            <Lightformer form="rect" intensity={1.6} position={[5, -2, 2]} scale={[5, 2, 1]} color="#8B5CF6" />
-            <Lightformer form="ring" intensity={1.2} position={[0, -3, 2]} scale={3} color="#F5C451" />
+            <Lightformer
+              form="ring"
+              intensity={2.2}
+              position={[0, 4, 3]}
+              scale={6}
+              color="#FFFFFF"
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.8}
+              position={[-5, 2, 2]}
+              scale={[5, 2, 1]}
+              color="#18B8D8"
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.6}
+              position={[5, -2, 2]}
+              scale={[5, 2, 1]}
+              color="#8B5CF6"
+            />
+            <Lightformer
+              form="ring"
+              intensity={1.2}
+              position={[0, -3, 2]}
+              scale={3}
+              color="#F5C451"
+            />
           </Environment>
 
           <Suspense fallback={null}>

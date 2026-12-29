@@ -67,7 +67,10 @@ export const DepthDots: React.FC = () => {
     []
   );
   return (
-    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-35" aria-hidden="true">
+    <div
+      className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-35"
+      aria-hidden="true"
+    >
       {dots.map((d, i) => (
         <span
           key={i}
@@ -145,7 +148,10 @@ export const ToastStack: React.FC = () => {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold leading-snug">{t.title}</p>
               {t.detail && (
-                <p className="font-mono text-[11px] mt-0.5 truncate" style={{ color: 'var(--muted)' }}>
+                <p
+                  className="font-mono text-[11px] mt-0.5 truncate"
+                  style={{ color: 'var(--muted)' }}
+                >
                   {t.detail}
                 </p>
               )}
@@ -206,7 +212,8 @@ export const SpatialNav: React.FC = () => {
             className="h-8 w-8 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
           />
           <span className="font-bold text-sm tracking-tight">
-            {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
+            {PROFILE.name}{' '}
+            <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
           </span>
           <span
             className="hidden sm:inline font-mono text-[10px] tracking-widest border-l pl-2.5"

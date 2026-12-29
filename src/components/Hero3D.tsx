@@ -132,7 +132,9 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-[#18B8D8]">QA Impact</span>
+                <span className="font-mono text-[9px] uppercase tracking-widest text-[#18B8D8]">
+                  QA Impact
+                </span>
                 <ShieldCheck className="w-3.5 h-3.5 text-[#18B8D8]" />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">30% → 10%</div>
@@ -161,7 +163,9 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-[#8B5CF6]">Repairo</span>
+                <span className="font-mono text-[9px] uppercase tracking-widest text-[#8B5CF6]">
+                  Repairo
+                </span>
                 <Layers className="w-3.5 h-3.5 text-[#8B5CF6]" />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">85 Screens</div>
@@ -173,7 +177,10 @@ export const Hero3D: React.FC = () => {
         </div>
 
         {/* Center clear viewport spotlight for Blender 4.5 3D Avatar Medallion */}
-        <div className="lg:col-span-6 h-[290px] sm:h-[340px] lg:h-[400px] pointer-events-none" aria-hidden="true" />
+        <div
+          className="lg:col-span-6 h-[290px] sm:h-[340px] lg:h-[400px] pointer-events-none"
+          aria-hidden="true"
+        />
 
         {/* Right Floating 3D UI Cards */}
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-end">
@@ -285,7 +292,11 @@ export const Hero3D: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-full border font-mono text-xs px-5 py-3.5 hover:border-[#18B8D8] transition-colors"
               style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
               {copied ? 'Copied' : 'Copy Email'}
             </button>
           </div>

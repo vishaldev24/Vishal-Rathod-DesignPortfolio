@@ -27,23 +27,32 @@ export const CraftLab3D: React.FC = () => {
             04 / 05 · REAL SKILLS &amp; HONEST WORKFLOW
           </span>
           <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
-            Craft, Quality &amp;<br />AI Honesty
+            Craft, Quality &amp;
+            <br />
+            AI Honesty
           </h2>
         </div>
 
         <p className="text-sm max-w-[380px]" style={{ color: 'var(--muted)' }}>
-          Spatial Bento cards glide in from opposing left/right and up/down 3D depths inside the same 360° space.
+          Spatial Bento cards glide in from opposing left/right and up/down 3D depths inside the
+          same 360° space.
         </p>
       </div>
 
       {/* 4 Real Skill Pillars */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {SKILL_PILLARS.map((pillar, i) => {
-          const accent = i === 0 ? '#18B8D8' : i === 1 ? '#8B5CF6' : i === 2 ? '#10B981' : '#F5C451';
+          const accent =
+            i === 0 ? '#18B8D8' : i === 1 ? '#8B5CF6' : i === 2 ? '#10B981' : '#F5C451';
           return (
             <motion.div
               key={pillar.title}
-              initial={{ opacity: 0, x: i % 2 === 0 ? -52 : 52, y: i < 2 ? -24 : 24, rotateY: i % 2 === 0 ? 18 : -18 }}
+              initial={{
+                opacity: 0,
+                x: i % 2 === 0 ? -52 : 52,
+                y: i < 2 ? -24 : 24,
+                rotateY: i % 2 === 0 ? 18 : -18,
+              }}
               whileInView={{ opacity: 1, x: 0, y: 0, rotateY: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ ...SPRING_SPATIAL, delay: i * 0.06 }}
@@ -66,7 +75,9 @@ export const CraftLab3D: React.FC = () => {
                 <ul className="space-y-2 text-sm" style={{ color: 'var(--muted)' }}>
                   {pillar.items.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <span style={{ color: accent }} className="font-mono">→</span>
+                      <span style={{ color: accent }} className="font-mono">
+                        →
+                      </span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -119,10 +130,16 @@ export const CraftLab3D: React.FC = () => {
           tabIndex={0}
         >
           <div className="absolute inset-0 spatial-grid p-6 flex flex-col justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
+            <span
+              className="font-mono text-[10px] uppercase tracking-widest"
+              style={{ color: 'var(--muted)' }}
+            >
               Wireframe Blueprint
             </span>
-            <div className="h-20 rounded-xl border border-dashed flex items-center justify-center font-mono text-[11px]" style={{ borderColor: 'var(--muted)', color: 'var(--muted)' }}>
+            <div
+              className="h-20 rounded-xl border border-dashed flex items-center justify-center font-mono text-[11px]"
+              style={{ borderColor: 'var(--muted)', color: 'var(--muted)' }}
+            >
               [ LAYOUT · SPACING · STATES ]
             </div>
           </div>
@@ -143,7 +160,10 @@ export const CraftLab3D: React.FC = () => {
             </div>
           </div>
 
-          <div className="absolute top-0 bottom-0 w-[2px] bg-[#18B8D8] pointer-events-none" style={{ left: `${swipePct}%` }}>
+          <div
+            className="absolute top-0 bottom-0 w-[2px] bg-[#18B8D8] pointer-events-none"
+            style={{ left: `${swipePct}%` }}
+          >
             <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-[#18B8D8] text-[#07080D] flex items-center justify-center font-mono text-[10px] font-bold shadow-xl">
               ↔
             </div>
@@ -167,12 +187,21 @@ export const CraftLab3D: React.FC = () => {
                   key={tool.name}
                   animate={
                     fanOpen
-                      ? { x: norm * 470, y: Math.abs(norm) * Math.abs(norm) * 70 - 78, rotate: norm * 14, opacity: 1, scale: 1 }
+                      ? {
+                          x: norm * 470,
+                          y: Math.abs(norm) * Math.abs(norm) * 70 - 78,
+                          rotate: norm * 14,
+                          opacity: 1,
+                          scale: 1,
+                        }
                       : { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.7 }
                   }
                   transition={{ ...SPRING_SPATIAL, delay: fanOpen ? i * 0.025 : 0 }}
                   className="absolute rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
-                  style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+                  style={{
+                    backgroundColor: 'var(--surface-elevated)',
+                    borderColor: 'var(--border)',
+                  }}
                 >
                   <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
                   <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
@@ -192,7 +221,11 @@ export const CraftLab3D: React.FC = () => {
 
           <div className="flex md:hidden flex-wrap justify-center gap-2">
             {TOOL_STACK.map((t) => (
-              <span key={t.name} className="rounded-full border px-3 py-1 font-mono text-[10px]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-elevated)' }}>
+              <span
+                key={t.name}
+                className="rounded-full border px-3 py-1 font-mono text-[10px]"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-elevated)' }}
+              >
                 {t.name}
               </span>
             ))}

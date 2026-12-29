@@ -107,33 +107,85 @@ export const ContactBay3D: React.FC = () => {
             >
               <span className="font-mono text-xs truncate">{PROFILE.email}</span>
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#18B8D8] shrink-0">
-                {copied ? <DrawnCheck className="w-4 h-4" color="#10B981" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? (
+                  <DrawnCheck className="w-4 h-4" color="#10B981" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
                 {copied ? 'COPIED' : 'COPY'}
               </span>
             </button>
 
-            <div className="flex flex-wrap gap-3 font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
+            <div
+              className="flex flex-wrap gap-3 font-mono text-[11px]"
+              style={{ color: 'var(--muted)' }}
+            >
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-[#18B8D8]" />
                 {PROFILE.phone}
               </span>
-              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#18B8D8]">
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#18B8D8]"
+              >
                 LinkedIn ↗
               </a>
-              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#18B8D8]">
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#18B8D8]"
+              >
                 GitHub ↗
               </a>
-              <a href={PROFILE.resumeUrl} download className="inline-flex items-center gap-1 hover:text-[#18B8D8]">
+              <a
+                href={PROFILE.resumeUrl}
+                download
+                className="inline-flex items-center gap-1 hover:text-[#18B8D8]"
+              >
                 <FileText className="w-3.5 h-3.5" /> Resume
               </a>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3 mt-1">
-              <input type="text" required placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }} />
-              <input type="email" required placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }} />
-              <textarea required rows={3} placeholder="Tell me about the role or product..." value={msg} onChange={(e) => setMsg(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] resize-none" style={{ borderColor: 'var(--border)' }} />
-              <button type="submit" className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-semibold text-sm py-3.5 shadow-lg shadow-[#18B8D8]/25">
-                {sent ? <DrawnCheck className="w-4 h-4" color="#FFFFFF" /> : <Send className="w-4 h-4" />}
+              <input
+                type="text"
+                required
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <input
+                type="email"
+                required
+                placeholder="Your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <textarea
+                required
+                rows={3}
+                placeholder="Tell me about the role or product..."
+                value={msg}
+                onChange={(e) => setMsg(e.target.value)}
+                className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] resize-none"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-semibold text-sm py-3.5 shadow-lg shadow-[#18B8D8]/25"
+              >
+                {sent ? (
+                  <DrawnCheck className="w-4 h-4" color="#FFFFFF" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
                 {sent ? 'Sent!' : 'Send Message'}
               </button>
             </form>
@@ -163,11 +215,28 @@ export const ContactBay3D: React.FC = () => {
                   onClick={() => setInk(idx)}
                   aria-label={`Ink ${idx + 1}`}
                   className="h-6 w-6 rounded-full border-2"
-                  style={{ backgroundColor: col, borderColor: ink === idx ? '#F5C451' : 'var(--border)' }}
+                  style={{
+                    backgroundColor: col,
+                    borderColor: ink === idx ? '#F5C451' : 'var(--border)',
+                  }}
                 />
               ))}
-              <input type="range" min={1} max={10} value={weight} onChange={(e) => setWeight(Number(e.target.value))} aria-label="Stroke weight" className="w-20 accent-[#18B8D8]" />
-              <button type="button" onClick={() => canvasRef.current?.getContext('2d')?.clearRect(0, 0, 2000, 2000)} aria-label="Clear sketch" className="h-8 w-8 rounded-lg border flex items-center justify-center hover:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }}>
+              <input
+                type="range"
+                min={1}
+                max={10}
+                value={weight}
+                onChange={(e) => setWeight(Number(e.target.value))}
+                aria-label="Stroke weight"
+                className="w-20 accent-[#18B8D8]"
+              />
+              <button
+                type="button"
+                onClick={() => canvasRef.current?.getContext('2d')?.clearRect(0, 0, 2000, 2000)}
+                aria-label="Clear sketch"
+                className="h-8 w-8 rounded-lg border flex items-center justify-center hover:border-[#18B8D8]"
+                style={{ borderColor: 'var(--border)' }}
+              >
                 <Eraser className="w-3.5 h-3.5" />
               </button>
               <button
@@ -198,7 +267,7 @@ export const ContactBay3D: React.FC = () => {
               e.currentTarget.setPointerCapture(e.pointerId);
               drawing.current = true;
               const r = e.currentTarget.getBoundingClientRect();
-              ctx.strokeStyle = inks[ink];
+              ctx.strokeStyle = inks[ink] ?? '#18B8D8';
               ctx.lineWidth = weight;
               ctx.beginPath();
               ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
@@ -211,15 +280,22 @@ export const ContactBay3D: React.FC = () => {
               ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
               ctx.stroke();
             }}
-            onPointerUp={() => { drawing.current = false; }}
-            onPointerCancel={() => { drawing.current = false; }}
+            onPointerUp={() => {
+              drawing.current = false;
+            }}
+            onPointerCancel={() => {
+              drawing.current = false;
+            }}
             className="w-full flex-1 min-h-[290px] rounded-2xl border spatial-grid cursor-crosshair touch-none"
             style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
           />
         </motion.div>
       </div>
 
-      <footer className="border-t pt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+      <footer
+        className="border-t pt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]"
+        style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+      >
         <span>© {new Date().getFullYear()} Vishal Rathod DesignPortfolio</span>
         <span>Blender 4.5 GLB · Three.js · GSAP · Lenis · Framer Motion</span>
       </footer>

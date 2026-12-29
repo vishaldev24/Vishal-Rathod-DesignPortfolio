@@ -152,8 +152,12 @@ export const WorkOrbit3D: React.FC = () => {
             const dx = e.clientX - dragRef.current.startX;
             setPhoneOrbitOffset(dragRef.current.startAngle + dx * 0.012);
           }}
-          onPointerUp={() => { dragRef.current.on = false; }}
-          onPointerCancel={() => { dragRef.current.on = false; }}
+          onPointerUp={() => {
+            dragRef.current.on = false;
+          }}
+          onPointerCancel={() => {
+            dragRef.current.on = false;
+          }}
           className="lg:col-span-5 h-[330px] md:h-[400px] flex items-end justify-center pb-2 cursor-grab active:cursor-grabbing select-none touch-pan-y"
         >
           <div
@@ -190,7 +194,10 @@ export const WorkOrbit3D: React.FC = () => {
                 </span>
                 <span className="text-sm font-semibold truncate">{p.title}</span>
               </div>
-              <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: p.accent }} />
+              <span
+                className="h-2 w-2 rounded-full shrink-0"
+                style={{ backgroundColor: p.accent }}
+              />
             </button>
           ))}
         </div>
@@ -239,20 +246,32 @@ export const WorkOrbit3D: React.FC = () => {
                     className="text-left flex flex-col gap-2 w-full"
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className="font-mono text-[10px] tracking-widest" style={{ color: project.accent }}>
+                      <span
+                        className="font-mono text-[10px] tracking-widest"
+                        style={{ color: project.accent }}
+                      >
                         {project.index} · {project.timeline}
                       </span>
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: project.accent }} />
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: project.accent }}
+                      />
                     </div>
                     <h4 className="text-lg font-extrabold tracking-tight leading-tight">
                       {project.title}
                     </h4>
-                    <p className="text-xs leading-relaxed line-clamp-2" style={{ color: 'var(--muted)' }}>
+                    <p
+                      className="text-xs leading-relaxed line-clamp-2"
+                      style={{ color: 'var(--muted)' }}
+                    >
                       {project.subtitle}
                     </p>
                   </button>
 
-                  <div className="flex items-center justify-between pt-2 border-t text-[10px] font-mono" style={{ borderColor: 'var(--border)' }}>
+                  <div
+                    className="flex items-center justify-between pt-2 border-t text-[10px] font-mono"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
                     <span style={{ color: 'var(--muted)' }}>
                       {project.ownershipType === 'ux-led' ? 'UX Hands-On' : 'AI-Directed'}
                     </span>
@@ -297,11 +316,22 @@ export const WorkOrbit3D: React.FC = () => {
                   exit={{ x: '100%', rotateY: -12 }}
                   transition={SPRING_SPATIAL}
                   className="w-full max-w-[600px] h-full overflow-y-auto border-l p-6 pb-12 md:p-10 md:pb-12 flex flex-col gap-5"
-                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--fg)' }}
+                  style={{
+                    backgroundColor: 'var(--bg)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--fg)',
+                  }}
                 >
-                  <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--border)' }}>
-                    <span className="font-mono text-xs tracking-[0.14em]" style={{ color: drawerProject.accent }}>
-                      {drawerProject.index} / 07 · {drawerProject.timeline} · {drawerProject.ownershipLabel}
+                  <div
+                    className="flex items-center justify-between border-b pb-4"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
+                    <span
+                      className="font-mono text-xs tracking-[0.14em]"
+                      style={{ color: drawerProject.accent }}
+                    >
+                      {drawerProject.index} / 07 · {drawerProject.timeline} ·{' '}
+                      {drawerProject.ownershipLabel}
                     </span>
                     <button
                       type="button"
@@ -315,29 +345,53 @@ export const WorkOrbit3D: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="text-4xl font-extrabold tracking-tight">{drawerProject.title}</h3>
+                    <h3 className="text-4xl font-extrabold tracking-tight">
+                      {drawerProject.title}
+                    </h3>
                     <p className="font-mono text-xs mt-1" style={{ color: 'var(--muted)' }}>
                       {drawerProject.category} · {drawerProject.role}
                     </p>
                   </div>
 
                   {drawerProject.coverImage && (
-                    <div className="rounded-2xl overflow-hidden border" style={{ borderColor: 'var(--border)' }}>
-                      <img src={drawerProject.coverImage} alt={drawerProject.title} className="w-full h-56 object-cover" />
+                    <div
+                      className="rounded-2xl overflow-hidden border"
+                      style={{ borderColor: 'var(--border)' }}
+                    >
+                      <img
+                        src={drawerProject.coverImage}
+                        alt={drawerProject.title}
+                        className="w-full h-56 object-cover"
+                      />
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 gap-4 text-sm leading-relaxed">
-                    <div className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#18B8D8] block mb-1">Problem</span>
+                    <div
+                      className="rounded-2xl border p-4"
+                      style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                    >
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#18B8D8] block mb-1">
+                        Problem
+                      </span>
                       {drawerProject.problem}
                     </div>
-                    <div className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#8B5CF6] block mb-1">Solution</span>
+                    <div
+                      className="rounded-2xl border p-4"
+                      style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                    >
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#8B5CF6] block mb-1">
+                        Solution
+                      </span>
                       {drawerProject.solution}
                     </div>
-                    <div className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#F5C451] block mb-1">Impact</span>
+                    <div
+                      className="rounded-2xl border p-4"
+                      style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                    >
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#F5C451] block mb-1">
+                        Impact
+                      </span>
                       {drawerProject.impact}
                     </div>
                   </div>
@@ -347,7 +401,10 @@ export const WorkOrbit3D: React.FC = () => {
                       <span
                         key={s}
                         className="font-mono text-[11px] px-3 py-1 rounded-full border"
-                        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-elevated)' }}
+                        style={{
+                          borderColor: 'var(--border)',
+                          backgroundColor: 'var(--surface-elevated)',
+                        }}
                       >
                         {s}
                       </span>
@@ -356,17 +413,34 @@ export const WorkOrbit3D: React.FC = () => {
 
                   <div className="mt-auto pt-4 flex flex-wrap gap-3">
                     {drawerProject.caseStudyUrl && (
-                      <a href={drawerProject.caseStudyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white text-sm font-semibold px-5 py-3">
+                      <a
+                        href={drawerProject.caseStudyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white text-sm font-semibold px-5 py-3"
+                      >
                         Case Study <ArrowUpRight className="w-4 h-4" />
                       </a>
                     )}
                     {drawerProject.prototypeUrl && (
-                      <a href={drawerProject.prototypeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border text-sm font-mono px-5 py-3 hover:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }}>
+                      <a
+                        href={drawerProject.prototypeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border text-sm font-mono px-5 py-3 hover:border-[#18B8D8]"
+                        style={{ borderColor: 'var(--border)' }}
+                      >
                         Prototype <ArrowUpRight className="w-4 h-4" />
                       </a>
                     )}
                     {drawerProject.githubUrl && (
-                      <a href={drawerProject.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border text-sm font-mono px-5 py-3 hover:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }}>
+                      <a
+                        href={drawerProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border text-sm font-mono px-5 py-3 hover:border-[#18B8D8]"
+                        style={{ borderColor: 'var(--border)' }}
+                      >
                         GitHub <ArrowUpRight className="w-4 h-4" />
                       </a>
                     )}
