@@ -15,10 +15,28 @@ export const ContactBay3D: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const sentTimerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
   const [ink, setInk] = useState(0);
   const [weight, setWeight] = useState(3);
 
   const inks = ['#18B8D8', '#8B5CF6', '#F5C451'];
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+      if (sentTimerRef.current !== null) {
+        window.clearTimeout(sentTimerRef.current);
+        sentTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -46,9 +64,16 @@ export const ContactBay3D: React.FC = () => {
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
+    if (!isMountedRef.current) return;
     setCopied(true);
     pushToast('Email copied', PROFILE.email);
-    window.setTimeout(() => setCopied(false), 2500);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 2500);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -59,7 +84,13 @@ export const ContactBay3D: React.FC = () => {
     setName('');
     setEmail('');
     setMsg('');
-    window.setTimeout(() => setSent(false), 4000);
+    if (sentTimerRef.current !== null) {
+      window.clearTimeout(sentTimerRef.current);
+    }
+    sentTimerRef.current = window.setTimeout(() => {
+      sentTimerRef.current = null;
+      setSent(false);
+    }, 4000);
   };
 
   return (

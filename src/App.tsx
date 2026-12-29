@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import { WalkthroughProvider } from './context/WalkthroughContext';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { DepthDots, SpatialNav, ToastStack } from './components/SpatialPrimitives';
 import { Hero3D } from './components/Hero3D';
 import { OriginWalkthrough3D } from './components/OriginWalkthrough3D';
@@ -13,23 +14,25 @@ const BlenderStage3D = React.lazy(() =>
 
 export const App: React.FC = () => {
   return (
-    <WalkthroughProvider>
-      <Suspense fallback={null}>
-        <BlenderStage3D />
-      </Suspense>
-      <DepthDots />
-      <SpatialNav />
+    <AppErrorBoundary>
+      <WalkthroughProvider>
+        <Suspense fallback={null}>
+          <BlenderStage3D />
+        </Suspense>
+        <DepthDots />
+        <SpatialNav />
 
-      <main className="relative z-10">
-        <Hero3D />
-        <OriginWalkthrough3D />
-        <WorkOrbit3D />
-        <CraftLab3D />
-        <ContactBay3D />
-      </main>
+        <main className="relative z-10">
+          <Hero3D />
+          <OriginWalkthrough3D />
+          <WorkOrbit3D />
+          <CraftLab3D />
+          <ContactBay3D />
+        </main>
 
-      <ToastStack />
-    </WalkthroughProvider>
+        <ToastStack />
+      </WalkthroughProvider>
+    </AppErrorBoundary>
   );
 };
 

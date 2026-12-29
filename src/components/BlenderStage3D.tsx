@@ -1,5 +1,5 @@
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, type RootState } from '@react-three/fiber';
 import { Environment, Lightformer, useGLTF, useTexture, Float } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
@@ -451,38 +451,112 @@ const BlenderPhoneShowcase: React.FC = () => {
   );
 };
 
-class StageErrorBoundary extends React.Component<{ children: React.ReactNode }, { err: boolean }> {
+const StageDegradedBackdrop: React.FC = () => (
+  <div
+    className="fixed inset-0 z-0 pointer-events-none"
+    aria-hidden="true"
+    data-stage-fallback="true"
+    style={{
+      backgroundColor: 'var(--bg)',
+      backgroundImage:
+        'radial-gradient(circle at 22% 24%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%), radial-gradient(circle at 78% 76%, color-mix(in srgb, var(--accent-violet) 16%, transparent), transparent 48%)',
+    }}
+  >
+    <div className="absolute inset-0 spatial-grid" />
+  </div>
+);
+
+interface StageErrorBoundaryProps {
+  children: React.ReactNode;
+  fallback?: React.ReactNode;
+}
+
+class StageErrorBoundary extends React.Component<StageErrorBoundaryProps, { err: boolean }> {
   state = { err: false };
   static getDerivedStateFromError() {
     return { err: true };
   }
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('[StageErrorBoundary] 3D stage render error:', error, errorInfo.componentStack);
+  }
   render() {
-    return this.state.err ? null : this.props.children;
+    return this.state.err ? (this.props.fallback ?? null) : this.props.children;
   }
 }
 
 export const BlenderStage3D: React.FC = () => {
   const { theme, reducedMotion } = useWalkthrough();
   const [ok, setOk] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
+  const cleanupListenersRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.WebGLRenderingContext) {
+      setOk(false);
+      return;
+    }
     try {
       const c = document.createElement('canvas');
-      setOk(!!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))));
+      const gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (gl) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        setOk(true);
+      } else {
+        setOk(false);
+      }
     } catch {
       setOk(false);
     }
   }, []);
 
-  if (!ok) return null;
+  useEffect(() => {
+    return () => {
+      cleanupListenersRef.current?.();
+      cleanupListenersRef.current = null;
+    };
+  }, []);
+
+  const handleCanvasCreated = useCallback(({ gl }: RootState) => {
+    cleanupListenersRef.current?.();
+    const canvas = gl.domElement;
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      console.warn('[BlenderStage3D] WebGL context lost; showing static backdrop.');
+      setContextLost(true);
+    };
+
+    const handleContextRestored = () => {
+      console.info('[BlenderStage3D] WebGL context restored; resuming 3D stage.');
+      setContextLost(false);
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost, false);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
+
+    cleanupListenersRef.current = () => {
+      canvas.removeEventListener('webglcontextlost', handleContextLost, false);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored, false);
+    };
+  }, []);
+
+  if (!ok) return <StageDegradedBackdrop />;
 
   return (
-    <StageErrorBoundary>
-      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+    <StageErrorBoundary fallback={<StageDegradedBackdrop />}>
+      {contextLost && <StageDegradedBackdrop />}
+      <div
+        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-300 ${
+          contextLost ? 'opacity-0' : 'opacity-100'
+        }`}
+        aria-hidden="true"
+        data-webgl-status={contextLost ? 'lost' : 'active'}
+      >
         <Canvas
           dpr={[1, 1.75]}
           camera={{ fov: 38, near: 0.1, far: 60, position: [0, 0.15, 7.6] }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          onCreated={handleCanvasCreated}
         >
           <ambientLight intensity={theme === 'dark' ? 0.48 : 0.78} />
           <directionalLight position={[4, 5, 5]} intensity={theme === 'dark' ? 1.45 : 1.7} />

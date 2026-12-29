@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, Check, Copy, FileText, Layers, ShieldCheck, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
@@ -30,6 +30,19 @@ const ROW_BOTTOM = [
 export const Hero3D: React.FC = () => {
   const { scrollTo, pushToast } = useWalkthrough();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleCopy = async () => {
     try {
@@ -42,9 +55,16 @@ export const Hero3D: React.FC = () => {
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
+    if (!isMountedRef.current) return;
     setCopied(true);
     pushToast('Email copied', PROFILE.email);
-    window.setTimeout(() => setCopied(false), 2400);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 2400);
   };
 
   return (
