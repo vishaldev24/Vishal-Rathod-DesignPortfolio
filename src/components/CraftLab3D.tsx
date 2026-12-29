@@ -1,201 +1,576 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ShieldCheck, Sparkles } from 'lucide-react';
-import { PROFILE, SKILL_PILLARS, TOOL_STACK } from '../data/portfolio';
-import { SPRING_SPATIAL, SpatialDragRange, TiltCard3D } from './SpatialPrimitives';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Accessibility,
+  Blocks,
+  Box,
+  Bug,
+  Code2,
+  Compass,
+  Cpu,
+  Eye,
+  Figma,
+  FileText,
+  Gauge,
+  GitBranch,
+  Layers,
+  LayoutDashboard,
+  MessageSquare,
+  Rocket,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Video,
+  Workflow,
+  X,
+} from 'lucide-react';
+import { PROFILE } from '../data/portfolio';
+import { useWalkthrough } from '../context/WalkthroughContext';
+import { SPRING_SPATIAL, SpatialDragRange } from './SpatialPrimitives';
+
+interface SkillItem {
+  name: string;
+  icon: React.FC<{ className?: string; style?: React.CSSProperties }>;
+  /** Real official SVG/brand icon URL (e.g., Simple Icons CDN) */
+  iconUrl?: string;
+  /** Official website favicon fallback when no brand SVG exists or primary fails */
+  faviconUrl?: string;
+  /** Invert monochrome dark brand marks automatically in Dark Mode */
+  invertInDark?: boolean;
+  color: string;
+  working: string;
+}
+
+const SKILLS: SkillItem[] = [
+  {
+    name: 'Figma',
+    icon: Figma,
+    iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    color: '#F24E1E',
+    working: 'Build structured screens, interactive flows, component variants, and clean Dev Mode handoff files.',
+  },
+  {
+    name: 'FigJam',
+    icon: Compass,
+    iconUrl: 'https://cdn.simpleicons.org/figma/A259FF',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    color: '#7C3AED',
+    working: 'Map user journeys, run synthesis workshops, and align product assumptions visually before UI starts.',
+  },
+  {
+    name: 'Variables',
+    icon: Blocks,
+    iconUrl: 'https://cdn.simpleicons.org/figma/0ACF83',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    color: '#007796',
+    working: 'Maintain semantic color, spacing, and mode tokens — 62 variables & 2,244+ bindings in Repairo.',
+  },
+  {
+    name: 'Auto Layout',
+    icon: LayoutDashboard,
+    iconUrl: 'https://cdn.simpleicons.org/figma/1ABCFE',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    color: '#0284C7',
+    working: 'Structure responsive frames that resize reliably across small Android phones and wide desktops.',
+  },
+  {
+    name: 'User Flows',
+    icon: Workflow,
+    color: '#6D28D9',
+    working: 'Chart happy paths, dropouts, and recovery paths so engineers never guess missing states.',
+  },
+  {
+    name: 'Interviews',
+    icon: Users,
+    color: '#6D28D9',
+    working: 'Listen for real distrust and friction — like the Aurakshan pivot away from passive tracking.',
+  },
+  {
+    name: 'Edge States',
+    icon: Layers,
+    color: '#6D28D9',
+    working: 'Design empty, offline, loading, and plain-language error screens first, inspired by QA roots.',
+  },
+  {
+    name: 'WCAG 2.2 AA',
+    icon: Accessibility,
+    iconUrl: 'https://cdn.simpleicons.org/w3c/005A9C',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=w3.org&sz=64',
+    invertInDark: true,
+    color: '#047857',
+    working: 'Verify color contrast (4.5:1+), 44px minimum touch targets, keyboard focus rings, and clear labels.',
+  },
+  {
+    name: 'Root-Cause QA',
+    icon: Bug,
+    color: '#047857',
+    working: 'Apply 3+ years of TV line QA thinking to catch UX defects early before shipping.',
+  },
+  {
+    name: 'Lighthouse',
+    icon: Gauge,
+    iconUrl: 'https://cdn.simpleicons.org/lighthouse/F44B21',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.chrome.com&sz=64',
+    color: '#D9461E',
+    working: 'Audit real rendered builds for performance and accessibility — e.g. 98/100 A11y on Aurakshan.',
+  },
+  {
+    name: 'Maze Testing',
+    icon: Eye,
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=maze.co&sz=64',
+    color: '#0F766E',
+    working: 'Run unmoderated usability checks to spot hesitation and validate flow clarity.',
+  },
+  {
+    name: 'Blender 4.5',
+    icon: Box,
+    iconUrl: 'https://cdn.simpleicons.org/blender/F5792A',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=blender.org&sz=64',
+    color: '#D9641B',
+    working: 'Create clean studio GLB models and turntables for spatial portfolio storytelling.',
+  },
+  {
+    name: 'Spline 3D',
+    icon: Sparkles,
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=spline.design&sz=64',
+    color: '#9A6700',
+    working: 'Explore interactive web-ready 3D depth scenes for conceptual product pitches.',
+  },
+  {
+    name: 'Notion',
+    icon: FileText,
+    iconUrl: 'https://cdn.simpleicons.org/notion/0E1117',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=notion.so&sz=64',
+    invertInDark: true,
+    color: '#434A59',
+    working: 'Document PRDs, checklists, UX decisions, and clear project handoff specs.',
+  },
+  {
+    name: 'Loom',
+    icon: Video,
+    iconUrl: 'https://cdn.simpleicons.org/loom/625DF5',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=loom.com&sz=64',
+    color: '#625DF5',
+    working: 'Record crisp async walkthrough videos explaining interaction rationale to teammates.',
+  },
+  {
+    name: 'Jira',
+    icon: MessageSquare,
+    iconUrl: 'https://cdn.simpleicons.org/jira/0052CC',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=atlassian.com&sz=64',
+    color: '#0052CC',
+    working: 'Track bug triage tickets (like QA-01 to QA-06), sprint priorities, and design QA reviews.',
+  },
+  {
+    name: 'GitHub',
+    icon: GitBranch,
+    iconUrl: 'https://cdn.simpleicons.org/github/0E1117',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=github.com&sz=64',
+    invertInDark: true,
+    color: '#0E1117',
+    working: 'Version-control prototypes, review branches, and ship cleanly to preview links.',
+  },
+  {
+    name: 'Vercel',
+    icon: Rocket,
+    iconUrl: 'https://cdn.simpleicons.org/vercel/0E1117',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=vercel.com&sz=64',
+    invertInDark: true,
+    color: '#0E1117',
+    working: 'Deploy live browser prototypes fast so ideas can be tested directly on real mobile devices.',
+  },
+  {
+    name: 'Claude AI',
+    icon: Cpu,
+    iconUrl: 'https://cdn.simpleicons.org/claude/D97757',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=claude.ai&sz=64',
+    color: '#B4532E',
+    working: 'Direct code generation and critique while I own product decisions, layout, and QA verification.',
+  },
+  {
+    name: 'Lovable',
+    icon: Code2,
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=lovable.dev&sz=64',
+    color: '#7C3AED',
+    working: 'Rapidly turn validated UX concepts into interactive web showcases for testing.',
+  },
+];
+
+/** Renders real official image icon → favicon fallback → crisp Lucide fallback (zero broken images ever). */
+const SkillBrandIcon: React.FC<{
+  skill: SkillItem;
+  sizeClass?: string;
+  invertOnFilled?: boolean;
+  darkMode: boolean;
+}> = ({ skill, sizeClass = 'w-5 h-5', invertOnFilled = false, darkMode }) => {
+  const [stage, setStage] = useState<'primary' | 'favicon' | 'lucide'>(
+    skill.iconUrl ? 'primary' : skill.faviconUrl ? 'favicon' : 'lucide'
+  );
+
+  const Icon = skill.icon;
+  const imgSrc = stage === 'primary' ? skill.iconUrl : stage === 'favicon' ? skill.faviconUrl : undefined;
+
+  if (stage === 'lucide' || !imgSrc) {
+    return (
+      <Icon
+        className={`${sizeClass} shrink-0`}
+        style={{ color: invertOnFilled ? '#FFFFFF' : darkMode ? '#F4F6FA' : skill.color }}
+      />
+    );
+  }
+
+  return (
+    <img
+      src={imgSrc}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      onError={() => {
+        if (stage === 'primary' && skill.faviconUrl) setStage('favicon');
+        else setStage('lucide');
+      }}
+      className={`${sizeClass} shrink-0 object-contain rounded-[4px] ${
+        invertOnFilled
+          ? 'brightness-0 invert'
+          : darkMode && skill.invertInDark
+          ? 'brightness-0 invert'
+          : ''
+      }`}
+    />
+  );
+};
 
 export const CraftLab3D: React.FC = () => {
-  const [swipePct, setSwipePct] = useState(55);
+  const { t, theme, reducedMotion } = useWalkthrough();
+  const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
   const [fanOpen, setFanOpen] = useState(false);
+  const [swipePct, setSwipePct] = useState(55);
+  const darkMode = theme === 'dark';
+
+  const coreFanTools = [
+    'Figma',
+    'FigJam',
+    'Notion',
+    'Maze Testing',
+    'Blender 4.5',
+    'Spline 3D',
+    'Loom',
+    'Jira',
+    'GitHub',
+    'Vercel',
+  ]
+    .map((n) => SKILLS.find((s) => s.name === n))
+    .filter((s): s is SkillItem => Boolean(s));
 
   return (
     <section
       id="craft"
-      className="relative z-10 min-h-[100svh] max-w-[1440px] mx-auto px-5 md:px-10 py-24 flex flex-col gap-12 perspective-stage"
+      className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 flex flex-col gap-8 overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-2">
-            04 / 05 · REAL SKILLS &amp; HONEST WORKFLOW
-          </span>
-          <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
-            Craft, Quality &amp;<br />AI Honesty
-          </h2>
-        </div>
-
-        <p className="text-sm max-w-[380px]" style={{ color: 'var(--muted)' }}>
-          Spatial Bento cards glide in from opposing left/right and up/down 3D depths inside the same 360° space.
+      {/* Compact Header */}
+      <div className="max-w-[680px] border-b pb-5" style={{ borderColor: 'var(--border)' }}>
+        <span
+          className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-2"
+          style={{ color: 'var(--accent)' }}
+        >
+          {t.skillsEyebrow}
+        </span>
+        <h2 className="mb-1.5">{t.skillsTitle}</h2>
+        <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+          Click any icon to view how I work with it across every project.
         </p>
       </div>
 
-      {/* 4 Real Skill Pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {SKILL_PILLARS.map((pillar, i) => {
-          const accent = i === 0 ? '#18B8D8' : i === 1 ? '#8B5CF6' : i === 2 ? '#10B981' : '#F5C451';
-          return (
-            <motion.div
-              key={pillar.title}
-              initial={{ opacity: 0, x: i % 2 === 0 ? -52 : 52, y: i < 2 ? -24 : 24, rotateY: i % 2 === 0 ? 18 : -18 }}
-              whileInView={{ opacity: 1, x: 0, y: 0, rotateY: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ ...SPRING_SPATIAL, delay: i * 0.06 }}
-            >
-              <TiltCard3D
-                maxTilt={10}
-                className="rounded-3xl border p-6 md:p-7 backdrop-blur-xl shadow-2xl h-full"
+      {/* Compact Left-to-Right Moving Skills Marquee (Real Icon/Favicon + Title ONLY!) */}
+      <div
+        className="marquee-shell relative w-full py-3 -mx-5 px-5 md:-mx-10 md:px-10 overflow-hidden"
+        aria-label="Skills moving left to right"
+      >
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 w-16 z-10"
+          style={{ background: 'linear-gradient(90deg, var(--bg), transparent)' }}
+        />
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-16 z-10"
+          style={{ background: 'linear-gradient(270deg, var(--bg), transparent)' }}
+        />
+
+        <div className="kinetic-row-right gap-3.5 items-center">
+          {[...SKILLS, ...SKILLS].map((sk, idx) => {
+            const active = selectedSkill?.name === sk.name;
+            return (
+              <motion.button
+                key={`${sk.name}-${idx}`}
+                type="button"
+                whileHover={{ y: -4, scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setSelectedSkill(active ? null : sk)}
+                className="inline-flex items-center gap-3 rounded-2xl border px-4 py-3 shrink-0 shadow-sm transition-colors hover:border-[var(--accent)]"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 84%, transparent)',
-                  borderColor: 'var(--border)',
+                  backgroundColor: active ? 'var(--surface)' : 'var(--surface-elevated)',
+                  borderColor: active ? sk.color : 'var(--border)',
+                  borderBottomWidth: 3,
+                  borderBottomColor: sk.color,
                 }}
               >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-[11px] font-bold" style={{ color: accent }}>
-                    PILLAR {pillar.index}
-                  </span>
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight mb-4">{pillar.title}</h3>
-                <ul className="space-y-2 text-sm" style={{ color: 'var(--muted)' }}>
-                  {pillar.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <span style={{ color: accent }} className="font-mono">→</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </TiltCard3D>
-            </motion.div>
-          );
-        })}
+                <SkillBrandIcon skill={sk} sizeClass="w-5 h-5" darkMode={darkMode} />
+                <span className="text-sm font-bold whitespace-nowrap" style={{ color: 'var(--fg)' }}>
+                  {sk.name}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Honest AI Transparency Banner */}
-      <motion.div
-        initial={{ opacity: 0, y: 28, rotateX: -12 }}
-        whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={SPRING_SPATIAL}
-        className="rounded-3xl border p-6 md:p-8 backdrop-blur-xl flex flex-col md:flex-row gap-5 items-start"
-        style={{
-          backgroundColor: 'color-mix(in srgb, var(--surface) 82%, transparent)',
-          borderColor: 'rgba(24,184,216,0.42)',
-        }}
-      >
-        <div className="h-11 w-11 rounded-2xl bg-[#18B8D8]/15 text-[#18B8D8] flex items-center justify-center shrink-0">
-          <ShieldCheck className="w-5 h-5" />
-        </div>
-        <div>
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#18B8D8] block mb-1.5">
-            My Honest Workflow
-          </span>
-          <p className="text-sm md:text-base leading-relaxed">{PROFILE.aiHonestyStatement}</p>
-        </div>
-      </motion.div>
-
-      {/* Interactive Swipe-to-Reveal Strip + Tool Stack Fan-Out Arc */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <SpatialDragRange
-          value={swipePct}
-          onChange={setSwipePct}
-          min={8}
-          max={92}
-          step={5}
-          largeStep={15}
-          clamp
-          dragMode="absolute"
-          dragRange={[0, 100]}
-          ariaLabel="Swipe between wireframe and high-fidelity UI"
-          ariaValueNow={Math.round(swipePct)}
-          ariaValueText={`${Math.round(swipePct)}% polished UI revealed`}
-          className="lg:col-span-6 flex flex-col gap-3"
-          surfaceClassName="relative flex-1 min-h-[210px] rounded-3xl border overflow-hidden cursor-ew-resize"
-          surfaceStyle={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-          controls={{
-            decreaseLabel: 'Decrease polished UI reveal by 5%',
-            decreaseText: 'Wireframe -5%',
-            increaseLabel: 'Increase polished UI reveal by 5%',
-            increaseText: 'Polished +5%',
-            statusText: `${Math.round(swipePct)}% UI`,
-          }}
-        >
-          <div className="absolute inset-0 spatial-grid p-6 flex flex-col justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-              Wireframe Blueprint
-            </span>
-            <div className="h-20 rounded-xl border border-dashed flex items-center justify-center font-mono text-[11px]" style={{ borderColor: 'var(--muted)', color: 'var(--muted)' }}>
-              [ LAYOUT · SPACING · STATES ]
-            </div>
-          </div>
-
-          <div
-            className="absolute inset-0 p-6 flex flex-col justify-between"
+      {/* Expanded Compact Explorer: Opens cleanly on click showing Real Icon + Skill Working + ALL 20 skills */}
+      <AnimatePresence>
+        {selectedSkill && (
+          <motion.div
+            key="skill-explorer"
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={SPRING_SPATIAL}
+            className="rounded-3xl border p-6 md:p-7 shadow-xl flex flex-col gap-6"
             style={{
               backgroundColor: 'var(--surface-elevated)',
-              clipPath: `inset(0 ${100 - swipePct}% 0 0)`,
+              borderColor: selectedSkill.color,
             }}
           >
-            <span className="font-mono text-[10px] uppercase tracking-widest text-[#18B8D8] font-semibold">
-              Polished UI ({Math.round(swipePct)}%)
-            </span>
-            <div className="h-20 rounded-xl bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] p-4 flex flex-col justify-center text-white shadow-lg">
-              <div className="font-bold">WCAG AA Contrast Verified</div>
-              <div className="font-mono text-[10px] opacity-90">Swipe ↔ or use arrow keys to inspect craft delta</div>
+            {/* Active Skill Real Icon + How It Works */}
+            <div
+              className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b pb-5"
+              style={{ borderColor: 'var(--border)' }}
+            >
+              <div className="flex items-start gap-4">
+                <div
+                  className="h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-md border"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: `${selectedSkill.color}55`,
+                  }}
+                >
+                  <SkillBrandIcon
+                    key={`hero-${selectedSkill.name}`}
+                    skill={selectedSkill}
+                    sizeClass="w-8 h-8"
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div>
+                  <h3 className="text-2xl mb-1">{selectedSkill.name}</h3>
+                  <p
+                    className="text-[15px] leading-relaxed max-w-[680px]"
+                    style={{ color: 'var(--muted)' }}
+                  >
+                    {selectedSkill.working}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedSkill(null)}
+                aria-label="Close skill details"
+                className="h-9 w-9 rounded-full border flex items-center justify-center shrink-0 hover:border-[var(--accent)]"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
+
+            {/* All 20 Skills — Real Icon/Favicon + Title Selector */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+              {SKILLS.map((sk) => {
+                const isSel = selectedSkill.name === sk.name;
+                return (
+                  <button
+                    key={sk.name}
+                    type="button"
+                    onClick={() => setSelectedSkill(sk)}
+                    className="inline-flex items-center gap-2 sm:gap-2.5 rounded-xl border px-2.5 sm:px-3 py-2 text-left transition-colors hover:border-[var(--accent)]"
+                    style={{
+                      backgroundColor: isSel ? 'var(--surface)' : 'transparent',
+                      borderColor: isSel ? sk.color : 'var(--border)',
+                    }}
+                  >
+                    <SkillBrandIcon skill={sk} sizeClass="w-4 h-4" darkMode={darkMode} />
+                    <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate">{sk.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom Balanced Row: Wireframe <-> Production UI Slider + Responsive Tool Fan + My Honest Workflow */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div
+          className="lg:col-span-6 rounded-2xl border p-6 flex flex-col gap-4"
+          style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h4>{t.compareTitle}</h4>
+            <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+              {Math.round(swipePct)}% UI · ←/→
+            </span>
           </div>
 
-          <div className="absolute top-0 bottom-0 w-[2px] bg-[#18B8D8] pointer-events-none" style={{ left: `${swipePct}%` }}>
-            <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-[#18B8D8] text-[#07080D] flex items-center justify-center font-mono text-[10px] font-bold shadow-xl">
-              ↔
+          <SpatialDragRange
+            value={swipePct}
+            onChange={setSwipePct}
+            min={8}
+            max={92}
+            step={5}
+            largeStep={15}
+            clamp
+            dragMode="absolute"
+            dragRange={[0, 100]}
+            ariaLabel="Compare wireframe and production UI"
+            ariaValueNow={Math.round(swipePct)}
+            ariaValueText={`${Math.round(swipePct)}% production UI revealed`}
+            className="flex-1 flex flex-col gap-3"
+            surfaceClassName="relative flex-1 min-h-[175px] rounded-xl border overflow-hidden cursor-ew-resize"
+            surfaceStyle={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+            controls={{
+              decreaseLabel: 'Decrease production UI reveal by 5%',
+              decreaseText: 'Wireframe -5%',
+              increaseLabel: 'Increase production UI reveal by 5%',
+              increaseText: 'Production +5%',
+              statusText: `${Math.round(swipePct)}% UI`,
+            }}
+          >
+            <div className="absolute inset-0 spatial-grid p-5 flex flex-col justify-between">
+              <span className="font-mono text-xs uppercase" style={{ color: 'var(--muted)' }}>
+                Wireframe Layout
+              </span>
+              <div
+                className="h-12 rounded-lg border-2 border-dashed flex items-center justify-center font-mono text-xs"
+                style={{ borderColor: 'var(--muted)', color: 'var(--muted)' }}
+              >
+                8pt Grid · 44px Targets
+              </div>
+              <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>
+                Drag ↔ or use arrow keys
+              </span>
             </div>
-          </div>
-        </SpatialDragRange>
+
+            <div
+              className="absolute inset-0 p-5 flex flex-col justify-between"
+              style={{
+                backgroundColor: 'var(--surface-elevated)',
+                clipPath: `inset(0 ${100 - swipePct}% 0 0)`,
+              }}
+            >
+              <span
+                className="font-mono text-xs font-semibold uppercase"
+                style={{ color: 'var(--accent)' }}
+              >
+                Production UI
+              </span>
+              <div
+                className="h-12 rounded-lg px-4 flex items-center text-sm font-semibold"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                WCAG AA+ Contrast Verified
+              </div>
+              <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent-success)' }}>
+                ✓ Ready for handoff
+              </span>
+            </div>
+
+            <div
+              className="absolute top-0 bottom-0 w-[2px] pointer-events-none"
+              style={{ left: `${swipePct}%`, backgroundColor: 'var(--accent)' }}
+            >
+              <div
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full flex items-center justify-center font-mono text-xs font-bold shadow-lg"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                ↔
+              </div>
+            </div>
+          </SpatialDragRange>
+        </div>
 
         <div
-          className="lg:col-span-6 rounded-3xl border p-6 backdrop-blur-xl flex flex-col items-center justify-end relative min-h-[210px] overflow-hidden"
+          className="lg:col-span-6 rounded-2xl border p-6 flex flex-col justify-between gap-4"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--surface) 78%, transparent)',
-            borderColor: 'var(--border)',
+            backgroundColor: 'var(--surface)',
+            borderColor: 'var(--accent)',
           }}
-          onMouseEnter={() => setFanOpen(true)}
-          onMouseLeave={() => setFanOpen(false)}
         >
-          <div className="relative hidden md:flex items-end justify-center w-full h-[138px]">
-            {TOOL_STACK.map((tool, i) => {
-              const norm = i / (TOOL_STACK.length - 1) - 0.5;
-              return (
-                <motion.div
-                  key={tool.name}
-                  animate={
-                    fanOpen
-                      ? { x: norm * 470, y: Math.abs(norm) * Math.abs(norm) * 70 - 78, rotate: norm * 14, opacity: 1, scale: 1 }
-                      : { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.7 }
-                  }
-                  transition={{ ...SPRING_SPATIAL, delay: fanOpen ? i * 0.025 : 0 }}
-                  className="absolute rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
-                  style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
-                >
-                  <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
-                  <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
-                </motion.div>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => setFanOpen((v) => !v)}
-              className="relative z-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-mono text-[11px] font-semibold tracking-wider px-5 py-3 shadow-lg"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              {fanOpen ? 'STACK · 10 TOOLS' : 'HOVER TO FAN OUT TOOLS'}
-            </button>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <div
+                className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <h3>{t.honestHeading}</h3>
+            </div>
+            <p className="text-sm md:text-[15px] leading-relaxed" style={{ color: 'var(--fg)' }}>
+              {PROFILE.aiHonestyStatement}
+            </p>
           </div>
 
-          <div className="flex md:hidden flex-wrap justify-center gap-2">
-            {TOOL_STACK.map((t) => (
-              <span key={t.name} className="rounded-full border px-3 py-1 font-mono text-[10px]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-elevated)' }}>
-                {t.name}
+          {/* Responsive Interactive Tool Stack Fan (arc spring on toggle/hover, clean wrapping grid on narrow mobile) */}
+          <div className="pt-3 border-t flex flex-col gap-3" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setFanOpen((v) => !v)}
+                aria-expanded={fanOpen}
+                className="inline-flex items-center gap-2 min-h-[38px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors hover:border-[var(--accent)]"
+                style={{
+                  backgroundColor: 'var(--surface-elevated)',
+                  borderColor: fanOpen ? 'var(--accent)' : 'var(--border)',
+                  color: 'var(--fg)',
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                <span>{fanOpen ? 'Collapse Tool Fan' : 'Fan Out Core Tool Stack (10)'}</span>
+              </button>
+              <span className="hidden sm:inline font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
+                Tap any icon to inspect
               </span>
-            ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(fanOpen ? coreFanTools : coreFanTools.slice(0, 6)).map((tool, idx) => (
+                <motion.button
+                  key={tool.name}
+                  type="button"
+                  layout
+                  initial={reducedMotion ? undefined : { opacity: 0, scale: 0.78, rotate: -6 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    rotate: fanOpen && !reducedMotion ? (idx - 4.5) * 1.4 : 0,
+                  }}
+                  whileHover={reducedMotion ? undefined : { y: -4, scale: 1.08, rotate: 0 }}
+                  transition={{ ...SPRING_SPATIAL, delay: fanOpen ? idx * 0.025 : 0 }}
+                  onClick={() => setSelectedSkill(tool)}
+                  title={tool.name}
+                  aria-label={`Inspect ${tool.name}`}
+                  className="inline-flex items-center gap-1.5 min-h-[38px] rounded-xl border px-2.5 py-1.5 shadow-sm hover:border-[var(--accent)]"
+                  style={{
+                    backgroundColor: 'var(--surface-elevated)',
+                    borderColor: selectedSkill?.name === tool.name ? tool.color : 'var(--border)',
+                  }}
+                >
+                  <SkillBrandIcon skill={tool} sizeClass="w-4 h-4" darkMode={darkMode} />
+                  {fanOpen && (
+                    <span className="text-[11px] font-semibold whitespace-nowrap">{tool.name}</span>
+                  )}
+                </motion.button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
