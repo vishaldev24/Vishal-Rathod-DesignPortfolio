@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 3002 --host",
-    "build": "vite build",
+    "build": "vite build && npm run verify:chunks",
+    "verify:chunks": "node scripts/verify-build-chunks.mjs",
     "preview": "vite preview --port 3002 --host",
     "lint": "tsc --noEmit"
   },
