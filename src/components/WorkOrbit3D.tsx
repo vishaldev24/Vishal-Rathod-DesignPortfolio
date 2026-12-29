@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Layers, Rotate3D, X } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
-import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+import { InteractiveButton, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 export const WorkOrbit3D: React.FC = () => {
   const {
@@ -171,9 +171,9 @@ export const WorkOrbit3D: React.FC = () => {
 
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-2">
           {PROJECTS.map((p, idx) => (
-            <button
+            <InteractiveButton
               key={p.id}
-              type="button"
+              pressed={idx === activeProjectIndex}
               onClick={() => setActiveProjectIndex(idx)}
               className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all hover:translate-x-1"
               style={{
@@ -191,7 +191,7 @@ export const WorkOrbit3D: React.FC = () => {
                 <span className="text-sm font-semibold truncate">{p.title}</span>
               </div>
               <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: p.accent }} />
-            </button>
+            </InteractiveButton>
           ))}
         </div>
       </div>
@@ -233,8 +233,8 @@ export const WorkOrbit3D: React.FC = () => {
                     borderColor: isActive ? '#18B8D8' : 'var(--border)',
                   }}
                 >
-                  <button
-                    type="button"
+                  <InteractiveButton
+                    pressed={isActive}
                     onClick={() => setActiveProjectIndex(idx)}
                     className="text-left flex flex-col gap-2 w-full"
                   >
@@ -250,22 +250,21 @@ export const WorkOrbit3D: React.FC = () => {
                     <p className="text-xs leading-relaxed line-clamp-2" style={{ color: 'var(--muted)' }}>
                       {project.subtitle}
                     </p>
-                  </button>
+                  </InteractiveButton>
 
                   <div className="flex items-center justify-between pt-2 border-t text-[10px] font-mono" style={{ borderColor: 'var(--border)' }}>
                     <span style={{ color: 'var(--muted)' }}>
                       {project.ownershipType === 'ux-led' ? 'UX Hands-On' : 'AI-Directed'}
                     </span>
-                    <button
-                      type="button"
+                    <InteractiveButton
                       onClick={() => {
                         setActiveProjectIndex(idx);
                         setDrawerProject(project);
                       }}
-                      className="text-[#18B8D8] hover:underline font-semibold"
+                      className="inline-flex items-center justify-end px-2 py-1.5 -mr-2 text-[#18B8D8] hover:underline font-semibold"
                     >
                       Inspect →
-                    </button>
+                    </InteractiveButton>
                   </div>
                 </TiltCard3D>
               </motion.div>

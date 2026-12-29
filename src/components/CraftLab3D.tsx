@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 import { PROFILE, SKILL_PILLARS, TOOL_STACK } from '../data/portfolio';
-import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+import { InteractiveButton, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 export const CraftLab3D: React.FC = () => {
   const [swipePct, setSwipePct] = useState(55);
@@ -160,34 +160,40 @@ export const CraftLab3D: React.FC = () => {
           onMouseLeave={() => setFanOpen(false)}
         >
           <div className="relative hidden md:flex items-end justify-center w-full h-[138px]">
-            {TOOL_STACK.map((tool, i) => {
-              const norm = i / (TOOL_STACK.length - 1) - 0.5;
-              return (
-                <motion.div
-                  key={tool.name}
-                  animate={
-                    fanOpen
-                      ? { x: norm * 470, y: Math.abs(norm) * Math.abs(norm) * 70 - 78, rotate: norm * 14, opacity: 1, scale: 1 }
-                      : { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.7 }
-                  }
-                  transition={{ ...SPRING_SPATIAL, delay: fanOpen ? i * 0.025 : 0 }}
-                  className="absolute rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
-                  style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
-                >
-                  <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
-                  <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
-                </motion.div>
-              );
-            })}
+            <div
+              id="craft-tool-stack"
+              className="pointer-events-none absolute inset-0 flex items-end justify-center"
+            >
+              {TOOL_STACK.map((tool, i) => {
+                const norm = i / (TOOL_STACK.length - 1) - 0.5;
+                return (
+                  <motion.div
+                    key={tool.name}
+                    animate={
+                      fanOpen
+                        ? { x: norm * 470, y: Math.abs(norm) * Math.abs(norm) * 70 - 78, rotate: norm * 14, opacity: 1, scale: 1 }
+                        : { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.7 }
+                    }
+                    transition={{ ...SPRING_SPATIAL, delay: fanOpen ? i * 0.025 : 0 }}
+                    className="absolute rounded-xl border px-2.5 py-1.5 shadow-xl pointer-events-none"
+                    style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="text-[11px] font-bold whitespace-nowrap">{tool.name}</div>
+                    <div className="font-mono text-[8px] text-[#18B8D8] uppercase">{tool.tag}</div>
+                  </motion.div>
+                );
+              })}
+            </div>
 
-            <button
-              type="button"
+            <InteractiveButton
+              expanded={fanOpen}
+              controlsId="craft-tool-stack"
               onClick={() => setFanOpen((v) => !v)}
               className="relative z-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-mono text-[11px] font-semibold tracking-wider px-5 py-3 shadow-lg"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {fanOpen ? 'STACK · 10 TOOLS' : 'HOVER TO FAN OUT TOOLS'}
-            </button>
+            </InteractiveButton>
           </div>
 
           <div className="flex md:hidden flex-wrap justify-center gap-2">

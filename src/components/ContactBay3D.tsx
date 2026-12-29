@@ -3,7 +3,14 @@ import { motion } from 'framer-motion';
 import { Copy, Download, Eraser, FileText, Phone, Send } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
-import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+import {
+  AccessibleRange,
+  DrawnCheck,
+  InteractiveButton,
+  SPRING_SPATIAL,
+  TiltCard3D,
+  ToggleSwatch,
+} from './SpatialPrimitives';
 
 export const ContactBay3D: React.FC = () => {
   const { theme, pushToast } = useWalkthrough();
@@ -18,7 +25,11 @@ export const ContactBay3D: React.FC = () => {
   const [ink, setInk] = useState(0);
   const [weight, setWeight] = useState(3);
 
-  const inks = ['#18B8D8', '#8B5CF6', '#F5C451'];
+  const inks = [
+    { color: '#18B8D8', name: 'Cyan ink' },
+    { color: '#8B5CF6', name: 'Violet ink' },
+    { color: '#F5C451', name: 'Gold ink' },
+  ];
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -112,20 +123,37 @@ export const ContactBay3D: React.FC = () => {
               </span>
             </button>
 
-            <div className="flex flex-wrap gap-3 font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
-              <span className="inline-flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
+              <span className="inline-flex items-center gap-1.5 min-h-8">
                 <Phone className="w-3.5 h-3.5 text-[#18B8D8]" />
                 {PROFILE.phone}
               </span>
-              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#18B8D8]">
+              <InteractiveButton
+                as="a"
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-1 py-1.5 -mx-1 hover:text-[#18B8D8]"
+              >
                 LinkedIn ↗
-              </a>
-              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#18B8D8]">
+              </InteractiveButton>
+              <InteractiveButton
+                as="a"
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-1 py-1.5 -mx-1 hover:text-[#18B8D8]"
+              >
                 GitHub ↗
-              </a>
-              <a href={PROFILE.resumeUrl} download className="inline-flex items-center gap-1 hover:text-[#18B8D8]">
+              </InteractiveButton>
+              <InteractiveButton
+                as="a"
+                href={PROFILE.resumeUrl}
+                download
+                className="gap-1 px-1 py-1.5 -mx-1 hover:text-[#18B8D8]"
+              >
                 <FileText className="w-3.5 h-3.5" /> Resume
-              </a>
+              </InteractiveButton>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3 mt-1">
@@ -155,18 +183,24 @@ export const ContactBay3D: React.FC = () => {
             <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#18B8D8]">
               Interactive Blueprint Sketchpad
             </span>
-            <div className="flex items-center gap-2">
-              {inks.map((col, idx) => (
-                <button
-                  key={col}
-                  type="button"
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {inks.map((swatch, idx) => (
+                <ToggleSwatch
+                  key={swatch.color}
+                  color={swatch.color}
+                  pressed={ink === idx}
+                  label={`Select ${swatch.name}`}
                   onClick={() => setInk(idx)}
-                  aria-label={`Ink ${idx + 1}`}
-                  className="h-6 w-6 rounded-full border-2"
-                  style={{ backgroundColor: col, borderColor: ink === idx ? '#F5C451' : 'var(--border)' }}
                 />
               ))}
-              <input type="range" min={1} max={10} value={weight} onChange={(e) => setWeight(Number(e.target.value))} aria-label="Stroke weight" className="w-20 accent-[#18B8D8]" />
+              <AccessibleRange
+                label="Stroke weight"
+                min={1}
+                max={10}
+                value={weight}
+                onChange={(e) => setWeight(Number(e.target.value))}
+                className="w-20 accent-[#18B8D8]"
+              />
               <button type="button" onClick={() => canvasRef.current?.getContext('2d')?.clearRect(0, 0, 2000, 2000)} aria-label="Clear sketch" className="h-8 w-8 rounded-lg border flex items-center justify-center hover:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }}>
                 <Eraser className="w-3.5 h-3.5" />
               </button>
@@ -192,13 +226,15 @@ export const ContactBay3D: React.FC = () => {
 
           <canvas
             ref={canvasRef}
+            role="img"
+            aria-label="Interactive blueprint sketchpad canvas"
             onPointerDown={(e) => {
               const ctx = canvasRef.current?.getContext('2d');
               if (!ctx) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               drawing.current = true;
               const r = e.currentTarget.getBoundingClientRect();
-              ctx.strokeStyle = inks[ink];
+              ctx.strokeStyle = inks[ink].color;
               ctx.lineWidth = weight;
               ctx.beginPath();
               ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
@@ -215,7 +251,9 @@ export const ContactBay3D: React.FC = () => {
             onPointerCancel={() => { drawing.current = false; }}
             className="w-full flex-1 min-h-[290px] rounded-2xl border spatial-grid cursor-crosshair touch-none"
             style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
-          />
+          >
+            Interactive blueprint sketchpad canvas. Use a pointer or touch input to draw, or use the toolbar controls above to select ink color, adjust stroke weight, clear the canvas, or download your sketch as a PNG.
+          </canvas>
         </motion.div>
       </div>
 
