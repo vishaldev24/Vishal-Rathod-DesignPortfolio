@@ -299,7 +299,7 @@ export const ContactBay3D: React.FC = () => {
   return (
     <section
       id="contact"
-      className="relative z-10 min-h-[100svh] max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col justify-between gap-10 perspective-stage"
+      className="relative z-10 min-h-[calc(100svh-5rem)] max-w-[1440px] mx-auto px-5 md:px-10 pt-20 md:pt-24 pb-12 flex flex-col justify-center gap-10 perspective-stage"
     >
       {/* Redesigned Studio Header with live Hyderabad clock + Avatar Badge */}
       <div className="flex flex-wrap items-center justify-between gap-5">
@@ -755,14 +755,6 @@ export const ContactBay3D: React.FC = () => {
           />
         </motion.div>
       </div>
-
-      <footer
-        className="border-t pt-6 pb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs"
-        style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-      >
-        <span>© {new Date().getFullYear()} Vishal Rathod DesignPortfolio</span>
-        <span>Accessible PWA · Token-Driven Paper &amp; Obsidian</span>
-      </footer>
     </section>
   );
 };

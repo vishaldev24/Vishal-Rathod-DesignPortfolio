@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Page Not Found | Vishal Rathod DesignPortfolio</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #07080d;
+        --surface-elevated: #161a26;
+        --border: rgba(255, 255, 255, 0.09);
+        --fg: #f4f5f8;
+        --muted: #98a0b3;
+        --accent: #18b8d8;
+        --accent-violet: #8b5cf6;
+        --grid: rgba(24, 184, 216, 0.05);
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f4f5f8;
+          --surface-elevated: #ffffff;
+          --border: rgba(9, 11, 16, 0.11);
+          --fg: #090b10;
+          --muted: #4f5666;
+          --accent: #0ea5c6;
+          --accent-violet: #7c3aed;
+          --grid: rgba(9, 11, 16, 0.045);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(to right, var(--grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: var(--fg);
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        width: 100%;
+        max-width: 560px;
+        padding: 40px 32px;
+        border-radius: 24px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        text-align: left;
+      }
+
+      .code {
+        display: inline-block;
+        margin: 0 0 12px;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+
+      p {
+        margin: 0 0 28px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-violet));
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+      }
+
+      .cta:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code">ERROR 404 · ROUTE NOT FOUND</p>
+      <h1>Off the spatial map.</h1>
+      <p>
+        The page or asset you requested does not exist on Vishal Rathod’s DesignPortfolio.
+        Return to the homepage to explore featured UI/UX case studies and interactive builds.
+      </p>
+      <a class="cta" href="/">Back to Portfolio →</a>
+    </main>
+  </body>
+</html>

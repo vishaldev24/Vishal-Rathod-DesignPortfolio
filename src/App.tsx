@@ -45,13 +45,23 @@ export const App: React.FC = () => {
       <SpatialNav />
       <AccessibilityPanel />
 
-      <main className="relative z-10 pb-24 md:pb-0">
+      <main className="relative z-10">
         <Hero3D />
         <OriginWalkthrough3D />
         <WorkOrbit3D />
         <CraftLab3D />
         <ContactBay3D />
       </main>
+
+      <footer className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 pb-28 md:pb-12">
+        <div
+          className="border-t pt-6 pb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs"
+          style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          <span>© {new Date().getFullYear()} Vishal Rathod DesignPortfolio</span>
+          <span>Accessible PWA · Token-Driven Paper &amp; Obsidian</span>
+        </div>
+      </footer>
 
       <MobileChapterDock />
       <ToastStack />
