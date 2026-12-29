@@ -202,8 +202,11 @@ export const SpatialNav: React.FC = () => {
           className="flex items-center gap-2.5 text-left group min-w-0"
         >
           <img
-            src="/assets/vishal-profile.jpg"
+            src="/assets/vishal-profile-128.webp"
             alt={PROFILE.name}
+            width={32}
+            height={32}
+            decoding="async"
             className="h-8 w-8 rounded-full object-cover object-top border-2 shrink-0"
             style={{ borderColor: 'var(--accent)' }}
           />

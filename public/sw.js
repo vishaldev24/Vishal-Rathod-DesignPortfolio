@@ -2,7 +2,7 @@ const CACHE_NAME = 'vishal-ux-shell-v1';
 const CORE_ASSETS = [
   '/',
   '/manifest.webmanifest',
-  '/assets/vishal-profile.jpg',
+  '/assets/vishal-profile-128.webp',
   '/assets/vishal-avatar.webp',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
