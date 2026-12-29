@@ -1,24 +1,100 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Download, Eraser, FileText, Phone, Send } from 'lucide-react';
+import {
+  AlertCircle,
+  Copy,
+  Download,
+  Eraser,
+  FileText,
+  Loader2,
+  Mail,
+  Phone,
+  RotateCcw,
+  Send,
+} from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+
+type SubmitStatus = 'idle' | 'submitting' | 'sent' | 'error';
+
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_NAME_LENGTH = 120;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_MESSAGE_LENGTH = 5000;
+
+function validateContactForm(name: string, email: string, message: string): FieldErrors {
+  const errors: FieldErrors = {};
+  if (!name) {
+    errors.name = 'Please enter your name.';
+  } else if (name.length > MAX_NAME_LENGTH) {
+    errors.name = `Name must be ${MAX_NAME_LENGTH} characters or fewer.`;
+  }
+
+  if (!email) {
+    errors.email = 'Please enter your email address.';
+  } else if (email.length > MAX_EMAIL_LENGTH || !EMAIL_REGEX.test(email)) {
+    errors.email = 'Please enter a valid email address.';
+  }
+
+  if (!message) {
+    errors.message = 'Please enter a message.';
+  } else if (message.length > MAX_MESSAGE_LENGTH) {
+    errors.message = `Message must be ${MAX_MESSAGE_LENGTH} characters or fewer.`;
+  }
+
+  return errors;
+}
+
+function buildMailtoHref(name: string, email: string, message: string): string {
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim();
+  const trimmedMsg = message.trim();
+  const subject = trimmedName
+    ? `Portfolio inquiry from ${trimmedName}`
+    : 'Portfolio inquiry';
+  const bodyParts = [
+    trimmedMsg,
+    trimmedName || trimmedEmail ? '' : null,
+    trimmedName ? `From: ${trimmedName}` : null,
+    trimmedEmail ? `Reply-to: ${trimmedEmail}` : null,
+  ].filter((part): part is string => part !== null);
+  const body = bodyParts.join('\n').trim().slice(0, 1500);
+  return `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
 export const ContactBay3D: React.FC = () => {
   const { theme, pushToast } = useWalkthrough();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
-  const [sent, setSent] = useState(false);
+  const [website, setWebsite] = useState('');
+  const [status, setStatus] = useState<SubmitStatus>('idle');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [copied, setCopied] = useState(false);
 
+  const sentTimerRef = useRef<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [ink, setInk] = useState(0);
   const [weight, setWeight] = useState(3);
 
   const inks = ['#18B8D8', '#8B5CF6', '#F5C451'];
+
+  useEffect(() => {
+    return () => {
+      if (sentTimerRef.current !== null) {
+        window.clearTimeout(sentTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -51,16 +127,99 @@ export const ContactBay3D: React.FC = () => {
     window.setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !msg.trim()) return;
-    setSent(true);
-    pushToast('Inquiry logged', `Thanks ${name.trim()} — ready to connect!`);
-    setName('');
-    setEmail('');
-    setMsg('');
-    window.setTimeout(() => setSent(false), 4000);
+  const clearFieldError = (field: keyof FieldErrors) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    if (status === 'sent') {
+      if (sentTimerRef.current !== null) {
+        window.clearTimeout(sentTimerRef.current);
+        sentTimerRef.current = null;
+      }
+      setStatus('idle');
+    }
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (status === 'submitting') return;
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMsg = msg.trim();
+
+    const validationErrors = validateContactForm(trimmedName, trimmedEmail, trimmedMsg);
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      setErrorMessage(null);
+      setStatus('error');
+      return;
+    }
+
+    if (sentTimerRef.current !== null) {
+      window.clearTimeout(sentTimerRef.current);
+      sentTimerRef.current = null;
+    }
+
+    setFieldErrors({});
+    setErrorMessage(null);
+    setStatus('submitting');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMsg,
+          website,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        fieldErrors?: FieldErrors;
+      } | null;
+
+      if (!response.ok) {
+        if (payload?.fieldErrors) {
+          setFieldErrors(payload.fieldErrors);
+        }
+        setErrorMessage(
+          payload?.error ||
+            'Could not send your message right now. Please try again or email directly.'
+        );
+        setStatus('error');
+        return;
+      }
+
+      setStatus('sent');
+      setErrorMessage(null);
+      setFieldErrors({});
+      pushToast('Message sent', `Thanks ${trimmedName} — your inquiry was delivered!`);
+      setName('');
+      setEmail('');
+      setMsg('');
+      setWebsite('');
+      sentTimerRef.current = window.setTimeout(() => {
+        setStatus('idle');
+        sentTimerRef.current = null;
+      }, 4000);
+    } catch {
+      setErrorMessage(
+        'Network error — could not reach the server. Please try again or email directly.'
+      );
+      setStatus('error');
+    }
+  };
+
+  const isSubmitting = status === 'submitting';
+  const isSent = status === 'sent';
+  const mailtoHref = buildMailtoHref(name, email, msg);
 
   return (
     <section
@@ -128,13 +287,148 @@ export const ContactBay3D: React.FC = () => {
               </a>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3 mt-1">
-              <input type="text" required placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }} />
-              <input type="email" required placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }} />
-              <textarea required rows={3} placeholder="Tell me about the role or product..." value={msg} onChange={(e) => setMsg(e.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] resize-none" style={{ borderColor: 'var(--border)' }} />
-              <button type="submit" className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-semibold text-sm py-3.5 shadow-lg shadow-[#18B8D8]/25">
-                {sent ? <DrawnCheck className="w-4 h-4" color="#FFFFFF" /> : <Send className="w-4 h-4" />}
-                {sent ? 'Sent!' : 'Send Message'}
+            <form onSubmit={handleSubmit} noValidate className="space-y-3 mt-1">
+              {/* Honeypot spam trap — hidden from human visitors and assistive technology */}
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0 pointer-events-none"
+              >
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Your name"
+                  value={name}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearFieldError('name');
+                  }}
+                  className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] disabled:opacity-60"
+                  style={{ borderColor: fieldErrors.name ? '#EF4444' : 'var(--border)' }}
+                />
+                {fieldErrors.name && (
+                  <p id="contact-name-error" className="mt-1 text-xs text-red-400">
+                    {fieldErrors.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="Your email"
+                  value={email}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError('email');
+                  }}
+                  className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] disabled:opacity-60"
+                  style={{ borderColor: fieldErrors.email ? '#EF4444' : 'var(--border)' }}
+                />
+                {fieldErrors.email && (
+                  <p id="contact-email-error" className="mt-1 text-xs text-red-400">
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <textarea
+                  name="message"
+                  required
+                  rows={3}
+                  placeholder="Tell me about the role or product..."
+                  value={msg}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
+                  onChange={(e) => {
+                    setMsg(e.target.value);
+                    clearFieldError('message');
+                  }}
+                  className="w-full rounded-xl border px-4 py-3 text-sm bg-transparent outline-none focus:border-[#18B8D8] resize-none disabled:opacity-60"
+                  style={{ borderColor: fieldErrors.message ? '#EF4444' : 'var(--border)' }}
+                />
+                {fieldErrors.message && (
+                  <p id="contact-message-error" className="mt-1 text-xs text-red-400">
+                    {fieldErrors.message}
+                  </p>
+                )}
+              </div>
+
+              {status === 'error' && errorMessage && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs space-y-2.5"
+                >
+                  <div className="flex items-start gap-2 text-red-400">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">{errorMessage}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <a
+                      href={mailtoHref}
+                      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] hover:border-[#18B8D8] transition-colors"
+                      style={{
+                        backgroundColor: 'var(--surface)',
+                        borderColor: 'var(--border)',
+                      }}
+                    >
+                      <Mail className="w-3.5 h-3.5 text-[#18B8D8]" />
+                      Email {PROFILE.email}
+                    </a>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] hover:border-[#18B8D8] transition-colors disabled:opacity-60"
+                      style={{
+                        backgroundColor: 'var(--surface)',
+                        borderColor: 'var(--border)',
+                      }}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 text-[#18B8D8]" />
+                      Retry
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white font-semibold text-sm py-3.5 shadow-lg shadow-[#18B8D8]/25 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : isSent ? (
+                  <DrawnCheck className="w-4 h-4" color="#FFFFFF" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+                {isSubmitting ? 'Sending...' : isSent ? 'Sent!' : 'Send Message'}
               </button>
             </form>
           </TiltCard3D>
