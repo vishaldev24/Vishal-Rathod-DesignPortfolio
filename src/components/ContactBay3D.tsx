@@ -1,9 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Copy, Download, Eraser, FileText, Phone, Send } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { useWalkthrough } from '../context/WalkthroughContext';
+import { type ThemeMode, useWalkthrough } from '../context/WalkthroughContext';
 import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
+
+interface SketchPoint {
+  x: number;
+  y: number;
+}
+
+interface SketchStroke {
+  inkIndex: number;
+  weight: number;
+  points: SketchPoint[];
+}
+
+const INK_PALETTES: Record<ThemeMode, readonly [string, string, string]> = {
+  dark: ['#18B8D8', '#8B5CF6', '#F5C451'],
+  light: ['#0EA5C6', '#7C3AED', '#D99B1E'],
+};
+
+const GRID_STEP_PX = 40;
 
 export const ContactBay3D: React.FC = () => {
   const { theme, pushToast } = useWalkthrough();
@@ -15,25 +33,86 @@ export const ContactBay3D: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
+  const strokesRef = useRef<SketchStroke[]>([]);
+  const dprRef = useRef(1);
+  const themeRef = useRef<ThemeMode>(theme);
   const [ink, setInk] = useState(0);
   const [weight, setWeight] = useState(3);
 
-  const inks = ['#18B8D8', '#8B5CF6', '#F5C451'];
+  const inks = INK_PALETTES[theme];
+
+  const redrawCanvas = useCallback((activeTheme: ThemeMode = themeRef.current) => {
+    const c = canvasRef.current;
+    if (!c || c.width === 0 || c.height === 0) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = dprRef.current || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const palette = INK_PALETTES[activeTheme];
+    for (const stroke of strokesRef.current) {
+      if (stroke.points.length === 0) continue;
+      ctx.strokeStyle = palette[stroke.inkIndex] ?? palette[0];
+      ctx.lineWidth = stroke.weight;
+      ctx.beginPath();
+      const [first, ...rest] = stroke.points;
+      ctx.moveTo(first.x, first.y);
+      if (rest.length === 0) {
+        ctx.lineTo(first.x, first.y);
+      } else {
+        for (const pt of rest) {
+          ctx.lineTo(pt.x, pt.y);
+        }
+      }
+      ctx.stroke();
+    }
+  }, []);
 
   useEffect(() => {
     const c = canvasRef.current;
     if (!c) return;
-    const r = c.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = Math.max(1, Math.floor(r.width * dpr));
-    c.height = Math.max(1, Math.floor(r.height * dpr));
-    const ctx = c.getContext('2d');
-    if (ctx) {
-      ctx.scale(dpr, dpr);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+
+    const syncCanvasSize = () => {
+      const rect = c.getBoundingClientRect();
+      const cssWidth = c.clientWidth || rect.width;
+      const cssHeight = c.clientHeight || rect.height;
+      if (cssWidth <= 0 || cssHeight <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, Math.floor(cssWidth * dpr));
+      const nextHeight = Math.max(1, Math.floor(cssHeight * dpr));
+
+      if (c.width !== nextWidth || c.height !== nextHeight || dprRef.current !== dpr) {
+        c.width = nextWidth;
+        c.height = nextHeight;
+        dprRef.current = dpr;
+        redrawCanvas(themeRef.current);
+      }
+    };
+
+    syncCanvasSize();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', syncCanvasSize);
+      return () => window.removeEventListener('resize', syncCanvasSize);
     }
-  }, [theme]);
+
+    const observer = new ResizeObserver(() => {
+      syncCanvasSize();
+    });
+    observer.observe(c);
+    return () => observer.disconnect();
+  }, [redrawCanvas]);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    redrawCanvas(theme);
+  }, [theme, redrawCanvas]);
 
   const handleCopy = async () => {
     try {
@@ -158,7 +237,7 @@ export const ContactBay3D: React.FC = () => {
             <div className="flex items-center gap-2">
               {inks.map((col, idx) => (
                 <button
-                  key={col}
+                  key={idx}
                   type="button"
                   onClick={() => setInk(idx)}
                   aria-label={`Ink ${idx + 1}`}
@@ -167,17 +246,60 @@ export const ContactBay3D: React.FC = () => {
                 />
               ))}
               <input type="range" min={1} max={10} value={weight} onChange={(e) => setWeight(Number(e.target.value))} aria-label="Stroke weight" className="w-20 accent-[#18B8D8]" />
-              <button type="button" onClick={() => canvasRef.current?.getContext('2d')?.clearRect(0, 0, 2000, 2000)} aria-label="Clear sketch" className="h-8 w-8 rounded-lg border flex items-center justify-center hover:border-[#18B8D8]" style={{ borderColor: 'var(--border)' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  strokesRef.current = [];
+                  redrawCanvas(themeRef.current);
+                }}
+                aria-label="Clear sketch"
+                className="h-8 w-8 rounded-lg border flex items-center justify-center hover:border-[#18B8D8]"
+                style={{ borderColor: 'var(--border)' }}
+              >
                 <Eraser className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => {
                   const c = canvasRef.current;
-                  if (!c) return;
+                  if (!c || c.width === 0 || c.height === 0) return;
+
+                  const exportCanvas = document.createElement('canvas');
+                  exportCanvas.width = c.width;
+                  exportCanvas.height = c.height;
+                  const exportCtx = exportCanvas.getContext('2d');
+                  if (!exportCtx) return;
+
+                  const styles = getComputedStyle(document.documentElement);
+                  const bgColor =
+                    styles.getPropertyValue('--bg').trim() ||
+                    (theme === 'dark' ? '#07080D' : '#F4F5F8');
+                  const gridColor =
+                    styles.getPropertyValue('--grid').trim() ||
+                    (theme === 'dark' ? 'rgba(24, 184, 216, 0.05)' : 'rgba(9, 11, 16, 0.045)');
+
+                  exportCtx.fillStyle = bgColor;
+                  exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+                  const dpr = dprRef.current || 1;
+                  const cssWidth = exportCanvas.width / dpr;
+                  const cssHeight = exportCanvas.height / dpr;
+                  exportCtx.save();
+                  exportCtx.scale(dpr, dpr);
+                  exportCtx.fillStyle = gridColor;
+                  for (let x = 0; x < cssWidth; x += GRID_STEP_PX) {
+                    exportCtx.fillRect(x, 0, 1, cssHeight);
+                  }
+                  for (let y = 0; y < cssHeight; y += GRID_STEP_PX) {
+                    exportCtx.fillRect(0, y, cssWidth, 1);
+                  }
+                  exportCtx.restore();
+
+                  exportCtx.drawImage(c, 0, 0);
+
                   const a = document.createElement('a');
                   a.download = 'vishal-spatial-sketch.png';
-                  a.href = c.toDataURL('image/png');
+                  a.href = exportCanvas.toDataURL('image/png');
                   a.click();
                   pushToast('Sketch downloaded', 'Saved as PNG');
                 }}
@@ -198,17 +320,45 @@ export const ContactBay3D: React.FC = () => {
               e.currentTarget.setPointerCapture(e.pointerId);
               drawing.current = true;
               const r = e.currentTarget.getBoundingClientRect();
-              ctx.strokeStyle = inks[ink];
+              const x = e.clientX - r.left;
+              const y = e.clientY - r.top;
+              strokesRef.current.push({
+                inkIndex: ink,
+                weight,
+                points: [{ x, y }],
+              });
+              ctx.strokeStyle = inks[ink] ?? inks[0];
               ctx.lineWidth = weight;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
               ctx.beginPath();
-              ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+              ctx.moveTo(x, y);
+              ctx.lineTo(x, y);
+              ctx.stroke();
             }}
             onPointerMove={(e) => {
               if (!drawing.current) return;
               const ctx = canvasRef.current?.getContext('2d');
               if (!ctx) return;
               const r = e.currentTarget.getBoundingClientRect();
-              ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+              const x = e.clientX - r.left;
+              const y = e.clientY - r.top;
+              const activeStroke = strokesRef.current[strokesRef.current.length - 1];
+              const prev = activeStroke?.points[activeStroke.points.length - 1];
+              if (activeStroke) {
+                activeStroke.points.push({ x, y });
+              }
+              ctx.strokeStyle = inks[ink] ?? inks[0];
+              ctx.lineWidth = weight;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              if (prev) {
+                ctx.moveTo(prev.x, prev.y);
+              } else {
+                ctx.moveTo(x, y);
+              }
+              ctx.lineTo(x, y);
               ctx.stroke();
             }}
             onPointerUp={() => { drawing.current = false; }}
