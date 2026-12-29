@@ -27,6 +27,8 @@ interface WalkthroughValue {
   drawerProject: ProjectRecord | null;
   setDrawerProject: (p: ProjectRecord | null) => void;
   reducedMotion: boolean;
+  motionPaused: boolean;
+  toggleMotionPaused: () => void;
   isMobile: boolean;
   toasts: ToastItem[];
   pushToast: (title: string, detail?: string) => void;
@@ -51,7 +53,9 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [activeProjectIndex, setActiveProjectIndexState] = useState(0);
   const [phoneOrbitOffset, setPhoneOrbitOffset] = useState(0);
   const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [osReducedMotion, setOsReducedMotion] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
+  const reducedMotion = osReducedMotion || motionPaused;
   const [isMobile, setIsMobile] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
@@ -61,8 +65,12 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('motion-paused', motionPaused);
+  }, [motionPaused]);
+
+  useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncMotion = () => setReducedMotion(mq.matches);
+    const syncMotion = () => setOsReducedMotion(mq.matches);
     const syncSize = () => setIsMobile(window.innerWidth < 860);
     syncMotion();
     syncSize();
@@ -158,6 +166,10 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [theme, reducedMotion]
   );
 
+  const toggleMotionPaused = useCallback(() => {
+    setMotionPaused((prev) => !prev);
+  }, []);
+
   const setActiveProjectIndex = useCallback((idx: number) => {
     setActiveProjectIndexState(((idx % PROJECTS.length) + PROJECTS.length) % PROJECTS.length);
   }, []);
@@ -196,6 +208,8 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         drawerProject,
         setDrawerProject,
         reducedMotion,
+        motionPaused,
+        toggleMotionPaused,
         isMobile,
         toasts,
         pushToast,

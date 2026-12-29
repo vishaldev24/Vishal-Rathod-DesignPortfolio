@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Pause, Play, X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { PROFILE } from '../data/portfolio';
 
@@ -167,7 +167,15 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo } = useWalkthrough();
+  const {
+    theme,
+    toggleTheme,
+    motionPaused,
+    toggleMotionPaused,
+    scrollProgress,
+    activeChapter,
+    scrollTo,
+  } = useWalkthrough();
   const items = [
     { id: 'hero', label: 'INDEX' },
     { id: 'origin', label: 'ORIGIN' },
@@ -237,22 +245,43 @@ export const SpatialNav: React.FC = () => {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-          }}
-          className="rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest transition-colors hover:border-[#18B8D8]"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
-            color: 'var(--fg)',
-          }}
-          aria-label="Toggle Light and Dark studio mode"
-        >
-          {theme === 'dark' ? 'PAPER LIGHT' : 'OBSIDIAN DARK'}
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={motionPaused}
+            onClick={toggleMotionPaused}
+            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-colors hover:border-[#18B8D8]"
+            style={{
+              backgroundColor: 'var(--surface)',
+              borderColor: motionPaused ? 'var(--accent)' : 'var(--border)',
+              color: 'var(--fg)',
+            }}
+          >
+            {motionPaused ? (
+              <Play className="w-3 h-3 shrink-0 text-[#18B8D8]" aria-hidden="true" />
+            ) : (
+              <Pause className="w-3 h-3 shrink-0 opacity-75" aria-hidden="true" />
+            )}
+            <span>Pause motion</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            }}
+            className="rounded-full border px-2.5 sm:px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-wider sm:tracking-widest whitespace-nowrap transition-colors hover:border-[#18B8D8]"
+            style={{
+              backgroundColor: 'var(--surface)',
+              borderColor: 'var(--border)',
+              color: 'var(--fg)',
+            }}
+            aria-label="Toggle Light and Dark studio mode"
+          >
+            {theme === 'dark' ? 'PAPER LIGHT' : 'OBSIDIAN DARK'}
+          </button>
+        </div>
       </nav>
     </header>
   );

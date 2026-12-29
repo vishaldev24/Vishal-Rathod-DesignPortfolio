@@ -77,6 +77,11 @@ body {
   width: max-content;
   animation: marqueeRight 38s linear infinite;
 }
+html.motion-paused .kinetic-row-left,
+html.motion-paused .kinetic-row-right,
+html.motion-paused .animate-pulse {
+  animation-play-state: paused;
+}
 
 /* View Transition Circular Ink-Drop Theme Wipe */
 ::view-transition-old(root),

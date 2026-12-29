@@ -28,7 +28,7 @@ const ROW_BOTTOM = [
 ];
 
 export const Hero3D: React.FC = () => {
-  const { scrollTo, pushToast } = useWalkthrough();
+  const { scrollTo, pushToast, reducedMotion } = useWalkthrough();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -61,7 +61,7 @@ export const Hero3D: React.FC = () => {
             borderColor: 'var(--border)',
           }}
         >
-          <span className="h-2 w-2 rounded-full bg-[#18B8D8] animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-[#18B8D8] animate-pulse" aria-hidden="true" />
           <span className="font-mono text-[10px] tracking-[0.14em] uppercase font-semibold">
             {PROFILE.availability} · {PROFILE.location}
           </span>
@@ -77,7 +77,10 @@ export const Hero3D: React.FC = () => {
       </div>
 
       {/* Edge-to-Edge Kinetic Type Rows sweeping BEHIND the live 3D Blender Avatar Medallion */}
-      <div className="pointer-events-none absolute inset-x-0 top-[26%] sm:top-[22%] flex flex-col gap-3 opacity-[0.16] dark:opacity-[0.22] select-none z-0">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[26%] sm:top-[22%] flex flex-col gap-3 opacity-[0.16] dark:opacity-[0.22] select-none z-0"
+      >
         <div className="kinetic-row-left">
           {ROW_TOP.map((word, idx) => (
             <span
@@ -115,11 +118,11 @@ export const Hero3D: React.FC = () => {
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-start">
           <motion.div
             initial={{ opacity: 0, x: -42, rotateY: 22 }}
-            animate={{ opacity: 1, x: 0, y: [0, -10, 0], rotateY: 8 }}
+            animate={{ opacity: 1, x: 0, y: reducedMotion ? 0 : [0, -10, 0], rotateY: 8 }}
             transition={{
               opacity: { duration: 0.7 },
               x: SPRING_SPATIAL,
-              y: { repeat: Infinity, duration: 5.2, ease: 'easeInOut' },
+              y: reducedMotion ? { duration: 0.2 } : { repeat: Infinity, duration: 5.2, ease: 'easeInOut' },
             }}
             className="w-full max-w-[235px]"
           >
@@ -144,11 +147,11 @@ export const Hero3D: React.FC = () => {
 
           <motion.div
             initial={{ opacity: 0, x: -32, rotateY: 18 }}
-            animate={{ opacity: 1, x: 24, y: [0, 9, 0], rotateY: 12 }}
+            animate={{ opacity: 1, x: 24, y: reducedMotion ? 0 : [0, 9, 0], rotateY: 12 }}
             transition={{
               opacity: { duration: 0.8, delay: 0.12 },
               x: SPRING_SPATIAL,
-              y: { repeat: Infinity, duration: 6.1, ease: 'easeInOut' },
+              y: reducedMotion ? { duration: 0.2 } : { repeat: Infinity, duration: 6.1, ease: 'easeInOut' },
             }}
             className="w-full max-w-[225px]"
           >
@@ -179,11 +182,11 @@ export const Hero3D: React.FC = () => {
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-end">
           <motion.div
             initial={{ opacity: 0, x: 42, rotateY: -22 }}
-            animate={{ opacity: 1, x: 0, y: [0, 10, 0], rotateY: -8 }}
+            animate={{ opacity: 1, x: 0, y: reducedMotion ? 0 : [0, 10, 0], rotateY: -8 }}
             transition={{
               opacity: { duration: 0.7 },
               x: SPRING_SPATIAL,
-              y: { repeat: Infinity, duration: 5.6, ease: 'easeInOut' },
+              y: reducedMotion ? { duration: 0.2 } : { repeat: Infinity, duration: 5.6, ease: 'easeInOut' },
             }}
             className="w-full max-w-[235px]"
           >
@@ -207,11 +210,11 @@ export const Hero3D: React.FC = () => {
 
           <motion.div
             initial={{ opacity: 0, x: 32, rotateY: -18 }}
-            animate={{ opacity: 1, x: -18, y: [0, -8, 0], rotateY: -12 }}
+            animate={{ opacity: 1, x: -18, y: reducedMotion ? 0 : [0, -8, 0], rotateY: -12 }}
             transition={{
               opacity: { duration: 0.8, delay: 0.14 },
               x: SPRING_SPATIAL,
-              y: { repeat: Infinity, duration: 4.9, ease: 'easeInOut' },
+              y: reducedMotion ? { duration: 0.2 } : { repeat: Infinity, duration: 4.9, ease: 'easeInOut' },
             }}
             className="w-full max-w-[225px]"
           >
