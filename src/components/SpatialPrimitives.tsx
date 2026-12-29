@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
-import { Accessibility, Compass, Home, Layers, Mail, Moon, Sun, Wrench, X } from 'lucide-react';
+import { Accessibility, Compass, Home, Layers, Mail, Menu, Moon, Sun, Wrench, X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { PROFILE } from '../data/portfolio';
 
@@ -167,8 +167,11 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, setEnhanceOpen } =
+  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, reducedMotion, t, setEnhanceOpen } =
     useWalkthrough();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const items = [
     { id: 'hero', label: t.navIndex },
     { id: 'origin', label: t.navOrigin },
@@ -177,6 +180,40 @@ export const SpatialNav: React.FC = () => {
     { id: 'contact', label: t.navConnect },
   ];
   const deg = Math.round(scrollProgress * 360);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+    mq.addEventListener('change', handleMediaChange);
+    return () => mq.removeEventListener('change', handleMediaChange);
+  }, []);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
@@ -188,103 +225,179 @@ export const SpatialNav: React.FC = () => {
       </div>
 
       <nav
+        ref={navRef}
         aria-label="Primary"
-        className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-10 backdrop-blur-xl border-b"
+        className="pointer-events-auto mx-auto max-w-[1440px] backdrop-blur-xl border-b"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg) 86%, transparent)',
           borderColor: 'var(--border)',
         }}
       >
-        {/* Small profile chip + crisp readable brand */}
-        <button
-          type="button"
-          onClick={() => scrollTo('hero')}
-          className="flex items-center gap-2.5 text-left group min-w-0"
-        >
-          <img
-            src="/assets/vishal-profile.jpg"
-            alt={PROFILE.name}
-            className="h-8 w-8 rounded-full object-cover object-top border-2 shrink-0"
-            style={{ borderColor: 'var(--accent)' }}
-          />
-          <span className="font-bold text-sm tracking-tight truncate">
-            {PROFILE.name}{' '}
-            <span className="hidden lg:inline font-medium opacity-75">DesignPortfolio</span>
-          </span>
-          <span
-            className="hidden xl:inline font-mono text-[11px] tracking-wider border-l pl-2.5"
-            style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}
+        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-4 md:px-10">
+          {/* Small profile chip + crisp readable brand */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              scrollTo('hero');
+            }}
+            className="flex items-center gap-2 sm:gap-2.5 text-left group min-w-0"
           >
-            360° · {String(deg).padStart(3, '0')}°
-          </span>
-        </button>
-
-        <div className="hidden md:flex items-center gap-6">
-          {items.map((it, idx) => (
-            <button
-              key={it.id}
-              type="button"
-              onClick={() => scrollTo(it.id)}
-              className="relative font-mono text-xs font-medium tracking-[0.08em] py-1 transition-colors whitespace-nowrap"
-              style={{ color: activeChapter === idx + 1 ? 'var(--fg)' : 'var(--muted)' }}
+            <img
+              src="/assets/vishal-profile.jpg"
+              alt={PROFILE.name}
+              className="h-8 w-8 rounded-full object-cover object-top border-2 shrink-0 transition-transform group-hover:scale-105"
+              style={{ borderColor: 'var(--accent)' }}
+            />
+            <span className="font-bold text-sm tracking-tight truncate">
+              {PROFILE.name}{' '}
+              <span className="hidden lg:inline font-medium opacity-75">DesignPortfolio</span>
+            </span>
+            <span
+              className="hidden xl:inline shrink-0 font-mono text-[11px] tracking-wider border-l pl-2.5"
+              style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}
             >
-              {it.label}
-              {activeChapter === idx + 1 && (
-                <motion.span
-                  layoutId="spatial-nav-dot"
-                  transition={SPRING_SPATIAL}
-                  className="absolute left-0 right-0 -bottom-0.5 h-[2px]"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
+              360° · {String(deg).padStart(3, '0')}°
+            </span>
+          </button>
+
+          <div className="hidden md:flex items-center gap-6">
+            {items.map((it, idx) => (
+              <button
+                key={it.id}
+                type="button"
+                onClick={() => scrollTo(it.id)}
+                aria-current={activeChapter === idx + 1 ? 'location' : undefined}
+                className="relative font-mono text-xs font-medium tracking-[0.08em] py-1 transition-colors whitespace-nowrap"
+                style={{ color: activeChapter === idx + 1 ? 'var(--fg)' : 'var(--muted)' }}
+              >
+                {it.label}
+                {activeChapter === idx + 1 && (
+                  <motion.span
+                    layoutId="spatial-nav-dot"
+                    transition={SPRING_SPATIAL}
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px]"
+                    style={{ backgroundColor: 'var(--accent)' }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Right Controls: Enhance/Accessibility/Translate + Light/Dark Circle Wipe + Mobile Chapters Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setEnhanceOpen(true)}
+              aria-label={t.a11yTitle}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] rounded-full border px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--surface-elevated)',
+                borderColor: 'var(--border)',
+                color: 'var(--fg)',
+              }}
+            >
+              <Accessibility className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <span className="hidden sm:inline">{t.enhanceBtn}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+              }}
+              aria-pressed={theme === 'light'}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] rounded-full border px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--surface-elevated)',
+                borderColor: 'var(--border)',
+                color: 'var(--fg)',
+              }}
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-gold)' }} aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">{t.lightLabel}</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-violet)' }} aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">{t.darkLabel}</span>
+                </>
               )}
             </button>
-          ))}
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-chapter-nav"
+              aria-label={mobileMenuOpen ? 'Close chapters menu' : 'Open chapters menu'}
+              className="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors hover:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--surface-elevated)',
+                borderColor: 'var(--border)',
+                color: 'var(--fg)',
+              }}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Right Controls: Enhance/Accessibility/Translate + Light/Dark Circle Wipe */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setEnhanceOpen(true)}
-            aria-label={t.a11yTitle}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
-            style={{
-              backgroundColor: 'var(--surface-elevated)',
-              borderColor: 'var(--border)',
-              color: 'var(--fg)',
-            }}
-          >
-            <Accessibility className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-            <span className="hidden sm:inline">{t.enhanceBtn}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-            }}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
-            style={{
-              backgroundColor: 'var(--surface-elevated)',
-              borderColor: 'var(--border)',
-              color: 'var(--fg)',
-            }}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />
-                <span className="hidden sm:inline">{t.lightLabel}</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} />
-                <span className="hidden sm:inline">{t.darkLabel}</span>
-              </>
-            )}
-          </button>
-        </div>
+        <AnimatePresence initial={false}>
+          {mobileMenuOpen && (
+            <motion.div
+              id="mobile-chapter-nav"
+              initial={reducedMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={reducedMotion ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="md:hidden overflow-hidden border-t"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--bg) 94%, transparent)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="flex flex-col gap-1 px-3 py-2.5">
+                {items.map((it, idx) => {
+                  const isActive = activeChapter === idx + 1;
+                  return (
+                    <button
+                      key={it.id}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        scrollTo(it.id);
+                      }}
+                      aria-current={isActive ? 'location' : undefined}
+                      className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-4 py-2.5 text-left font-mono text-xs tracking-[0.14em] transition-colors"
+                      style={{
+                        color: isActive ? 'var(--fg)' : 'var(--muted)',
+                        backgroundColor: isActive ? 'var(--surface)' : 'transparent',
+                      }}
+                    >
+                      <span>{it.label}</span>
+                      {isActive && (
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: 'var(--accent)' }}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
     </header>
   );
