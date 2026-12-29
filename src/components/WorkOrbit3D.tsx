@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Layers, Rotate3D, X } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 export const WorkOrbit3D: React.FC = () => {
@@ -18,6 +19,9 @@ export const WorkOrbit3D: React.FC = () => {
   } = useWalkthrough();
 
   const [mounted, setMounted] = useState(false);
+  const drawerDialogRef = useRef<HTMLDivElement>(null);
+  const drawerCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const fullCaseStudyButtonRef = useRef<HTMLButtonElement>(null);
   const dragRef = useRef<{ on: boolean; startX: number; startAngle: number }>({
     on: false,
     startX: 0,
@@ -28,19 +32,17 @@ export const WorkOrbit3D: React.FC = () => {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!drawerProject) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerProject(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [drawerProject, setDrawerProject]);
+  const handleCloseDrawer = useCallback(() => {
+    setDrawerProject(null);
+  }, [setDrawerProject]);
+
+  useModalFocusTrap({
+    isOpen: Boolean(drawerProject),
+    containerRef: drawerDialogRef,
+    initialFocusRef: drawerCloseButtonRef,
+    fallbackFocusRef: fullCaseStudyButtonRef,
+    onClose: handleCloseDrawer,
+  });
 
   return (
     <section
@@ -119,6 +121,7 @@ export const WorkOrbit3D: React.FC = () => {
 
             <div className="flex flex-wrap gap-2.5">
               <button
+                ref={fullCaseStudyButtonRef}
                 type="button"
                 onClick={() => setDrawerProject(activeProject)}
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6] text-white text-xs font-semibold px-4 py-2.5 shadow-lg shadow-[#18B8D8]/20"
@@ -280,6 +283,8 @@ export const WorkOrbit3D: React.FC = () => {
           <AnimatePresence>
             {drawerProject && (
               <motion.div
+                ref={drawerDialogRef}
+                tabIndex={-1}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -289,7 +294,7 @@ export const WorkOrbit3D: React.FC = () => {
                 className="fixed inset-0 z-[300] bg-black/75 backdrop-blur-md flex justify-end"
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${drawerProject.title} case study`}
+                aria-labelledby="case-study-drawer-title"
               >
                 <motion.aside
                   initial={{ x: '100%', rotateY: -12 }}
@@ -304,6 +309,7 @@ export const WorkOrbit3D: React.FC = () => {
                       {drawerProject.index} / 07 · {drawerProject.timeline} · {drawerProject.ownershipLabel}
                     </span>
                     <button
+                      ref={drawerCloseButtonRef}
                       type="button"
                       onClick={() => setDrawerProject(null)}
                       aria-label="Close drawer"
@@ -315,7 +321,7 @@ export const WorkOrbit3D: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="text-4xl font-extrabold tracking-tight">{drawerProject.title}</h3>
+                    <h3 id="case-study-drawer-title" className="text-4xl font-extrabold tracking-tight">{drawerProject.title}</h3>
                     <p className="font-mono text-xs mt-1" style={{ color: 'var(--muted)' }}>
                       {drawerProject.category} · {drawerProject.role}
                     </p>
