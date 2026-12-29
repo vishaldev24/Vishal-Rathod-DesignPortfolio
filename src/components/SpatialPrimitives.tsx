@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { PROFILE } from '../data/portfolio';
 
@@ -167,7 +167,11 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo } = useWalkthrough();
+  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, reducedMotion } = useWalkthrough();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
   const items = [
     { id: 'hero', label: 'INDEX' },
     { id: 'origin', label: 'ORIGIN' },
@@ -176,6 +180,40 @@ export const SpatialNav: React.FC = () => {
     { id: 'contact', label: 'CONNECT' },
   ];
   const deg = Math.round(scrollProgress * 360);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+    mq.addEventListener('change', handleMediaChange);
+    return () => mq.removeEventListener('change', handleMediaChange);
+  }, []);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
@@ -187,72 +225,149 @@ export const SpatialNav: React.FC = () => {
       </div>
 
       <nav
+        ref={navRef}
         aria-label="Primary"
-        className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-10 backdrop-blur-xl border-b"
+        className="pointer-events-auto mx-auto max-w-[1440px] backdrop-blur-xl border-b"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg) 76%, transparent)',
           borderColor: 'var(--border)',
         }}
       >
-        {/* Small tasteful profile avatar badge + name + 360° angle */}
-        <button
-          type="button"
-          onClick={() => scrollTo('hero')}
-          className="flex items-center gap-2.5 text-left group"
-        >
-          <img
-            src="/assets/vishal-profile.jpg"
-            alt={PROFILE.name}
-            className="h-8 w-8 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
-          />
-          <span className="font-bold text-sm tracking-tight">
-            {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
-          </span>
-          <span
-            className="hidden sm:inline font-mono text-[10px] tracking-widest border-l pl-2.5"
-            style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}
+        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-4 md:px-10">
+          {/* Small tasteful profile avatar badge + name + 360° angle */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              scrollTo('hero');
+            }}
+            className="flex min-w-0 items-center gap-2 sm:gap-2.5 text-left group"
           >
-            360° · {String(deg).padStart(3, '0')}°
-          </span>
-        </button>
-
-        <div className="hidden md:flex items-center gap-6">
-          {items.map((it, idx) => (
-            <button
-              key={it.id}
-              type="button"
-              onClick={() => scrollTo(it.id)}
-              className="relative font-mono text-[11px] tracking-[0.14em] py-1 transition-colors"
-              style={{ color: activeChapter === idx + 1 ? 'var(--fg)' : 'var(--muted)' }}
+            <img
+              src="/assets/vishal-profile.jpg"
+              alt={PROFILE.name}
+              className="h-8 w-8 shrink-0 rounded-full object-cover object-top border-2 border-[#18B8D8] transition-transform group-hover:scale-105"
+            />
+            <span className="truncate font-bold text-sm tracking-tight">
+              {PROFILE.name} <span className="hidden sm:inline font-medium opacity-80">DesignPortfolio</span>
+            </span>
+            <span
+              className="hidden sm:inline shrink-0 font-mono text-[10px] tracking-widest border-l pl-2.5"
+              style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}
             >
-              {it.label}
-              {activeChapter === idx + 1 && (
-                <motion.span
-                  layoutId="spatial-nav-dot"
-                  transition={SPRING_SPATIAL}
-                  className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6]"
-                />
+              360° · {String(deg).padStart(3, '0')}°
+            </span>
+          </button>
+
+          <div className="hidden md:flex items-center gap-6">
+            {items.map((it, idx) => (
+              <button
+                key={it.id}
+                type="button"
+                onClick={() => scrollTo(it.id)}
+                aria-current={activeChapter === idx + 1 ? 'location' : undefined}
+                className="relative font-mono text-[11px] tracking-[0.14em] py-1 transition-colors"
+                style={{ color: activeChapter === idx + 1 ? 'var(--fg)' : 'var(--muted)' }}
+              >
+                {it.label}
+                {activeChapter === idx + 1 && (
+                  <motion.span
+                    layoutId="spatial-nav-dot"
+                    transition={SPRING_SPATIAL}
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6]"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+              }}
+              aria-pressed={theme === 'light'}
+              className="whitespace-nowrap rounded-full border px-2.5 sm:px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-wider sm:tracking-widest transition-colors hover:border-[#18B8D8]"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--fg)',
+              }}
+            >
+              {theme === 'dark' ? 'PAPER LIGHT' : 'OBSIDIAN DARK'}
+            </button>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-chapter-nav"
+              aria-label={mobileMenuOpen ? 'Close chapters menu' : 'Open chapters menu'}
+              className="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors hover:border-[#18B8D8]"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--fg)',
+              }}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
-          ))}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-          }}
-          className="rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest transition-colors hover:border-[#18B8D8]"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
-            color: 'var(--fg)',
-          }}
-          aria-label="Toggle Light and Dark studio mode"
-        >
-          {theme === 'dark' ? 'PAPER LIGHT' : 'OBSIDIAN DARK'}
-        </button>
+        <AnimatePresence initial={false}>
+          {mobileMenuOpen && (
+            <motion.div
+              id="mobile-chapter-nav"
+              initial={reducedMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={reducedMotion ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="md:hidden overflow-hidden border-t"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--bg) 94%, transparent)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="flex flex-col gap-1 px-3 py-2.5">
+                {items.map((it, idx) => {
+                  const isActive = activeChapter === idx + 1;
+                  return (
+                    <button
+                      key={it.id}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        scrollTo(it.id);
+                      }}
+                      aria-current={isActive ? 'location' : undefined}
+                      className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-4 py-2.5 text-left font-mono text-xs tracking-[0.14em] transition-colors"
+                      style={{
+                        color: isActive ? 'var(--fg)' : 'var(--muted)',
+                        backgroundColor: isActive ? 'var(--surface)' : 'transparent',
+                      }}
+                    >
+                      <span>{it.label}</span>
+                      {isActive && (
+                        <span
+                          className="h-2 w-2 rounded-full bg-gradient-to-r from-[#18B8D8] to-[#8B5CF6]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
     </header>
   );

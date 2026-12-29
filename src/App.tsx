@@ -14,13 +14,27 @@ const BlenderStage3D = React.lazy(() =>
 export const App: React.FC = () => {
   return (
     <WalkthroughProvider>
+      <a
+        href="#main-content"
+        onClick={() => {
+          document.getElementById('main-content')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:rounded-lg focus:border focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:font-semibold focus:tracking-wider focus:shadow-xl"
+        style={{
+          backgroundColor: 'var(--surface-elevated)',
+          color: 'var(--fg)',
+          borderColor: 'var(--accent)',
+        }}
+      >
+        Skip to main content
+      </a>
       <Suspense fallback={null}>
         <BlenderStage3D />
       </Suspense>
       <DepthDots />
       <SpatialNav />
 
-      <main className="relative z-10">
+      <main id="main-content" tabIndex={-1} className="relative z-10">
         <Hero3D />
         <OriginWalkthrough3D />
         <WorkOrbit3D />
