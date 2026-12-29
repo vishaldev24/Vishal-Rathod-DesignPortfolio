@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import clsx from 'clsx';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
@@ -10,6 +11,136 @@ export const SPRING_SPATIAL = {
   damping: 26,
   mass: 0.9,
 };
+
+type InteractiveButtonCommonProps = {
+  pressed?: boolean;
+  expanded?: boolean;
+  controlsId?: string;
+  className?: string;
+  children: React.ReactNode;
+};
+
+export type InteractiveButtonProps =
+  | (InteractiveButtonCommonProps & {
+      as?: 'button';
+    } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'>)
+  | (InteractiveButtonCommonProps & {
+      as: 'a';
+    } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>);
+
+/* Shared accessible button/link primitive with 32x32px minimum hit target and explicit ARIA state props */
+export const InteractiveButton: React.FC<InteractiveButtonProps> = (props) => {
+  if (props.as === 'a') {
+    const {
+      as: _as,
+      pressed,
+      expanded,
+      controlsId,
+      className,
+      children,
+      ...anchorProps
+    } = props;
+    return (
+      <a
+        {...anchorProps}
+        aria-pressed={pressed ?? anchorProps['aria-pressed']}
+        aria-expanded={expanded ?? anchorProps['aria-expanded']}
+        aria-controls={controlsId ?? anchorProps['aria-controls']}
+        className={clsx('inline-flex items-center min-h-8 min-w-8 shrink-0', className)}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  const {
+    as: _as,
+    pressed,
+    expanded,
+    controlsId,
+    className,
+    children,
+    type = 'button',
+    ...buttonProps
+  } = props;
+  return (
+    <button
+      type={type}
+      {...buttonProps}
+      aria-pressed={pressed ?? buttonProps['aria-pressed']}
+      aria-expanded={expanded ?? buttonProps['aria-expanded']}
+      aria-controls={controlsId ?? buttonProps['aria-controls']}
+      className={clsx('min-h-8 min-w-8 shrink-0', className)}
+    >
+      {children}
+    </button>
+  );
+};
+
+export interface ToggleSwatchProps
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-pressed' | 'aria-label' | 'color'> {
+  color: string;
+  pressed: boolean;
+  label: string;
+  activeBorderColor?: string;
+  inactiveBorderColor?: string;
+  swatchClassName?: string;
+}
+
+/* Shared accessible color swatch button with 32x32px hit area and required pressed/label props */
+export const ToggleSwatch: React.FC<ToggleSwatchProps> = ({
+  color,
+  pressed,
+  label,
+  activeBorderColor = '#F5C451',
+  inactiveBorderColor = 'var(--border)',
+  className,
+  swatchClassName,
+  ...buttonProps
+}) => (
+  <button
+    type="button"
+    aria-pressed={pressed}
+    aria-label={label}
+    className={clsx(
+      'inline-flex items-center justify-center min-h-8 min-w-8 h-8 w-8 shrink-0 rounded-full',
+      className
+    )}
+    {...buttonProps}
+  >
+    <span
+      aria-hidden="true"
+      className={clsx('block h-6 w-6 rounded-full border-2 transition-transform', swatchClassName)}
+      style={{
+        backgroundColor: color,
+        borderColor: pressed ? activeBorderColor : inactiveBorderColor,
+      }}
+    />
+  </button>
+);
+
+type AccessibleRangeLabelProps =
+  | { label: string; labelledBy?: string }
+  | { label?: string; labelledBy: string };
+
+export type AccessibleRangeProps = AccessibleRangeLabelProps &
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'aria-label' | 'aria-labelledby'>;
+
+/* Shared accessible range slider with required accessible name and 32px minimum pointer height */
+export const AccessibleRange: React.FC<AccessibleRangeProps> = ({
+  label,
+  labelledBy,
+  className,
+  ...inputProps
+}) => (
+  <input
+    type="range"
+    aria-label={label}
+    aria-labelledby={labelledBy}
+    className={clsx('min-h-8 py-1 cursor-pointer', className)}
+    {...inputProps}
+  />
+);
 
 /* Interactive 3D Perspective Tilt Card with dynamic Teal/Violet specular sheen */
 export const TiltCard3D: React.FC<{
