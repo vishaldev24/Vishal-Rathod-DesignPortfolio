@@ -9,6 +9,9 @@ export interface ProjectRecord {
   role: string;
   timeline: string;
   summary: string;
+  context: string;
+  tradeoffs: string;
+  craft: string;
   problem: string;
   solution: string;
   impact: string;
@@ -106,6 +109,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: '2026',
     summary:
       'An 85-screen mobile workflow connecting customers, independent technicians, and local hardware vendors — built so workers with limited reading comfort can log jobs using photos, visual icons, and a numeric cost pad.',
+    context:
+      'Independent repair technicians operate on noisy, sunlit shop floors using low-end Android phones. Existing text-heavy job sheets caused frequent logging friction and missed warranty documentation.',
+    tradeoffs:
+      'Cut multi-step free-text diagnosis notes and complex chart analytics from v1 in favor of rapid photo-first capture and a thumb-sized numpad — prioritizing 10-second entry speed over exhaustive metadata.',
+    craft:
+      'Architected 85 documented Figma screens backed by 62 semantic Variables, 175+ reusable assets, and 2,244+ token-referenced fill bindings structured for clean Dev Mode handoff.',
     problem:
       'Text-heavy job tracking forms created high friction on noisy, sunlit shop floors for workers with limited reading comfort.',
     solution:
@@ -131,6 +140,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: '2026',
     summary:
       'Personal safety app for urban Indian women redesigned after 8 informal conversations exposed distrust of always-on AI tracking — pivoting to consent-gated check-ins, a calm 12-second cancel SOS window, and Drishti guided deepfake reporting.',
+    context:
+      'Urban Indian women navigating late commutes and rising digital harassment need fast safety tools without feeling surveilled by background tracking.',
+    tradeoffs:
+      'Pivoted away from the initial "always-on AI risk monitor" after 8 informal interviews surfaced distrust. Replaced flashy panic alerts with a calm, reversible 12-second cancel buffer to reduce accidental triggers and stress.',
+    craft:
+      'Designed 32 high-stress screens with large accessible hit targets, clear plain-language confirmation states, and step-by-step Drishti digital-abuse evidence flows checked against WCAG 2.2 AA.',
     problem:
       'Women needed a trustworthy safety tool without feeling constantly monitored by background surveillance.',
     solution:
@@ -155,6 +170,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: '2025',
     summary:
       'Mobile-first social networking concept consolidating multiple social functions to prevent doomscrolling — featuring explicit intent modes, Shield content filters, separate Eco Mode & Calm Mode toggles, and balanced ad filtering.',
+    context:
+      'Conventional feeds reward passive endless scrolling and notification urgency. Tarang explores an intent-first mobile social model built around user control.',
+    tradeoffs:
+      'Removed infinite-scroll autoplay hooks and buried ad preferences in favor of upfront Shield filters and natural session end-points — trading raw session duration for calmer, deliberate usage.',
+    craft:
+      'Built 20+ mobile-first screens and 80+ reusable Figma components with documented spacing scales, Eco Mode / Calm Mode toggles, and explicit empty/paused feed states.',
     problem:
       'Conventional feeds optimize for passive scrolling and badge urgency instead of user wellbeing or original intent.',
     solution:
@@ -181,6 +202,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: 'Dec 2026',
     summary:
       'Fresh produce ordering concept featuring 30 Indian fruits, whole/cut visual previews, rotary dial navigation, and demo UPI/Card checkout. I directed the product flows, aesthetic, and QA review while AI tools handled the web & 3D code.',
+    context:
+      'Quick-commerce grocery apps treat produce like identical flat SKU tiles, hiding ripeness, cut interiors, and seasonal variety from shoppers.',
+    tradeoffs:
+      'Kept checkout purely simulated (demo UPI/Card) and focused iteration time on visual inspection, whole/cut comparison, and color contrast rather than backend inventory plumbing.',
+    craft:
+      'Directed product flows, mood tokens across 30 Indian fruits, rotary browsing, and structured QA bug triage tickets (QA-01–QA-06) with AI tools executing the implementation.',
     problem:
       'Quick-commerce apps present fresh produce like flat SKU grids, hiding ripeness, cut views, and seasonal context.',
     solution:
@@ -207,6 +234,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: '2026',
     summary:
       'Personal finance dashboard exploring daily spend tracking, category budgets, and transaction history — built in a 15-minute v0 → Vercel sprint to test rapid concept validation.',
+    context:
+      'A focused rapid-validation sprint testing how fast clear personal finance hierarchy can move from prompt to live, auditable browser UI.',
+    tradeoffs:
+      'Skipped multi-currency wallets, bank OAuth linking, and custom reporting builders to ship a razor-sharp single-screen daily spend & budget triage view within 15 minutes.',
+    craft:
+      'Directed information architecture, scannable budget progress states, and semantic contrast tokens, then audited the live build with Lighthouse.',
     problem:
       'Exploring how quickly clear financial hierarchy can move from idea to testable browser UI.',
     solution:
@@ -230,6 +263,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: 'Dec 2026',
     summary:
       'An interactive 3D exploration concept of my hometown Zaheerabad, Telangana. I directed the landmark choices, camera feel, and mobile control feedback while AI tools executed the 3D/web implementation.',
+    context:
+      'Flat 2D map pins strip away the everyday scale, routes, and recognizable landmarks of smaller Indian towns.',
+    tradeoffs:
+      'Chose stylized lightweight browser geometry and simplified touch controls over photorealistic city meshes so the concept loads quickly on mid-range mobile devices.',
+    craft:
+      'Guided local landmark storytelling, spatial camera ergonomics, and iterative mobile control QA testing while AI tools authored the WebGL build.',
     problem:
       'Standard 2D maps flatten the everyday character, scale, and landmarks of smaller Indian towns.',
     solution:
@@ -254,6 +293,12 @@ export const PROJECTS: ProjectRecord[] = [
     timeline: '2024',
     summary:
       'A responsive desktop and mobile anime e-commerce partner store concept blending bold editorial merchandising with clean, fast catalog filtering.',
+    context:
+      'Collectible storefronts often cram dense promo banners and ungrouped grids onto narrow phones, hurting browsing clarity.',
+    tradeoffs:
+      'Separated editorial hero merchandising (desktop) from thumb-first filter rails (mobile) rather than shrinking one rigid desktop layout onto small screens.',
+    craft:
+      'Structured a disciplined 12-column desktop / 4-column mobile grid with consistent spacing tokens, clear product hierarchy, and clean filter states.',
     problem:
       'Collectible storefronts often overwhelm shoppers with dense, cluttered grids across mobile viewports.',
     solution:
