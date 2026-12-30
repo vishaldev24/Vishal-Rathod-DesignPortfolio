@@ -246,10 +246,12 @@ const SkillBrandIcon: React.FC<{
 export const CraftLab3D: React.FC = () => {
   const { t, theme, reducedMotion } = useWalkthrough();
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
-  const [fanOpen, setFanOpen] = useState(false);
+  const [fanHovered, setFanHovered] = useState(false);
+  const [fanPinned, setFanPinned] = useState(false);
   const [swipePct, setSwipePct] = useState(55);
   const swipeRef = useRef<HTMLDivElement>(null);
   const darkMode = theme === 'dark';
+  const isFanOpen = fanHovered || fanPinned;
 
   const coreFanTools = [
     'Figma',
@@ -536,21 +538,33 @@ export const CraftLab3D: React.FC = () => {
           </div>
 
           {/* Responsive Interactive Tool Stack Fan (arc spring on toggle/hover, clean wrapping grid on narrow mobile) */}
-          <div className="pt-3 border-t flex flex-col gap-3" style={{ borderColor: 'var(--border)' }}>
+          <div
+            className="pt-3 border-t flex flex-col gap-3"
+            style={{ borderColor: 'var(--border)' }}
+            onMouseEnter={() => setFanHovered(true)}
+            onMouseLeave={() => setFanHovered(false)}
+          >
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={() => setFanOpen((v) => !v)}
-                aria-expanded={fanOpen}
+                onClick={() => setFanPinned((v) => !v)}
+                aria-expanded={isFanOpen}
+                aria-pressed={fanPinned}
                 className="inline-flex items-center gap-2 min-h-[38px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors hover:border-[var(--accent)]"
                 style={{
                   backgroundColor: 'var(--surface-elevated)',
-                  borderColor: fanOpen ? 'var(--accent)' : 'var(--border)',
+                  borderColor: isFanOpen ? 'var(--accent)' : 'var(--border)',
                   color: 'var(--fg)',
                 }}
               >
                 <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                <span>{fanOpen ? 'Collapse Tool Fan' : 'Fan Out Core Tool Stack (10)'}</span>
+                <span>
+                  {fanPinned
+                    ? 'Pinned · Core Tool Stack (10)'
+                    : isFanOpen
+                    ? 'Pin Core Tool Stack (10)'
+                    : 'Fan Out Core Tool Stack (10)'}
+                </span>
               </button>
               <span className="hidden sm:inline font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
                 Tap any icon to inspect
@@ -558,7 +572,7 @@ export const CraftLab3D: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {(fanOpen ? coreFanTools : coreFanTools.slice(0, 6)).map((tool, idx) => (
+              {(isFanOpen ? coreFanTools : coreFanTools.slice(0, 6)).map((tool, idx) => (
                 <motion.button
                   key={tool.name}
                   type="button"
@@ -567,10 +581,10 @@ export const CraftLab3D: React.FC = () => {
                   animate={{
                     opacity: 1,
                     scale: 1,
-                    rotate: fanOpen && !reducedMotion ? (idx - 4.5) * 1.4 : 0,
+                    rotate: isFanOpen && !reducedMotion ? (idx - 4.5) * 1.4 : 0,
                   }}
                   whileHover={reducedMotion ? undefined : { y: -4, scale: 1.08, rotate: 0 }}
-                  transition={{ ...SPRING_SPATIAL, delay: fanOpen ? idx * 0.025 : 0 }}
+                  transition={{ ...SPRING_SPATIAL, delay: isFanOpen ? idx * 0.025 : 0 }}
                   onClick={() => setSelectedSkill(tool)}
                   title={tool.name}
                   aria-label={`Inspect ${tool.name}`}
@@ -581,7 +595,7 @@ export const CraftLab3D: React.FC = () => {
                   }}
                 >
                   <SkillBrandIcon skill={tool} sizeClass="w-4 h-4" darkMode={darkMode} />
-                  {fanOpen && (
+                  {isFanOpen && (
                     <span className="text-[11px] font-semibold whitespace-nowrap">{tool.name}</span>
                   )}
                 </motion.button>
