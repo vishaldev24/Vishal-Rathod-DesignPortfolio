@@ -1,12 +1,15 @@
-const CACHE_NAME = 'vishal-ux-shell-v1';
+const CACHE_NAME = 'vishal-ux-shell-v2';
 const CORE_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/assets/vishal-profile.jpg',
   '/assets/vishal-avatar.webp',
-  '/assets/icon-192.png',
-  '/assets/icon-512.png',
 ];
+const HASHED_ASSET_RE = /^\/assets\/.+-[A-Za-z0-9_-]{8}\.(?:js|css)$/;
+
+function isHashedAsset(pathname) {
+  return HASHED_ASSET_RE.test(pathname);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -43,6 +46,24 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(request).then((r) => r || caches.match('/')))
+    );
+    return;
+  }
+
+  // Cache-first for immutable content-hashed Vite JS/CSS bundles
+  if (isHashedAsset(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((res) => {
+          const contentType = (res.headers.get('content-type') || '').toLowerCase();
+          if (res.ok && !contentType.includes('text/html')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+          }
+          return res;
+        });
+      })
     );
     return;
   }
