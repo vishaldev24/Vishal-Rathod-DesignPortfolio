@@ -298,7 +298,6 @@ export const ContactBay3D: React.FC = () => {
 
   return (
     <section
-      id="contact"
       className="relative z-10 min-h-[100svh] max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col justify-between gap-10 perspective-stage"
     >
       {/* Redesigned Studio Header with live Hyderabad clock + Avatar Badge */}
