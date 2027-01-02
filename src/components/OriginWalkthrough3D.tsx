@@ -7,23 +7,38 @@ import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { isMobile, reducedMotion, t } = useWalkthrough();
+  const { isMobile, reducedMotion, registerScrollListener, t } = useWalkthrough();
 
   // Lazily load GSAP + ScrollTrigger ONLY on desktop (mobile stays native 120Hz & zero GSAP payload!)
   useEffect(() => {
     const sec = sectionRef.current;
     const track = trackRef.current;
-    if (!sec || !track || isMobile || reducedMotion) return;
+    if (
+      !sec ||
+      !track ||
+      isMobile ||
+      reducedMotion ||
+      typeof window === 'undefined' ||
+      window.innerWidth < 860
+    ) {
+      return;
+    }
 
     let cancelled = false;
-    let revertFn: (() => void) | null = null;
+    let ctx: { revert: () => void } | null = null;
+    let unregisterScroll: (() => void) | null = null;
 
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
-      ([{ default: gsap }, { ScrollTrigger }]) => {
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
+      .then(([{ default: gsap }, { ScrollTrigger }]) => {
         if (cancelled) return;
+
         gsap.registerPlugin(ScrollTrigger);
 
-        const ctx = gsap.context(() => {
+        unregisterScroll = registerScrollListener(() => {
+          ScrollTrigger.update();
+        });
+
+        ctx = gsap.context(() => {
           const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
 
           gsap.to(track, {
@@ -62,15 +77,18 @@ export const OriginWalkthrough3D: React.FC = () => {
           });
         }, sec);
 
-        revertFn = () => ctx.revert();
-      }
-    );
+        ScrollTrigger.refresh();
+      })
+      .catch(() => {
+        // Gracefully fall back to static layout if chunk fails to load
+      });
 
     return () => {
       cancelled = true;
-      revertFn?.();
+      unregisterScroll?.();
+      ctx?.revert();
     };
-  }, [isMobile, reducedMotion]);
+  }, [isMobile, reducedMotion, registerScrollListener]);
 
   return (
     <section

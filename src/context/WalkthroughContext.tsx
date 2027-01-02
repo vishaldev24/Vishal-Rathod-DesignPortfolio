@@ -54,6 +54,7 @@ interface WalkthroughValue {
   pushToast: (title: string, detail?: string) => void;
   dismissToast: (id: string) => void;
   scrollTo: (id: string) => void;
+  registerScrollListener: (listener: () => void) => () => void;
 }
 
 const WalkthroughContext = createContext<WalkthroughValue | null>(null);
@@ -98,13 +99,18 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [phoneAutoOrbit, setPhoneAutoOrbit] = useState(false);
   const [activeSkillIndex, setActiveSkillIndex] = useState(0);
   const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
-  const [osReducedMotion, setOsReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(() =>
+  const [osReducedMotion, setOsReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 860 : false
   );
   const [webglActive, setWebglActive] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<import('lenis').default | null>(null);
+  const scrollListenersRef = useRef<Set<() => void>>(new Set());
 
   const reducedMotion = osReducedMotion || manualReduceMotion;
 
@@ -205,15 +211,14 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       };
     }
 
-    // Desktop only: lazy-load Lenis + GSAP after real paint/idle
+    // Desktop only: lazy-load Lenis after real paint/idle and drive it via native rAF (no GSAP dependency)
     let cancelled = false;
     let cleanupDesktop: (() => void) | null = null;
 
     const bootSmoothScroll = () => {
-      Promise.all([import('lenis'), import('gsap'), import('gsap/ScrollTrigger')]).then(
-        ([{ default: Lenis }, { default: gsap }, { ScrollTrigger }]) => {
+      import('lenis')
+        .then(({ default: Lenis }) => {
           if (cancelled) return;
-          gsap.registerPlugin(ScrollTrigger);
           const lenis = new Lenis({
             duration: 0.95,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -221,19 +226,29 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
           });
           lenisRef.current = lenis;
           lenis.on('scroll', () => {
-            ScrollTrigger.update();
+            scrollListenersRef.current.forEach((listener) => listener());
             onScroll();
           });
-          const tick = (time: number) => lenis.raf(time * 1000);
-          gsap.ticker.add(tick);
-          gsap.ticker.lagSmoothing(0);
+
+          let active = true;
+          let lenisRafId = 0;
+          const raf = (time: number) => {
+            if (!active) return;
+            lenis.raf(time);
+            lenisRafId = window.requestAnimationFrame(raf);
+          };
+          lenisRafId = window.requestAnimationFrame(raf);
+
           cleanupDesktop = () => {
-            gsap.ticker.remove(tick);
+            active = false;
+            window.cancelAnimationFrame(lenisRafId);
             lenis.destroy();
             lenisRef.current = null;
           };
-        }
-      );
+        })
+        .catch(() => {
+          // Gracefully fall back to native scroll if Lenis chunk fails to load
+        });
     };
 
     const win = window as Window & {
@@ -328,6 +343,13 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     else el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const registerScrollListener = useCallback((listener: () => void) => {
+    scrollListenersRef.current.add(listener);
+    return () => {
+      scrollListenersRef.current.delete(listener);
+    };
+  }, []);
+
   return (
     <WalkthroughContext.Provider
       value={{
@@ -373,6 +395,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         pushToast,
         dismissToast,
         scrollTo,
+        registerScrollListener,
       }}
     >
       {children}
