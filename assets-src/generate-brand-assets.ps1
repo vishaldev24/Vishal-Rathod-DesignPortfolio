@@ -1,4 +1,4 @@
-﻿Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Drawing
 
 $root = 'C:\Users\visha\.gemini\antigravity\scratch\spatial-3d-portfolio\public\assets'
 $avatarPath = Join-Path $root 'vishal-avatar.webp'
@@ -124,11 +124,14 @@ $bmp.Save($ogOut, [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose()
 $bmp.Dispose()
 
-# 2. Generate crisp square PWA Icons (180, 192, 512) using Vishal's profile photo inside a branded rounded ring
+# 2. Generate crisp square PWA Icons (180, 192, 512) and maskable variants (192, 512)
+# Maskable icons keep the portrait and full ring stroke inside the central 80% diameter safe zone (>=10% inset per side)
 foreach ($spec in @(
-  @{ name = 'apple-touch-icon.png'; size = 180 },
-  @{ name = 'icon-192.png'; size = 192 },
-  @{ name = 'icon-512.png'; size = 512 }
+  @{ name = 'apple-touch-icon.png'; size = 180; maskable = $false },
+  @{ name = 'icon-192.png'; size = 192; maskable = $false },
+  @{ name = 'icon-512.png'; size = 512; maskable = $false },
+  @{ name = 'icon-192-maskable.png'; size = 192; maskable = $true },
+  @{ name = 'icon-512-maskable.png'; size = 512; maskable = $true }
 )) {
   $s = $spec.size
   $ib = New-Object System.Drawing.Bitmap($s, $s)
@@ -136,7 +139,12 @@ foreach ($spec in @(
   $ig.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $ig.Clear([System.Drawing.Color]::FromArgb(248, 249, 251))
 
-  $pad = [float]($s * 0.08)
+  $ringWidth = [Math]::Max(4, [int]($s * 0.032))
+  if ($spec.maskable) {
+    $pad = [float]($s * 0.11 + $ringWidth / 2.0)
+  } else {
+    $pad = [float]($s * 0.08)
+  }
   $diam = [float]($s - $pad * 2)
   $cp = New-Object System.Drawing.Drawing2D.GraphicsPath
   $cp.AddEllipse($pad, $pad, $diam, $diam)
@@ -148,7 +156,7 @@ foreach ($spec in @(
   $ig.DrawImage($profileImg, [float]($pad + ($diam - $iw) / 2), [float]($pad + ($diam - $ih) * 0.14), [float]$iw, [float]$ih)
   $ig.Restore($ist)
 
-  $ringPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(0, 119, 150), [Math]::Max(4, [int]($s * 0.032)))
+  $ringPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(0, 119, 150), $ringWidth)
   $ig.DrawEllipse($ringPen, $pad, $pad, $diam, $diam)
 
   $ib.Save((Join-Path $root $spec.name), [System.Drawing.Imaging.ImageFormat]::Png)

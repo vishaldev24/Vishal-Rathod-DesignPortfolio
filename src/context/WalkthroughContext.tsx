@@ -119,12 +119,10 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     } catch {
       // ignore storage errors in private browsing
     }
-    const metaTheme = document.querySelectorAll('meta[name="theme-color"]');
-    metaTheme.forEach((m) => {
-      if (!m.getAttribute('media')) {
-        m.setAttribute('content', theme === 'dark' ? '#090B10' : '#F8F9FB');
-      }
-    });
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#090B10' : '#F8F9FB');
+    }
   }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
 
   useEffect(() => {
