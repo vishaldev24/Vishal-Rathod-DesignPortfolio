@@ -1,62 +1,78 @@
-import React, { Suspense, useEffect, useState } from 'react';
-import { WalkthroughProvider } from './context/WalkthroughContext';
+import React, { Suspense } from 'react';
+import { WalkthroughProvider, useWalkthrough } from './context/WalkthroughContext';
 import { DepthDots, MobileChapterDock, SpatialNav, ToastStack } from './components/SpatialPrimitives';
-import { AccessibilityPanel } from './components/AccessibilityPanel';
 import { Hero3D } from './components/Hero3D';
-import { OriginWalkthrough3D } from './components/OriginWalkthrough3D';
-import { WorkOrbit3D } from './components/WorkOrbit3D';
-import { CraftLab3D } from './components/CraftLab3D';
-import { ContactBay3D } from './components/ContactBay3D';
 
+// Code-split every below-the-fold section, drawer, and the heavy Three.js stage
+const OriginWalkthrough3D = React.lazy(() =>
+  import('./components/OriginWalkthrough3D').then((m) => ({ default: m.OriginWalkthrough3D }))
+);
+const WorkOrbit3D = React.lazy(() =>
+  import('./components/WorkOrbit3D').then((m) => ({ default: m.WorkOrbit3D }))
+);
+const CraftLab3D = React.lazy(() =>
+  import('./components/CraftLab3D').then((m) => ({ default: m.CraftLab3D }))
+);
+const ContactBay3D = React.lazy(() =>
+  import('./components/ContactBay3D').then((m) => ({ default: m.ContactBay3D }))
+);
+const AccessibilityPanel = React.lazy(() =>
+  import('./components/AccessibilityPanel').then((m) => ({ default: m.AccessibilityPanel }))
+);
 const BlenderStage3D = React.lazy(() =>
   import('./components/BlenderStage3D').then((m) => ({ default: m.BlenderStage3D }))
 );
 
-/** Defers heavy Three.js chunk download until after first paint / browser idle for instant FCP. */
-const Deferred3DStage: React.FC = () => {
-  const [ready, setReady] = useState(false);
+const SectionFallback: React.FC<{ id: string; height?: string }> = ({ id, height = 'min-h-[420px]' }) => (
+  <section id={id} className={`max-w-[1440px] mx-auto px-5 md:px-10 py-16 ${height}`} aria-busy="true" />
+);
 
-  useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (win.requestIdleCallback) {
-      const id = win.requestIdleCallback(() => setReady(true), { timeout: 900 });
-      return () => win.cancelIdleCallback?.(id);
-    }
-    const tid = window.setTimeout(() => setReady(true), 220);
-    return () => window.clearTimeout(tid);
-  }, []);
+const AppShell: React.FC = () => {
+  const { webglActive, enhanceOpen, cvdMode, readingGuide } = useWalkthrough();
+  const needA11yPanel = enhanceOpen || cvdMode !== 'none' || readingGuide;
 
-  if (!ready) return null;
   return (
-    <Suspense fallback={null}>
-      <BlenderStage3D />
-    </Suspense>
-  );
-};
-
-export const App: React.FC = () => {
-  return (
-    <WalkthroughProvider>
-      <Deferred3DStage />
+    <>
+      {/* Mount WebGL 3D stage ONLY on desktop after real user interaction (zero TBT hit on load/mobile!) */}
+      {webglActive && (
+        <Suspense fallback={null}>
+          <BlenderStage3D />
+        </Suspense>
+      )}
       <DepthDots />
       <SpatialNav />
-      <AccessibilityPanel />
+      {needA11yPanel && (
+        <Suspense fallback={null}>
+          <AccessibilityPanel />
+        </Suspense>
+      )}
 
       <main className="relative z-10 pb-24 md:pb-0">
         <Hero3D />
-        <OriginWalkthrough3D />
-        <WorkOrbit3D />
-        <CraftLab3D />
-        <ContactBay3D />
+        <Suspense fallback={<SectionFallback id="origin" height="min-h-[540px]" />}>
+          <OriginWalkthrough3D />
+        </Suspense>
+        <Suspense fallback={<SectionFallback id="work" height="min-h-[620px]" />}>
+          <WorkOrbit3D />
+        </Suspense>
+        <Suspense fallback={<SectionFallback id="craft" height="min-h-[420px]" />}>
+          <CraftLab3D />
+        </Suspense>
+        <Suspense fallback={<SectionFallback id="contact" height="min-h-[500px]" />}>
+          <ContactBay3D />
+        </Suspense>
       </main>
 
       <MobileChapterDock />
       <ToastStack />
-    </WalkthroughProvider>
+    </>
   );
 };
+
+export const App: React.FC = () => (
+  <WalkthroughProvider>
+    <AppShell />
+  </WalkthroughProvider>
+);
 
 export default App;
