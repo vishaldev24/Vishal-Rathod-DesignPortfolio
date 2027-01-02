@@ -18,17 +18,17 @@ const ROW_TOP = [
 
 const ROW_BOTTOM = [
   '360° SPATIAL MOTION',
-  'BLENDER 4.5 3D',
+  'DESIGN SYSTEMS',
   'FIGMA VARIABLES',
   'WCAG 2.2 AA',
   '360° SPATIAL MOTION',
-  'BLENDER 4.5 3D',
+  'DESIGN SYSTEMS',
   'FIGMA VARIABLES',
   'WCAG 2.2 AA',
 ];
 
 export const Hero3D: React.FC = () => {
-  const { scrollTo, pushToast, t } = useWalkthrough();
+  const { scrollTo, pushToast, t, webglActive, reducedMotion } = useWalkthrough();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -72,7 +72,7 @@ export const Hero3D: React.FC = () => {
           style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
           <Sparkles className="w-3 h-3" style={{ color: 'var(--accent-gold)' }} />
-          2026 Spatial Edition · Blender 4.5
+          Product Design · UX Systems
         </span>
       </div>
 
@@ -172,8 +172,50 @@ export const Hero3D: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* Center clear viewport spotlight for Blender 4.5 3D Avatar Medallion */}
-        <div className="lg:col-span-6 h-[290px] sm:h-[340px] lg:h-[400px] pointer-events-none" aria-hidden="true" />
+        {/* Center Avatar Medallion — instant 0-KB-WebGL LCP on mobile & desktop first paint; crossfades smoothly when live 3D activates on desktop */}
+        <div className="lg:col-span-6 h-[270px] sm:h-[330px] lg:h-[400px] flex items-center justify-center pointer-events-none">
+          <div
+            className="relative flex items-center justify-center transition-opacity duration-500"
+            style={{ opacity: webglActive ? 0 : 1 }}
+            aria-hidden={webglActive}
+          >
+            {/* Outer rotating hairline orbit ring */}
+            <div
+              className={`absolute w-[238px] h-[238px] sm:w-[292px] sm:h-[292px] rounded-full border border-dashed ${
+                reducedMotion ? '' : 'hero-orbit-ring-a'
+              }`}
+              style={{ borderColor: 'color-mix(in srgb, var(--accent) 55%, transparent)' }}
+            />
+            {/* Secondary tilted counter-orbit ring */}
+            <div
+              className={`absolute w-[262px] h-[262px] sm:w-[322px] sm:h-[322px] rounded-full border ${
+                reducedMotion ? '' : 'hero-orbit-ring-b'
+              }`}
+              style={{
+                borderColor: 'color-mix(in srgb, var(--accent-violet) 42%, transparent)',
+                borderTopColor: 'var(--accent-gold)',
+                borderTopWidth: 2,
+              }}
+            />
+            {/* Crisp framed avatar medallion */}
+            <div
+              className="relative w-[184px] h-[184px] sm:w-[228px] sm:h-[228px] rounded-full p-1.5 shadow-2xl"
+              style={{
+                background: 'linear-gradient(135deg, var(--accent), var(--accent-violet), var(--accent-gold))',
+              }}
+            >
+              <img
+                src="/assets/vishal-avatar-real.jpg"
+                alt="Vishal Rathod portrait"
+                width={228}
+                height={228}
+                fetchPriority="high"
+                decoding="async"
+                className="w-full h-full rounded-full object-cover bg-[var(--surface)]"
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Right Floating 3D UI Cards */}
         <div className="hidden lg:flex lg:col-span-3 flex-col gap-6 items-end">
@@ -226,7 +268,7 @@ export const Hero3D: React.FC = () => {
               <div className="font-mono text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--accent)' }}>
                 Portfolio Scope
               </div>
-              <div className="text-2xl font-extrabold tracking-tight">7 Projects</div>
+              <div className="text-2xl font-extrabold tracking-tight">6 Projects</div>
               <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
                 80% UX/UI · 20% Prototype
               </p>
@@ -238,9 +280,9 @@ export const Hero3D: React.FC = () => {
       {/* Bottom Anchored 2026 Editorial Headline & CTAs */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-5 md:px-10">
         <div
-          className="rounded-3xl border p-6 md:p-8 backdrop-blur-xl shadow-2xl flex flex-col lg:flex-row lg:items-end justify-between gap-6"
+          className="rounded-3xl border p-6 md:p-8 backdrop-blur-md shadow-xl flex flex-col lg:flex-row lg:items-end justify-between gap-6"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 76%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 88%, transparent)',
             borderColor: 'var(--border)',
           }}
         >
