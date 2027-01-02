@@ -17,7 +17,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { useWalkthrough } from '../context/WalkthroughContext';
+import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
 import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 const TOPICS = ['Product Design Role', 'Design Systems', 'Concept Collab', 'Quick Chat'];
@@ -34,7 +34,8 @@ interface SketchStroke {
 }
 
 export const ContactBay3D: React.FC = () => {
-  const { theme, pushToast, t } = useWalkthrough();
+  const { lang, theme, pushToast, t } = useWalkthrough();
+  const enLang = enLangProp(lang);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -322,6 +323,7 @@ export const ContactBay3D: React.FC = () => {
         </div>
 
         <div
+          lang={enLang}
           className="inline-flex items-center gap-2.5 rounded-full border px-4 py-2 backdrop-blur-xl font-mono text-xs"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--surface) 84%, transparent)',
@@ -356,7 +358,7 @@ export const ContactBay3D: React.FC = () => {
             }}
           >
             {/* Copy Email + Copy Phone quick actions */}
-            <div className="grid grid-cols-1 gap-2.5">
+            <div lang={enLang} className="grid grid-cols-1 gap-2.5">
               <button
                 type="button"
                 onClick={() => copyValue(PROFILE.email, 'Email', 'email')}
@@ -404,7 +406,7 @@ export const ContactBay3D: React.FC = () => {
               >
                 {t.topicPrompt}
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div lang={enLang} className="flex flex-wrap gap-2">
                 {TOPICS.map((tp) => {
                   const active = topic === tp;
                   return (
@@ -488,6 +490,7 @@ export const ContactBay3D: React.FC = () => {
               <div
                 role="status"
                 aria-live="polite"
+                lang={enLang}
                 className="rounded-2xl border p-3.5 text-xs leading-relaxed flex flex-col gap-3"
                 style={{
                   backgroundColor: 'var(--surface)',
@@ -548,6 +551,7 @@ export const ContactBay3D: React.FC = () => {
             )}
 
             <div
+              lang={enLang}
               className="flex flex-wrap gap-4 pt-2 border-t font-mono text-xs"
               style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
             >
@@ -580,6 +584,7 @@ export const ContactBay3D: React.FC = () => {
 
         {/* Right: Vector-Backed Blueprint Sketchpad (Persists Across Theme Switches & Resizes!) */}
         <motion.div
+          lang={enLang}
           initial={{ opacity: 0, x: 32 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -757,6 +762,7 @@ export const ContactBay3D: React.FC = () => {
       </div>
 
       <footer
+        lang={enLang}
         className="border-t pt-6 pb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs"
         style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
       >

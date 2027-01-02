@@ -10,6 +10,9 @@ gsap.registerPlugin(ScrollTrigger);
 export type ThemeMode = 'dark' | 'light';
 export type CvdMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'grayscale';
 
+/** Returns 'en' when the document language is non-English so untranslated English passages satisfy WCAG 3.1.2. */
+export const enLangProp = (lang: LangCode): 'en' | undefined => (lang !== 'en' ? 'en' : undefined);
+
 export interface ToastItem {
   id: string;
   title: string;

@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { useWalkthrough } from '../context/WalkthroughContext';
+import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL } from './SpatialPrimitives';
 
 interface SkillItem {
@@ -244,7 +244,8 @@ const SkillBrandIcon: React.FC<{
 };
 
 export const CraftLab3D: React.FC = () => {
-  const { t, theme, reducedMotion } = useWalkthrough();
+  const { lang, t, theme, reducedMotion } = useWalkthrough();
+  const enLang = enLangProp(lang);
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
   const [fanOpen, setFanOpen] = useState(false);
   const [swipePct, setSwipePct] = useState(55);
@@ -287,13 +288,14 @@ export const CraftLab3D: React.FC = () => {
           {t.skillsEyebrow}
         </span>
         <h2 className="mb-1.5">{t.skillsTitle}</h2>
-        <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+        <p lang={enLang} className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
           Click any icon to view how I work with it across every project.
         </p>
       </div>
 
       {/* Compact Left-to-Right Moving Skills Marquee (Real Icon/Favicon + Title ONLY!) */}
       <div
+        lang={enLang}
         className="marquee-shell relative w-full py-3 -mx-5 px-5 md:-mx-10 md:px-10 overflow-hidden"
         aria-label="Skills moving left to right"
       >
@@ -339,6 +341,7 @@ export const CraftLab3D: React.FC = () => {
         {selectedSkill && (
           <motion.div
             key="skill-explorer"
+            lang={enLang}
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
@@ -430,6 +433,7 @@ export const CraftLab3D: React.FC = () => {
 
           <div
             ref={swipeRef}
+            lang={enLang}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               updateSwipe(e.clientX);
@@ -530,13 +534,13 @@ export const CraftLab3D: React.FC = () => {
               </div>
               <h3>{t.honestHeading}</h3>
             </div>
-            <p className="text-sm md:text-[15px] leading-relaxed" style={{ color: 'var(--fg)' }}>
+            <p lang={enLang} className="text-sm md:text-[15px] leading-relaxed" style={{ color: 'var(--fg)' }}>
               {PROFILE.aiHonestyStatement}
             </p>
           </div>
 
           {/* Responsive Interactive Tool Stack Fan (arc spring on toggle/hover, clean wrapping grid on narrow mobile) */}
-          <div className="pt-3 border-t flex flex-col gap-3" style={{ borderColor: 'var(--border)' }}>
+          <div lang={enLang} className="pt-3 border-t flex flex-col gap-3" style={{ borderColor: 'var(--border)' }}>
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
