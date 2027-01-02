@@ -81,7 +81,9 @@ const ProjectPosterVisual: React.FC<{
   project: ProjectRecord;
   compact?: boolean;
   showCenterCaption?: boolean;
-}> = ({ project, compact = false, showCenterCaption = true }) => {
+  inButton?: boolean;
+  titleId?: string;
+}> = ({ project, compact = false, showCenterCaption = true, inButton = false, titleId }) => {
   const art = PROJECT_ART[project.id] ?? PROJECT_ART.repairo;
   const Motif = art.motif;
   const [imgFailed, setImgFailed] = useState(false);
@@ -101,7 +103,7 @@ const ProjectPosterVisual: React.FC<{
         <>
           <img
             src={project.coverImage}
-            alt={project.title}
+            alt={inButton ? '' : project.title}
             draggable={false}
             loading="lazy"
             onError={() => setImgFailed(true)}
@@ -138,10 +140,15 @@ const ProjectPosterVisual: React.FC<{
               style={{ boxShadow: `0 0 80px ${project.accent}35 inset` }}
             >
               <div className="w-[68%] aspect-square rounded-3xl border border-white/25 bg-white/10 backdrop-blur-md flex flex-col items-center justify-center gap-2 shadow-2xl -rotate-6">
-                <Motif className={compact ? 'w-9 h-9 text-white/95' : 'w-11 h-11 text-white/95'} />
-                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75">
-                  {project.index}
-                </span>
+                <Motif aria-hidden="true" className={compact ? 'w-9 h-9 text-white/95' : 'w-11 h-11 text-white/95'} />
+                {showCenterCaption && (
+                  <span
+                    aria-hidden={inButton || undefined}
+                    className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75"
+                  >
+                    {project.index}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -161,19 +168,30 @@ const ProjectPosterVisual: React.FC<{
       {showCenterCaption && (
         <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col gap-1 text-white">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-white/85">
+            <span
+              aria-hidden={inButton || undefined}
+              className="font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-white/85"
+            >
               {art.tag}
             </span>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25">
+            <span
+              aria-hidden={inButton || undefined}
+              className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25"
+            >
               {project.timeline}
-              {!compact && <ArrowUpRight className="w-3 h-3 opacity-85" />}
+              {!compact && <ArrowUpRight aria-hidden="true" className="w-3 h-3 opacity-85" />}
             </span>
           </div>
-          <div className={compact ? 'text-base font-bold leading-snug' : 'text-xl font-bold leading-tight'}>
+          <div
+            id={titleId}
+            className={compact ? 'text-base font-bold leading-snug' : 'text-xl font-bold leading-tight'}
+          >
             {project.title}
           </div>
           {!compact && (
-            <div className="text-xs text-white/80 line-clamp-1">{project.subtitle}</div>
+            <div aria-hidden={inButton || undefined} className="text-xs text-white/80 line-clamp-1">
+              {project.subtitle}
+            </div>
           )}
         </div>
       )}
@@ -189,14 +207,16 @@ export const WorkOrbit3D: React.FC = () => {
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
   const [focusedOpen, setFocusedOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [extractPulse, setExtractPulse] = useState(0);
   const dragStartX = useRef<number | null>(null);
   const draggedRef = useRef(false);
   const carouselRegionRef = useRef<HTMLDivElement>(null);
-  const centerCardRef = useRef<HTMLButtonElement>(null);
+  const centerCardRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const shouldRestoreFocusRef = useRef(false);
+  const restoreCenterFocusRef = useRef(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -225,15 +245,15 @@ export const WorkOrbit3D: React.FC = () => {
     if (focusedOpen) setExtractPulse((n) => n + 1);
   };
 
-  // Auto-slide every 3 seconds right → left
+  // Auto-slide every 3 seconds right → left (pauses on hover or keyboard focus within carousel)
   useEffect(() => {
-    if (focusedOpen || hovered || autoPaused || reducedMotion || filtered.length <= 1) return;
+    if (focusedOpen || hovered || focusWithin || autoPaused || reducedMotion || filtered.length <= 1) return;
     const id = window.setInterval(() => {
       setSlideDir(1);
       setCarouselIdx((prev) => (prev + 1) % filtered.length);
     }, 3000);
     return () => clearInterval(id);
-  }, [focusedOpen, hovered, autoPaused, reducedMotion, filtered.length]);
+  }, [focusedOpen, hovered, focusWithin, autoPaused, reducedMotion, filtered.length]);
 
   // Lock body scroll on mobile when the extracted Case Study sheet is open + restore on close/unmount
   useEffect(() => {
@@ -306,6 +326,24 @@ export const WorkOrbit3D: React.FC = () => {
   });
 
   const activeItem = filtered[carouselIdx] ?? filtered[0];
+  const activeProjectIdRef = useRef<string | undefined>(activeItem?.id);
+  activeProjectIdRef.current = activeItem?.id;
+
+  // Restore focus to the newly active center card button after keyboard navigation (supports both popLayout and wait modes)
+  useEffect(() => {
+    if (!restoreCenterFocusRef.current || focusedOpen || !activeItem) return;
+    const target =
+      centerCardRef.current?.dataset.projectId === activeItem.id
+        ? centerCardRef.current
+        : carouselRegionRef.current?.querySelector<HTMLButtonElement>(
+            `button[data-project-id="${activeItem.id}"]`
+          );
+    if (target) {
+      restoreCenterFocusRef.current = false;
+      centerCardRef.current = target;
+      target.focus();
+    }
+  }, [carouselIdx, activeItem?.id, focusedOpen]);
   const prevIdx = filtered.length > 0 ? (carouselIdx - 1 + filtered.length) % filtered.length : 0;
   const nextIdx = filtered.length > 0 ? (carouselIdx + 1) % filtered.length : 0;
   const prevItem = filtered[prevIdx] ?? activeItem;
@@ -441,19 +479,35 @@ export const WorkOrbit3D: React.FC = () => {
               aria-roledescription="carousel"
               aria-label="Featured UX case studies carousel"
               tabIndex={0}
+              onFocus={() => setFocusWithin(true)}
+              onBlur={(e) => {
+                if (restoreCenterFocusRef.current) return;
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setFocusWithin(false);
+                }
+              }}
               onKeyDown={(e) => {
+                const isCenterFocused =
+                  document.activeElement === centerCardRef.current ||
+                  (document.activeElement instanceof HTMLButtonElement &&
+                    Boolean(document.activeElement.dataset.projectId));
                 if (e.key === 'ArrowRight') {
                   e.preventDefault();
+                  if (isCenterFocused && filtered.length > 1) restoreCenterFocusRef.current = true;
                   step(1);
                 } else if (e.key === 'ArrowLeft') {
                   e.preventDefault();
+                  if (isCenterFocused && filtered.length > 1) restoreCenterFocusRef.current = true;
                   step(-1);
                 } else if (e.key === 'Home') {
                   e.preventDefault();
+                  if (isCenterFocused && carouselIdx !== 0) restoreCenterFocusRef.current = true;
                   setCarouselIdx(0);
                 } else if (e.key === 'End') {
                   e.preventDefault();
-                  setCarouselIdx(Math.max(0, filtered.length - 1));
+                  const lastIdx = Math.max(0, filtered.length - 1);
+                  if (isCenterFocused && carouselIdx !== lastIdx) restoreCenterFocusRef.current = true;
+                  setCarouselIdx(lastIdx);
                 } else if (e.key === 'Enter' || e.key === ' ') {
                   if (e.target === e.currentTarget) {
                     e.preventDefault();
@@ -511,33 +565,38 @@ export const WorkOrbit3D: React.FC = () => {
                     onClick={() => {
                       if (!draggedRef.current) step(-1);
                     }}
-                    className="group absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[92%] sm:h-[96%] w-[24vw] sm:w-[27vw] lg:w-[28vw] max-w-[430px] -ml-1 focus:outline-none cursor-pointer"
-                    style={{
-                      clipPath: 'url(#lens-clip-left)',
-                      WebkitClipPath: 'url(#lens-clip-left)',
-                    }}
+                    className="group absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[92%] sm:h-[96%] w-[24vw] sm:w-[27vw] lg:w-[28vw] max-w-[430px] -ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 cursor-pointer"
                   >
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.div
-                        key={`lens-l-${prevItem.id}`}
-                        initial={{ opacity: 0, x: slideDir * 24 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: slideDir * -20 }}
-                        transition={{ duration: isMobile ? 0.36 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full h-full will-change-transform"
-                      >
-                        <div className="w-full h-full scale-[1.06]" style={{ filter: isMobile ? 'blur(2.4px)' : 'blur(3.2px)' }}>
-                          <ProjectPosterVisual project={prevItem} compact showCenterCaption={false} />
-                        </div>
-                        <div
-                          className="absolute inset-0 scale-[1.08] lens-blur-mask-left"
-                          style={{ filter: isMobile ? 'blur(7px)' : 'blur(12px) saturate(1.08)' }}
+                    <div
+                      aria-hidden="true"
+                      className="relative w-full h-full"
+                      style={{
+                        clipPath: 'url(#lens-clip-left)',
+                        WebkitClipPath: 'url(#lens-clip-left)',
+                      }}
+                    >
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.div
+                          key={`lens-l-${prevItem.id}`}
+                          initial={{ opacity: 0, x: slideDir * 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: slideDir * -20 }}
+                          transition={{ duration: isMobile ? 0.36 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+                          className="relative w-full h-full will-change-transform"
                         >
-                          <ProjectPosterVisual project={prevItem} compact showCenterCaption={false} />
-                        </div>
-                        <div className="absolute inset-0 lens-vignette-left transition-opacity duration-300 group-hover:opacity-65" />
-                      </motion.div>
-                    </AnimatePresence>
+                          <div className="w-full h-full scale-[1.06]" style={{ filter: isMobile ? 'blur(2.4px)' : 'blur(3.2px)' }}>
+                            <ProjectPosterVisual project={prevItem} compact showCenterCaption={false} inButton />
+                          </div>
+                          <div
+                            className="absolute inset-0 scale-[1.08] lens-blur-mask-left"
+                            style={{ filter: isMobile ? 'blur(7px)' : 'blur(12px) saturate(1.08)' }}
+                          >
+                            <ProjectPosterVisual project={prevItem} compact showCenterCaption={false} inButton />
+                          </div>
+                          <div className="absolute inset-0 lens-vignette-left transition-opacity duration-300 group-hover:opacity-65" />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
                   </button>
                 )}
 
@@ -545,9 +604,31 @@ export const WorkOrbit3D: React.FC = () => {
                 <div className="relative z-20 flex flex-col items-center">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.button
-                      ref={centerCardRef}
+                      ref={(el) => {
+                        if (el) {
+                          if (el.dataset.projectId === activeProjectIdRef.current) {
+                            centerCardRef.current = el;
+                            if (restoreCenterFocusRef.current && !focusedOpen) {
+                              restoreCenterFocusRef.current = false;
+                              el.focus();
+                            }
+                          }
+                        } else if (
+                          centerCardRef.current &&
+                          (!centerCardRef.current.isConnected ||
+                            centerCardRef.current.dataset.projectId !== activeProjectIdRef.current)
+                        ) {
+                          centerCardRef.current = null;
+                        }
+                      }}
                       key={`lens-center-${activeItem.id}`}
+                      data-project-id={activeItem.id}
                       type="button"
+                      onFocus={(e) => {
+                        if (e.currentTarget.dataset.projectId !== activeProjectIdRef.current) {
+                          restoreCenterFocusRef.current = true;
+                        }
+                      }}
                       onClick={(e) => {
                         if (!draggedRef.current) openFocusFor(carouselIdx, e.currentTarget);
                       }}
@@ -568,22 +649,32 @@ export const WorkOrbit3D: React.FC = () => {
                         duration: isMobile ? 0.38 : 0.44,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="group relative w-[min(278px,66vw)] sm:w-[300px] lg:w-[328px] h-[356px] sm:h-[400px] lg:h-[430px] rounded-[20px] overflow-hidden cursor-pointer focus:outline-none text-left will-change-transform"
-                      style={{
-                        boxShadow:
-                          theme === 'dark'
-                            ? `0 28px 65px -16px rgba(0,0,0,0.75), 0 0 0 1px ${activeItem.accent}55`
-                            : `0 26px 56px -18px rgba(14,17,23,0.28), 0 0 0 1px rgba(14,17,23,0.08)`,
-                      }}
-                      aria-label={`Inspect ${activeItem.title} case study`}
+                      className="group relative w-[min(278px,66vw)] sm:w-[300px] lg:w-[328px] h-[356px] sm:h-[400px] lg:h-[430px] rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 text-left will-change-transform"
                     >
-                      <ProjectPosterVisual project={activeItem} />
-
-                      {/* Subtle top specular glass rim */}
                       <div
-                        className="pointer-events-none absolute inset-0 rounded-[20px]"
-                        style={{ boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.34)' }}
-                      />
+                        className="relative w-full h-full rounded-[20px] overflow-hidden"
+                        style={{
+                          boxShadow:
+                            theme === 'dark'
+                              ? `0 28px 65px -16px rgba(0,0,0,0.75), 0 0 0 1px ${activeItem.accent}55`
+                              : `0 26px 56px -18px rgba(14,17,23,0.28), 0 0 0 1px rgba(14,17,23,0.08)`,
+                        }}
+                      >
+                        <ProjectPosterVisual
+                          project={activeItem}
+                          inButton
+                          titleId={`carousel-center-title-${activeItem.id}`}
+                        />
+                        <span className="sr-only">
+                          {' — inspect case study'}
+                        </span>
+
+                        {/* Subtle top specular glass rim */}
+                        <div
+                          className="pointer-events-none absolute inset-0 rounded-[20px]"
+                          style={{ boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.34)' }}
+                        />
+                      </div>
                     </motion.button>
                   </AnimatePresence>
                 </div>
@@ -596,33 +687,38 @@ export const WorkOrbit3D: React.FC = () => {
                     onClick={() => {
                       if (!draggedRef.current) step(1);
                     }}
-                    className="group absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[92%] sm:h-[96%] w-[24vw] sm:w-[27vw] lg:w-[28vw] max-w-[430px] -mr-1 focus:outline-none cursor-pointer"
-                    style={{
-                      clipPath: 'url(#lens-clip-right)',
-                      WebkitClipPath: 'url(#lens-clip-right)',
-                    }}
+                    className="group absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[92%] sm:h-[96%] w-[24vw] sm:w-[27vw] lg:w-[28vw] max-w-[430px] -mr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 cursor-pointer"
                   >
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.div
-                        key={`lens-r-${nextItem.id}`}
-                        initial={{ opacity: 0, x: slideDir * 24 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: slideDir * -20 }}
-                        transition={{ duration: isMobile ? 0.36 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full h-full will-change-transform"
-                      >
-                        <div className="w-full h-full scale-[1.06]" style={{ filter: isMobile ? 'blur(2.4px)' : 'blur(3.2px)' }}>
-                          <ProjectPosterVisual project={nextItem} compact showCenterCaption={false} />
-                        </div>
-                        <div
-                          className="absolute inset-0 scale-[1.08] lens-blur-mask-right"
-                          style={{ filter: isMobile ? 'blur(7px)' : 'blur(12px) saturate(1.08)' }}
+                    <div
+                      aria-hidden="true"
+                      className="relative w-full h-full"
+                      style={{
+                        clipPath: 'url(#lens-clip-right)',
+                        WebkitClipPath: 'url(#lens-clip-right)',
+                      }}
+                    >
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.div
+                          key={`lens-r-${nextItem.id}`}
+                          initial={{ opacity: 0, x: slideDir * 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: slideDir * -20 }}
+                          transition={{ duration: isMobile ? 0.36 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+                          className="relative w-full h-full will-change-transform"
                         >
-                          <ProjectPosterVisual project={nextItem} compact showCenterCaption={false} />
-                        </div>
-                        <div className="absolute inset-0 lens-vignette-right transition-opacity duration-300 group-hover:opacity-65" />
-                      </motion.div>
-                    </AnimatePresence>
+                          <div className="w-full h-full scale-[1.06]" style={{ filter: isMobile ? 'blur(2.4px)' : 'blur(3.2px)' }}>
+                            <ProjectPosterVisual project={nextItem} compact showCenterCaption={false} inButton />
+                          </div>
+                          <div
+                            className="absolute inset-0 scale-[1.08] lens-blur-mask-right"
+                            style={{ filter: isMobile ? 'blur(7px)' : 'blur(12px) saturate(1.08)' }}
+                          >
+                            <ProjectPosterVisual project={nextItem} compact showCenterCaption={false} inButton />
+                          </div>
+                          <div className="absolute inset-0 lens-vignette-right transition-opacity duration-300 group-hover:opacity-65" />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
                   </button>
                 )}
               </div>
@@ -684,7 +780,7 @@ export const WorkOrbit3D: React.FC = () => {
                     className="sm:hidden relative h-9 w-9 rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
                     style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                   >
-                    {!autoPaused && !hovered && !reducedMotion && (
+                    {!autoPaused && !hovered && !focusWithin && !reducedMotion && (
                       <svg
                         key={`ring-m-${carouselIdx}-${filter}`}
                         className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
@@ -717,7 +813,7 @@ export const WorkOrbit3D: React.FC = () => {
                   className="hidden sm:flex absolute right-7 bottom-6 h-10 w-10 rounded-full border items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)]"
                   style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                 >
-                  {!autoPaused && !hovered && !reducedMotion && (
+                  {!autoPaused && !hovered && !focusWithin && !reducedMotion && (
                     <svg
                       key={`ring-${carouselIdx}-${filter}`}
                       className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
