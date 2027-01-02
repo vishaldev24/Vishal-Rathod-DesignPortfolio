@@ -51,9 +51,6 @@ export interface UIStrings {
   honestHeading: string;
   compareTitle: string;
   toolsTitle: string;
-  expandToolFan: string;
-  collapseToolFan: string;
-  tapIconHint: string;
   connectEyebrow: string;
   connectTitle: string;
   sendMessage: string;
@@ -75,8 +72,6 @@ export interface UIStrings {
   openEmailApp: string;
   whatsappLabel: string;
   copyBrief: string;
-  sketchpadTitle: string;
-  sketchpadSub: string;
   a11yTitle: string;
   a11ySub: string;
   a11yClose: string;
@@ -100,8 +95,8 @@ export interface UIStrings {
 
 export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   en: {
-    navIndex: 'INDEX',
-    navOrigin: 'ORIGIN',
+    navIndex: 'HOME',
+    navOrigin: 'WALKTHROUGH',
     navProjects: 'PROJECTS',
     navSkills: 'SKILLS',
     navConnect: 'CONNECT',
@@ -120,7 +115,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'Scroll through every chapter from civil engineering & QA leadership into product design.',
     projectsEyebrow: '03 / 05 · SELECTED WORK',
     projectsTitle: 'Projects & Case Studies',
-    projectsSub: 'Clean editorial breakdown of all 7 works. Select any project to inspect full case study details.',
+    projectsSub: 'Clean editorial breakdown of all 6 works. Select any project to inspect it clearly.',
     filterAll: 'All',
     filterUx: 'UX Hands-On',
     filterAi: 'AI-Directed',
@@ -141,9 +136,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'My Honest Workflow',
     compareTitle: 'Wireframe ↔ Production UI',
     toolsTitle: 'Tools & Ecosystem',
-    expandToolFan: 'Fan Out Core Tool Stack (10)',
-    collapseToolFan: 'Collapse Tool Fan',
-    tapIconHint: 'Tap any icon to inspect',
     connectEyebrow: '05 / 05 · LET’S TALK',
     connectTitle: 'Build something lasting.',
     sendMessage: 'Send Message',
@@ -167,8 +159,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'Open Email App',
     whatsappLabel: 'WhatsApp',
     copyBrief: 'Copy Brief',
-    sketchpadTitle: 'Studio Blueprint Sketchpad',
-    sketchpadSub: 'Draw a quick wireframe — strokes stay intact across theme switches.',
     a11yTitle: 'Enhance & Accessibility',
     a11ySub: 'Language, font size & visual comfort controls',
     a11yClose: 'Close Enhance panel',
@@ -191,7 +181,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   },
   hi: {
     navIndex: 'होम',
-    navOrigin: 'सफर',
+    navOrigin: 'वॉकथ्रू',
     navProjects: 'प्रोजेक्ट्स',
     navSkills: 'कौशल',
     navConnect: 'संपर्क',
@@ -210,7 +200,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'सिविल इंजीनियरिंग और QA नेतृत्व से प्रोडक्ट डिज़ाइन तक का मेरा पूरा सफर।',
     projectsEyebrow: '03 / 05 · चुने गए कार्य',
     projectsTitle: 'प्रोजेक्ट्स और केस स्टडी',
-    projectsSub: 'सभी 7 प्रोजेक्ट्स का स्पष्ट विवरण। पूरा केस स्टडी देखने के लिए किसी भी प्रोजेक्ट को चुनें।',
+    projectsSub: 'सभी 6 प्रोजेक्ट्स का स्पष्ट विवरण। किसी भी प्रोजेक्ट को चुनें और विस्तार से देखें।',
     filterAll: 'सभी',
     filterUx: 'UX स्वयं किया',
     filterAi: 'AI-निर्देशित',
@@ -231,9 +221,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'मेरी ईमानदार कार्यप्रणाली',
     compareTitle: 'वायरफ्रेम ↔ अंतिम UI',
     toolsTitle: 'टूल्स और इकोसिस्टम',
-    expandToolFan: 'मुख्य टूल स्टैक फैलाएं (10)',
-    collapseToolFan: 'टूल स्टैक समेटें',
-    tapIconHint: 'देखने के लिए किसी भी आइकन पर टैप करें',
     connectEyebrow: '05 / 05 · आइए बात करें',
     connectTitle: 'कुछ स्थायी बनाएं।',
     sendMessage: 'संदेश भेजें',
@@ -257,8 +244,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'ईमेल ऐप खोलें',
     whatsappLabel: 'व्हाट्सएप',
     copyBrief: 'ब्रीफ़ कॉपी करें',
-    sketchpadTitle: 'स्टूडियो ब्लूप्रिंट स्केचपैड',
-    sketchpadSub: 'त्वरित वायरफ्रेम बनाएं — थीम बदलने पर भी स्ट्रोक सुरक्षित रहते हैं।',
     a11yTitle: 'सुधार और सुलभता',
     a11ySub: 'भाषा, फ़ॉन्ट आकार और दृश्य आराम नियंत्रण',
     a11yClose: 'सुविधा पैनल बंद करें',
@@ -281,7 +266,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   },
   te: {
     navIndex: 'హోమ్',
-    navOrigin: 'ప్రయాణం',
+    navOrigin: 'వాక్‌త్రూ',
     navProjects: 'ప్రాజెక్ట్స్',
     navSkills: 'నైపుణ్యాలు',
     navConnect: 'సంప్రదింపు',
@@ -300,7 +285,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'సివిల్ ఇంజనీరింగ్ & QA నాయకత్వం నుండి ప్రొడక్ట్ డిజైన్ వరకు నా ప్రయాణం.',
     projectsEyebrow: '03 / 05 · ఎంపిక చేసిన పనులు',
     projectsTitle: 'ప్రాజెక్ట్స్ & కేస్ స్టడీస్',
-    projectsSub: 'మొత్తం 7 ప్రాజెక్ట్స్ స్పష్టమైన వివరాలు. పూర్తి కేస్ స్టడీ చూడటానికి ఏదైనా ప్రాజెక్ట్ ఎంచుకోండి.',
+    projectsSub: 'మొత్తం 6 ప్రాజెక్ట్స్ స్పష్టమైన వివరాలు. వివరంగా చూడటానికి ఏదైనా ప్రాజెక్ట్ ఎంచుకోండి.',
     filterAll: 'అన్నీ',
     filterUx: 'UX స్వయంగా',
     filterAi: 'AI-దర్శకత్వం',
@@ -321,9 +306,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'నా నిజాయితీ గల పని విధానం',
     compareTitle: 'వైర్‌ఫ్రేమ్ ↔ పూర్తి UI',
     toolsTitle: 'టూల్స్ & ఎకోసిస్టమ్',
-    expandToolFan: 'కోర్ టూల్ స్టాక్ తెరవండి (10)',
-    collapseToolFan: 'టూల్ స్టాక్ మూసివేయండి',
-    tapIconHint: 'వివరాలకు ఏదైనా ఐకాన్ ట్యాప్ చేయండి',
     connectEyebrow: '05 / 05 · మాట్లాడదాం',
     connectTitle: 'బలమైనది నిర్మిద్దాం.',
     sendMessage: 'సందేశం పంపండి',
@@ -347,8 +329,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'ఈమెయిల్ యాప్ తెరవండి',
     whatsappLabel: 'వాట్సాప్',
     copyBrief: 'బ్రీఫ్ కాపీ చేయండి',
-    sketchpadTitle: 'స్టూడియో బ్లూప్రింట్ స్కెచ్‌ప్యాడ్',
-    sketchpadSub: 'త్వరిత వైర్‌ఫ్రేమ్ గీయండి — థీమ్ మారినా గీతలు భద్రంగా ఉంటాయి.',
     a11yTitle: 'సులభత & యాక్సెసిబిలిటీ',
     a11ySub: 'భాష, ఫాంట్ పరిమాణం & దృశ్య సౌకర్య నియంత్రణలు',
     a11yClose: 'సులభత ప్యానెల్ మూసివేయండి',
@@ -371,7 +351,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   },
   ta: {
     navIndex: 'முகப்பு',
-    navOrigin: 'பயணம்',
+    navOrigin: 'வழிகாட்டி',
     navProjects: 'திட்டங்கள்',
     navSkills: 'திறன்கள்',
     navConnect: 'தொடர்பு',
@@ -390,7 +370,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'சிவில் பொறியியல் & QA தலைமையிலிருந்து தயாரிப்பு வடிவமைப்பு வரை.',
     projectsEyebrow: '03 / 05 · தேர்ந்தெடுக்கப்பட்டவை',
     projectsTitle: 'திட்டங்கள் & ஆய்வுகள்',
-    projectsSub: 'அனைத்து 7 திட்டங்களின் தெளிவான பார்வை. முழு ஆய்வைப் பார்க்க ஒன்றை தேர்ந்தெடுக்கவும்.',
+    projectsSub: 'அனைத்து 6 திட்டங்களின் தெளிவான பார்வை. விவரமாக பார்க்க ஒன்றை தேர்ந்தெடுக்கவும்.',
     filterAll: 'அனைத்தும்',
     filterUx: 'UX நேரடி',
     filterAi: 'AI-வழிகாட்டல்',
@@ -411,9 +391,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'எனது நேர்மையான பணிமுறை',
     compareTitle: 'வயர்ஃபிரேம் ↔ இறுதி UI',
     toolsTitle: 'கருவிகள்',
-    expandToolFan: 'முக்கிய கருவிகளை விரி (10)',
-    collapseToolFan: 'கருவிகளை சுருக்கு',
-    tapIconHint: 'ஆய்வு செய்ய எந்த ஐகானையும் தட்டவும்',
     connectEyebrow: '05 / 05 · பேசலாம்',
     connectTitle: 'நீடித்ததை உருவாக்குவோம்.',
     sendMessage: 'செய்தி அனுப்பு',
@@ -437,8 +414,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'மின்னஞ்சல் செயலி திற',
     whatsappLabel: 'வாட்ஸ்அப்',
     copyBrief: 'சுருக்கத்தை நகலெடு',
-    sketchpadTitle: 'ஸ்டுடியோ புளூபிரிண்ட் ஸ்கெட்ச்பேட்',
-    sketchpadSub: 'விரைவான வயர்ஃபிரேம் வரையுங்கள் — தீம் மாறினாலும் கோடுகள் அழியாது.',
     a11yTitle: 'மேம்பாடு & அணுகல்தன்மை',
     a11ySub: 'மொழி, எழுத்து அளவு & காட்சி வசதி கட்டுப்பாடுகள்',
     a11yClose: 'மேம்பாட்டுப் பலகையை மூடு',
@@ -461,7 +436,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   },
   kn: {
     navIndex: 'ಮುಖಪುಟ',
-    navOrigin: 'ಪಯಣ',
+    navOrigin: 'ವಾಕ್‌ಥ್ರೂ',
     navProjects: 'ಯೋಜನೆಗಳು',
     navSkills: 'ಕೌಶಲ್ಯಗಳು',
     navConnect: 'ಸಂಪರ್ಕ',
@@ -480,7 +455,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'ಸಿವಿಲ್ ಇಂಜಿನಿಯರಿಂಗ್ ಮತ್ತು QA ನಾಯಕತ್ವದಿಂದ ಪ್ರಾಡಕ್ಟ್ ಡಿಸೈನ್‌ವರೆಗಿನ ಪಯಣ.',
     projectsEyebrow: '03 / 05 · ಆಯ್ದ ಕಾರ್ಯಗಳು',
     projectsTitle: 'ಯೋಜನೆಗಳು & ಕೇಸ್ ಸ್ಟಡೀಸ್',
-    projectsSub: 'ಎಲ್ಲಾ 7 ಯೋಜನೆಗಳ ಸ್ಪಷ್ಟ ವಿವರಗಳು. ಪೂರ್ಣ ಕೇಸ್ ಸ್ಟಡಿ ನೋಡಲು ಯಾವುದೇ ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+    projectsSub: 'ಎಲ್ಲಾ 6 ಯೋಜನೆಗಳ ಸ್ಪಷ್ಟ ವಿವರಗಳು.',
     filterAll: 'ಎಲ್ಲಾ',
     filterUx: 'UX ಸ್ವಯಂ',
     filterAi: 'AI-ನಿರ್ದೇಶಿತ',
@@ -501,9 +476,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'ನನ್ನ ಪ್ರಾಮಾಣಿಕ ಕಾರ್ಯವಿಧಾನ',
     compareTitle: 'ವೈರ್‌ಫ್ರೇಮ್ ↔ ಅಂತಿಮ UI',
     toolsTitle: 'ಉಪಕರಣಗಳು',
-    expandToolFan: 'ಮುಖ್ಯ ಟೂಲ್ ಸ್ಟ್ಯಾಕ್ ತೆರೆಯಿರಿ (10)',
-    collapseToolFan: 'ಟೂಲ್ ಸ್ಟ್ಯಾಕ್ ಮುಚ್ಚಿರಿ',
-    tapIconHint: 'ಪರಿಶೀಲಿಸಲು ಯಾವುದೇ ಐಕಾನ್ ಟ್ಯಾಪ್ ಮಾಡಿ',
     connectEyebrow: '05 / 05 · ಮಾತನಾಡೋಣ',
     connectTitle: 'ಶಾಶ್ವತವಾದದ್ದನ್ನು ನಿರ್ಮಿಸೋಣ.',
     sendMessage: 'ಸಂದೇಶ ಕಳುಹಿಸಿ',
@@ -527,8 +499,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯಿರಿ',
     whatsappLabel: 'ವಾಟ್ಸಾಪ್',
     copyBrief: 'ಬ್ರೀಫ್ ನಕಲಿಸಿ',
-    sketchpadTitle: 'ಸ್ಟುಡಿಯೋ ಬ್ಲೂಪ್ರಿಂಟ್ ಸ್ಕೆಚ್‌ಪ್ಯಾಡ್',
-    sketchpadSub: 'ತ್ವರಿತ ವೈರ್‌ಫ್ರೇಮ್ ಬಿಡಿಸಿ — ಥೀಮ್ ಬದಲಾಯಿಸಿದರೂ ಗೆರೆಗಳು ಉಳಿಯುತ್ತವೆ.',
     a11yTitle: 'ಸುಧಾರಣೆ & ಪ್ರವೇಶಸಾಧ್ಯತೆ',
     a11ySub: 'ಭಾಷೆ, ಅಕ್ಷರ ಗಾತ್ರ ಮತ್ತು ದೃಶ್ಯ ಆರಾಮ ನಿಯಂತ್ರಣಗಳು',
     a11yClose: 'ಸುಧಾರಣೆ ಫಲಕವನ್ನು ಮುಚ್ಚಿ',
@@ -551,7 +521,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   },
   es: {
     navIndex: 'INICIO',
-    navOrigin: 'ORIGEN',
+    navOrigin: 'RECORRIDO',
     navProjects: 'PROYECTOS',
     navSkills: 'HABILIDADES',
     navConnect: 'CONTACTO',
@@ -570,7 +540,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'Desde ingeniería civil y liderazgo QA hasta diseño de producto.',
     projectsEyebrow: '03 / 05 · TRABAJO SELECCIONADO',
     projectsTitle: 'Proyectos y Casos de Estudio',
-    projectsSub: 'Resumen editorial limpio de los 7 proyectos. Selecciona cualquiera para ver el caso completo.',
+    projectsSub: 'Resumen editorial limpio de los 6 proyectos.',
     filterAll: 'Todos',
     filterUx: 'UX Directo',
     filterAi: 'Dirigido con IA',
@@ -591,9 +561,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'Mi flujo de trabajo honesto',
     compareTitle: 'Wireframe ↔ UI Final',
     toolsTitle: 'Herramientas',
-    expandToolFan: 'Desplegar herramientas clave (10)',
-    collapseToolFan: 'Contraer herramientas',
-    tapIconHint: 'Toca cualquier ícono para inspeccionar',
     connectEyebrow: '05 / 05 · HABLEMOS',
     connectTitle: 'Construyamos algo duradero.',
     sendMessage: 'Enviar mensaje',
@@ -617,8 +584,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'Abrir correo',
     whatsappLabel: 'WhatsApp',
     copyBrief: 'Copiar resumen',
-    sketchpadTitle: 'Bloc de Bocetos de Estudio',
-    sketchpadSub: 'Dibuja un wireframe rápido — los trazos se conservan al cambiar de tema.',
     a11yTitle: 'Mejora y Accesibilidad',
     a11ySub: 'Controles de idioma, tamaño de texto y confort visual',
     a11yClose: 'Cerrar panel de mejora',
@@ -640,7 +605,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     a11yResetToastDetail: 'Vista predeterminada restaurada',
   },
   fr: {
-    navIndex: 'INDEX',
+    navIndex: 'ACCUEIL',
     navOrigin: 'PARCOURS',
     navProjects: 'PROJETS',
     navSkills: 'COMPÉTENCES',
@@ -660,7 +625,7 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     originSub: 'Du génie civil et du QA au design produit.',
     projectsEyebrow: '03 / 05 · PROJETS SÉLECTIONNÉS',
     projectsTitle: 'Projets & Études de Cas',
-    projectsSub: 'Présentation éditoriale claire des 7 réalisations. Sélectionnez un projet pour lire son étude.',
+    projectsSub: 'Présentation éditoriale claire des 6 réalisations.',
     filterAll: 'Tous',
     filterUx: 'UX Direct',
     filterAi: 'Piloté IA',
@@ -681,9 +646,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     honestHeading: 'Mon processus honnête',
     compareTitle: 'Wireframe ↔ UI Finale',
     toolsTitle: 'Outils & Écosystème',
-    expandToolFan: 'Déplier la boîte à outils (10)',
-    collapseToolFan: 'Replier les outils',
-    tapIconHint: 'Touchez une icône pour inspecter',
     connectEyebrow: '05 / 05 · DISCUTONS',
     connectTitle: 'Créons du durable.',
     sendMessage: 'Envoyer',
@@ -707,8 +669,6 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     openEmailApp: 'Ouvrir l’email',
     whatsappLabel: 'WhatsApp',
     copyBrief: 'Copier le résumé',
-    sketchpadTitle: 'Carnet de Croquis Studio',
-    sketchpadSub: 'Dessinez un wireframe rapide — vos traits restent intacts au changement de thème.',
     a11yTitle: 'Amélioration & Accessibilité',
     a11ySub: 'Contrôles de langue, taille du texte et confort visuel',
     a11yClose: 'Fermer le panneau d’accessibilité',
