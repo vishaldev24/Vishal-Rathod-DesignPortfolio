@@ -6,13 +6,19 @@ export default defineConfig({
   server: { port: 3002, host: '0.0.0.0' },
   preview: { port: 3002, host: '0.0.0.0' },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          motion: ['framer-motion', 'gsap', 'lenis'],
-        },
-      },
+    target: 'es2020',
+    cssCodeSplit: true,
+    // Keep Vite from hoisting lazy-only heavy chunks into <link rel="modulepreload">
+    modulePreload: {
+      resolveDependencies: (_filename, deps) =>
+        deps.filter(
+          (d) =>
+            !d.includes('BlenderStage3D') &&
+            !d.includes('three') &&
+            !d.includes('gsap') &&
+            !d.includes('ScrollTrigger') &&
+            !d.includes('lenis')
+        ),
     },
   },
 });
