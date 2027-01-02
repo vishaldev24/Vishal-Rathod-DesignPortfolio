@@ -68,13 +68,6 @@ const PROJECT_ART: Record<
     tag: 'FINTECH · 98/94/100/100',
     motif: Wallet,
   },
-  'zhb-gta': {
-    bg: 'linear-gradient(155deg, #2E150A 0%, #7C2D12 46%, #170A05 100%)',
-    glowA: 'radial-gradient(circle at 66% 24%, rgba(251,146,60,0.72), transparent 58%)',
-    glowB: 'radial-gradient(circle at 24% 80%, rgba(239,68,68,0.42), transparent 54%)',
-    tag: '3D TOWN · EXPLORER',
-    motif: Compass,
-  },
   crunchystore: {
     bg: 'linear-gradient(155deg, #1E0F2F 0%, #4C1D95 48%, #0E0718 100%)',
     glowA: 'radial-gradient(circle at 28% 28%, rgba(192,132,252,0.66), transparent 58%)',
@@ -211,6 +204,7 @@ export const WorkOrbit3D: React.FC = () => {
 
   const [filter, setFilter] = useState<FilterKey>('all');
   const [carouselIdx, setCarouselIdx] = useState(0);
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
   const [focusedOpen, setFocusedOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
@@ -246,6 +240,7 @@ export const WorkOrbit3D: React.FC = () => {
   const step = (dir: number) => {
     const len = filtered.length;
     if (len === 0) return;
+    setSlideDir(dir >= 0 ? 1 : -1);
     setCarouselIdx((prev) => (prev + dir + len) % len);
     if (focusedOpen) setExtractPulse((n) => n + 1);
   };
@@ -254,6 +249,7 @@ export const WorkOrbit3D: React.FC = () => {
   useEffect(() => {
     if (focusedOpen || hovered || focusWithin || autoPaused || reducedMotion || filtered.length <= 1) return;
     const id = window.setInterval(() => {
+      setSlideDir(1);
       setCarouselIdx((prev) => (prev + 1) % filtered.length);
     }, 3000);
     return () => clearInterval(id);
@@ -332,6 +328,22 @@ export const WorkOrbit3D: React.FC = () => {
   const activeItem = filtered[carouselIdx] ?? filtered[0];
   const activeProjectIdRef = useRef<string | undefined>(activeItem?.id);
   activeProjectIdRef.current = activeItem?.id;
+
+  // Restore focus to the newly active center card button after keyboard navigation (supports both popLayout and wait modes)
+  useEffect(() => {
+    if (!restoreCenterFocusRef.current || focusedOpen || !activeItem) return;
+    const target =
+      centerCardRef.current?.dataset.projectId === activeItem.id
+        ? centerCardRef.current
+        : carouselRegionRef.current?.querySelector<HTMLButtonElement>(
+            `button[data-project-id="${activeItem.id}"]`
+          );
+    if (target) {
+      restoreCenterFocusRef.current = false;
+      centerCardRef.current = target;
+      target.focus();
+    }
+  }, [carouselIdx, activeItem?.id, focusedOpen]);
   const prevIdx = filtered.length > 0 ? (carouselIdx - 1 + filtered.length) % filtered.length : 0;
   const nextIdx = filtered.length > 0 ? (carouselIdx + 1) % filtered.length : 0;
   const prevItem = filtered[prevIdx] ?? activeItem;
@@ -414,8 +426,8 @@ export const WorkOrbit3D: React.FC = () => {
             {(
               [
                 { id: 'all', label: `${t.filterAll} (${PROJECTS.length})` },
-                { id: 'ux-led', label: `${t.filterUx} (4)` },
-                { id: 'ai-directed', label: `${t.filterAi} (3)` },
+                { id: 'ux-led', label: `${t.filterUx} (${PROJECTS.filter((p) => p.ownershipType === 'ux-led').length})` },
+                { id: 'ai-directed', label: `${t.filterAi} (${PROJECTS.filter((p) => p.ownershipType === 'ai-directed').length})` },
               ] as const
             ).map((tab) => {
               const active = filter === tab.id;
@@ -475,7 +487,10 @@ export const WorkOrbit3D: React.FC = () => {
                 }
               }}
               onKeyDown={(e) => {
-                const isCenterFocused = document.activeElement === centerCardRef.current;
+                const isCenterFocused =
+                  document.activeElement === centerCardRef.current ||
+                  (document.activeElement instanceof HTMLButtonElement &&
+                    Boolean(document.activeElement.dataset.projectId));
                 if (e.key === 'ArrowRight') {
                   e.preventDefault();
                   if (isCenterFocused && filtered.length > 1) restoreCenterFocusRef.current = true;
@@ -563,24 +578,21 @@ export const WorkOrbit3D: React.FC = () => {
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.div
                           key={`lens-l-${prevItem.id}`}
-                          initial={{ opacity: 0, x: -34, scale: 1.04 }}
-                          animate={{ opacity: 1, x: 0, scale: 1 }}
-                          exit={{ opacity: 0, x: -24, scale: 0.98 }}
-                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                          className="relative w-full h-full"
+                          initial={{ opacity: 0, x: slideDir * 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: slideDir * -20 }}
+                          transition={{ duration: isMobile ? 0.36 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+                          className="relative w-full h-full will-change-transform"
                         >
-                          {/* Mild inner blur base */}
-                          <div className="w-full h-full scale-[1.06]" style={{ filter: 'blur(3.2px)' }}>
+                          <div className="w-full h-full scale-[1.06]" style={{ filter: isMobile ? 'blur(2.4px)' : 'blur(3.2px)' }}>
                             <ProjectPosterVisual project={prevItem} compact showCenterCaption={false} inButton />
                           </div>
-                          {/* Heavy progressive optical blur toward outer left edge */}
                           <div
                             className="absolute inset-0 scale-[1.08] lens-blur-mask-left"
-                            style={{ filter: 'blur(12px) saturate(1.08)' }}
+                            style={{ filter: isMobile ? 'blur(7px)' : 'blur(12px) saturate(1.08)' }}
                           >
                             <ProjectPosterVisual project={prevItem} compact showCenterCaption={false} inButton />
                           </div>
-                          {/* Gentle depth vignette on outer curve */}
                           <div className="absolute inset-0 lens-vignette-left transition-opacity duration-300 group-hover:opacity-65" />
                         </motion.div>
                       </AnimatePresence>
@@ -588,20 +600,25 @@ export const WorkOrbit3D: React.FC = () => {
                   </button>
                 )}
 
-                {/* CENTER FLAT, SHARP, UPRIGHT HERO CARD */}
+                {/* CENTER FLAT, SHARP, UPRIGHT HERO CARD — silky direction-aware GPU slide */}
                 <div className="relative z-20 flex flex-col items-center">
-                  <AnimatePresence mode="wait" initial={false}>
+                  <AnimatePresence mode="popLayout" initial={false}>
                     <motion.button
                       ref={(el) => {
-                        centerCardRef.current = el;
-                        if (
-                          el &&
-                          restoreCenterFocusRef.current &&
-                          el.dataset.projectId === activeProjectIdRef.current &&
-                          !focusedOpen
+                        if (el) {
+                          if (el.dataset.projectId === activeProjectIdRef.current) {
+                            centerCardRef.current = el;
+                            if (restoreCenterFocusRef.current && !focusedOpen) {
+                              restoreCenterFocusRef.current = false;
+                              el.focus();
+                            }
+                          }
+                        } else if (
+                          centerCardRef.current &&
+                          (!centerCardRef.current.isConnected ||
+                            centerCardRef.current.dataset.projectId !== activeProjectIdRef.current)
                         ) {
-                          restoreCenterFocusRef.current = false;
-                          el.focus();
+                          centerCardRef.current = null;
                         }
                       }}
                       key={`lens-center-${activeItem.id}`}
@@ -615,13 +632,24 @@ export const WorkOrbit3D: React.FC = () => {
                       onClick={(e) => {
                         if (!draggedRef.current) openFocusFor(carouselIdx, e.currentTarget);
                       }}
-                      initial={{ opacity: 0.25, scale: 0.92, x: 44 }}
+                      initial={
+                        reducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.94, x: slideDir * (isMobile ? 84 : 68) }
+                      }
                       animate={{ opacity: 1, scale: 1, x: 0 }}
-                      exit={{ opacity: 0.2, scale: 0.92, x: -44 }}
+                      exit={
+                        reducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.94, x: slideDir * (isMobile ? -84 : -68) }
+                      }
                       whileHover={reducedMotion ? undefined : { scale: 1.022, y: -4 }}
                       whileTap={{ scale: 0.97 }}
-                      transition={{ type: 'spring', stiffness: 250, damping: 24, mass: 0.85 }}
-                      className="group relative w-[min(278px,66vw)] sm:w-[300px] lg:w-[328px] h-[356px] sm:h-[400px] lg:h-[430px] rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 text-left"
+                      transition={{
+                        duration: isMobile ? 0.38 : 0.44,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="group relative w-[min(278px,66vw)] sm:w-[300px] lg:w-[328px] h-[356px] sm:h-[400px] lg:h-[430px] rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 text-left will-change-transform"
                     >
                       <div
                         className="relative w-full h-full rounded-[20px] overflow-hidden"
@@ -672,18 +700,18 @@ export const WorkOrbit3D: React.FC = () => {
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.div
                           key={`lens-r-${nextItem.id}`}
-                          initial={{ opacity: 0, x: 34, scale: 1.04 }}
-                          animate={{ opacity: 1, x: 0, scale: 1 }}
-                          exit={{ opacity: 0, x: 24, scale: 0.98 }}
-                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                          className="relative w-full h-full"
+                          initial={{ opacity: 0, x: slideDir * 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: slideDir * -20 }}
+                          transition={{ duration: isMobile ? 0.36 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+                          className="relative w-full h-full will-change-transform"
                         >
-                          <div className="w-full h-full scale-[1.06]" style={{ filter: 'blur(3.2px)' }}>
+                          <div className="w-full h-full scale-[1.06]" style={{ filter: isMobile ? 'blur(2.4px)' : 'blur(3.2px)' }}>
                             <ProjectPosterVisual project={nextItem} compact showCenterCaption={false} inButton />
                           </div>
                           <div
                             className="absolute inset-0 scale-[1.08] lens-blur-mask-right"
-                            style={{ filter: 'blur(12px) saturate(1.08)' }}
+                            style={{ filter: isMobile ? 'blur(7px)' : 'blur(12px) saturate(1.08)' }}
                           >
                             <ProjectPosterVisual project={nextItem} compact showCenterCaption={false} inButton />
                           </div>
