@@ -344,8 +344,15 @@ class StageErrorBoundary extends React.Component<{ children: React.ReactNode }, 
 }
 
 export const BlenderStage3D: React.FC = () => {
-  const { theme, reducedMotion, isMobile } = useWalkthrough();
+  const { theme, reducedMotion, isMobile, activeChapter } = useWalkthrough();
   const [ok, setOk] = useState(true);
+  const [mountCraftOrb, setMountCraftOrb] = useState(false);
+
+  useEffect(() => {
+    if (!isMobile && activeChapter >= 3) {
+      setMountCraftOrb(true);
+    }
+  }, [isMobile, activeChapter]);
 
   useEffect(() => {
     try {
@@ -382,12 +389,18 @@ export const BlenderStage3D: React.FC = () => {
             <Lightformer form="rect" intensity={1.5} position={[5, -2, 2]} scale={[5, 2, 1]} color="#8B5CF6" />
           </Environment>
 
+          <MorphBridgeParticles />
           <Suspense fallback={null}>
-            <MorphBridgeParticles />
             <BlenderCubeSculpture />
-            <BlenderAvatarGuide />
-            {!isMobile && <BlenderCraftOrb />}
           </Suspense>
+          <Suspense fallback={null}>
+            <BlenderAvatarGuide />
+          </Suspense>
+          {!isMobile && mountCraftOrb && (
+            <Suspense fallback={null}>
+              <BlenderCraftOrb />
+            </Suspense>
+          )}
 
           {!reducedMotion && !isMobile && theme === 'dark' && (
             <EffectComposer multisampling={0}>
@@ -400,7 +413,6 @@ export const BlenderStage3D: React.FC = () => {
   );
 };
 
-// Only preload the 3 active GLB assets (removed unused spatial_phone & phone_pedestal preloads!)
+// Preload only above-the-fold GLB assets; craft_orb.glb loads on demand when approaching chapter 3+.
 useGLTF.preload('/models/vishal_avatar_rig.glb');
 useGLTF.preload('/models/studio_sculpture.glb');
-useGLTF.preload('/models/craft_orb.glb');
