@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { PROJECTS, type ProjectRecord } from '../data/portfolio';
-import { TRANSLATIONS, type LangCode, type UIStrings } from '../data/translations';
+import { EN_STRINGS, loadLocale, type LangCode, type UIStrings } from '../data/translations';
 
 export type ThemeMode = 'dark' | 'light';
 export type CvdMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'grayscale';
@@ -81,7 +81,10 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return 'light';
     }
   });
-  const [lang, setLang] = useState<LangCode>('en');
+  const [lang, setLangState] = useState<LangCode>('en');
+  const [strings, setStrings] = useState<UIStrings>(EN_STRINGS);
+  const localeCacheRef = useRef<Partial<Record<LangCode, UIStrings>>>({ en: EN_STRINGS });
+  const localeRequestIdRef = useRef(0);
   const [textScale, setTextScale] = useState(100);
   const [highContrast, setHighContrast] = useState(false);
   const [cvdMode, setCvdMode] = useState<CvdMode>('none');
@@ -194,14 +197,29 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (!rafId) rafId = window.requestAnimationFrame(measureScroll);
     };
 
+    let refreshRaf = 0;
+    let refreshScrollTrigger: (() => void) | null = null;
+    const onLayoutRefresh = () => {
+      if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
+      refreshRaf = window.requestAnimationFrame(() => {
+        refreshRaf = 0;
+        lenisRef.current?.resize();
+        refreshScrollTrigger?.();
+        measureScroll();
+      });
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('portfolio:layout-refresh', onLayoutRefresh);
     measureScroll();
 
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     if (isMobile || isTouch || reducedMotion) {
       return () => {
         window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('portfolio:layout-refresh', onLayoutRefresh);
         if (rafId) window.cancelAnimationFrame(rafId);
+        if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
       };
     }
 
@@ -214,6 +232,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         ([{ default: Lenis }, { default: gsap }, { ScrollTrigger }]) => {
           if (cancelled) return;
           gsap.registerPlugin(ScrollTrigger);
+          refreshScrollTrigger = () => ScrollTrigger.refresh();
           const lenis = new Lenis({
             duration: 0.95,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -228,6 +247,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
           gsap.ticker.add(tick);
           gsap.ticker.lagSmoothing(0);
           cleanupDesktop = () => {
+            refreshScrollTrigger = null;
             gsap.ticker.remove(tick);
             lenis.destroy();
             lenisRef.current = null;
@@ -247,7 +267,9 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return () => {
       cancelled = true;
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('portfolio:layout-refresh', onLayoutRefresh);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
       if (win.cancelIdleCallback) win.cancelIdleCallback(idleId);
       else window.clearTimeout(idleId);
       cleanupDesktop?.();
@@ -294,21 +316,6 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [theme, reducedMotion]
   );
 
-  const resetEnhancements = useCallback(() => {
-    setLang('en');
-    setTextScale(100);
-    setHighContrast(false);
-    setCvdMode('none');
-    setDyslexia(false);
-    setHighlightLinks(false);
-    setReadingGuide(false);
-    setManualReduceMotion(false);
-  }, []);
-
-  const setActiveProjectIndex = useCallback((idx: number) => {
-    setActiveProjectIndexState(((idx % PROJECTS.length) + PROJECTS.length) % PROJECTS.length);
-  }, []);
-
   const pushToast = useCallback((title: string, detail?: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev.slice(-3), { id, title, detail }]);
@@ -321,7 +328,51 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const setLang = useCallback(
+    (nextLang: LangCode) => {
+      const reqId = ++localeRequestIdRef.current;
+      const cached = localeCacheRef.current[nextLang];
+      if (cached) {
+        setLangState(nextLang);
+        setStrings(cached);
+        return;
+      }
+
+      setLangState(nextLang);
+      loadLocale(nextLang)
+        .then((dict) => {
+          localeCacheRef.current[nextLang] = dict;
+          if (localeRequestIdRef.current !== reqId) return;
+          setLangState(nextLang);
+          setStrings(dict);
+        })
+        .catch(() => {
+          if (localeRequestIdRef.current !== reqId) return;
+          setLangState('en');
+          setStrings(EN_STRINGS);
+          pushToast('Language unavailable offline', 'Reverted to English');
+        });
+    },
+    [pushToast]
+  );
+
+  const resetEnhancements = useCallback(() => {
+    setLang('en');
+    setTextScale(100);
+    setHighContrast(false);
+    setCvdMode('none');
+    setDyslexia(false);
+    setHighlightLinks(false);
+    setReadingGuide(false);
+    setManualReduceMotion(false);
+  }, [setLang]);
+
+  const setActiveProjectIndex = useCallback((idx: number) => {
+    setActiveProjectIndexState(((idx % PROJECTS.length) + PROJECTS.length) % PROJECTS.length);
+  }, []);
+
   const scrollTo = useCallback((id: string) => {
+    window.dispatchEvent(new CustomEvent('portfolio:prefetch-section', { detail: { id } }));
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -16 });
@@ -335,7 +386,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         toggleTheme,
         lang,
         setLang,
-        t: TRANSLATIONS[lang],
+        t: strings,
         textScale,
         setTextScale,
         highContrast,

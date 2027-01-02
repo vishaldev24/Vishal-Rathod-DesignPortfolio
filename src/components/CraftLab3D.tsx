@@ -347,7 +347,6 @@ export const CraftLab3D: React.FC = () => {
 
   return (
     <section
-      id="craft"
       className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 flex flex-col gap-8 overflow-hidden"
     >
       {/* Compact Header */}

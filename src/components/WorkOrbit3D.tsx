@@ -323,7 +323,6 @@ export const WorkOrbit3D: React.FC = () => {
 
   return (
     <section
-      id="work"
       className="relative z-10 w-full py-20 overflow-hidden flex flex-col gap-6"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
