@@ -105,6 +105,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [webglActive, setWebglActive] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<import('lenis').default | null>(null);
+  const scrollTriggerRef = useRef<typeof import('gsap/ScrollTrigger').ScrollTrigger | null>(null);
 
   const reducedMotion = osReducedMotion || manualReduceMotion;
 
@@ -138,6 +139,28 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     link.href = href;
     document.head.appendChild(link);
   }, [lang]);
+
+  useEffect(() => {
+    if (isMobile || reducedMotion) return;
+
+    let cancelled = false;
+    const frameId = window.requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+      if (scrollTriggerRef.current) {
+        scrollTriggerRef.current.refresh();
+      } else if (textScale !== 100 || dyslexia || lang !== 'en') {
+        import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+          if (cancelled) return;
+          scrollTriggerRef.current = ScrollTrigger;
+          ScrollTrigger.refresh();
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [textScale, dyslexia, lang, isMobile, reducedMotion]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -214,6 +237,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         ([{ default: Lenis }, { default: gsap }, { ScrollTrigger }]) => {
           if (cancelled) return;
           gsap.registerPlugin(ScrollTrigger);
+          scrollTriggerRef.current = ScrollTrigger;
           const lenis = new Lenis({
             duration: 0.95,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -231,6 +255,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
             gsap.ticker.remove(tick);
             lenis.destroy();
             lenisRef.current = null;
+            scrollTriggerRef.current = null;
           };
         }
       );
