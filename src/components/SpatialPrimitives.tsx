@@ -190,7 +190,7 @@ export const SpatialNav: React.FC = () => {
 
       <nav
         aria-label="Primary"
-        className="pointer-events-auto mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-[12px] px-[16px] md:px-[24px] xl:px-10 backdrop-blur-xl border-b"
+        className="pointer-events-auto mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-[12px] px-[16px] md:px-[24px] xl:px-10 backdrop-blur-md border-b"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg) 86%, transparent)',
           borderColor: 'var(--border)',
@@ -203,8 +203,11 @@ export const SpatialNav: React.FC = () => {
           className="flex items-center gap-[10px] text-left group shrink-0 whitespace-nowrap"
         >
           <img
-            src="/assets/vishal-profile.jpg"
+            src="/assets/vishal-profile-sm.jpg"
             alt={PROFILE.name}
+            width={32}
+            height={32}
+            decoding="async"
             className="h-[32px] w-[32px] rounded-full object-cover object-top border-2 shrink-0"
             style={{ borderColor: 'var(--accent)' }}
           />
@@ -293,7 +296,7 @@ export const SpatialNav: React.FC = () => {
   );
 };
 
-/* Thumb-friendly Mobile & Tablet Web-App Bottom Chapter Navigation Dock (lg:hidden, respects safe-area insets) */
+/* Thumb-friendly Mobile & Tablet Web-App Floating Pill Navbar with smooth liquid-glass morphing indicator (lg:hidden) */
 export const MobileChapterDock: React.FC = () => {
   const { activeChapter, scrollTo, t } = useWalkthrough();
   const chapters = [
@@ -307,37 +310,53 @@ export const MobileChapterDock: React.FC = () => {
   return (
     <nav
       aria-label="Mobile chapter navigation"
-      className="lg:hidden fixed left-[8px] right-[8px] sm:left-[12px] sm:right-[12px] max-w-lg mx-auto z-[220] rounded-2xl border backdrop-blur-xl shadow-2xl px-[6px] py-[6px]"
+      className="lg:hidden fixed left-1/2 -translate-x-1/2 z-[220] w-[min(94vw,460px)] rounded-full p-[6px] mobile-liquid-dock"
       style={{
         bottom: 'calc(10px + var(--safe-bottom))',
-        backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 90%, transparent)',
-        borderColor: 'var(--border)',
       }}
     >
-      <div className="grid grid-cols-5 gap-[4px]">
+      <div className="grid grid-cols-5 gap-[2px] items-center">
         {chapters.map((ch, idx) => {
           const Icon = ch.icon;
           const active = activeChapter === idx + 1;
+          const shortLabel =
+            ch.label.length > 9 ? `${ch.label.slice(0, 4)}.` : ch.label.split(' ')[0];
           return (
-            <button
+            <motion.button
               key={ch.id}
               type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => scrollTo(ch.id)}
               aria-current={active ? 'page' : undefined}
-              className="relative flex flex-col items-center justify-center gap-[3px] min-h-[48px] rounded-xl px-[2px] py-[4px] text-[10px] font-semibold transition-colors"
-              style={{ color: active ? 'var(--accent-fg)' : 'var(--muted)' }}
+              aria-label={ch.label}
+              className="relative flex flex-col items-center justify-center gap-[2px] min-h-[50px] rounded-full px-[4px] py-[4px] text-[9.5px] font-semibold tracking-wide transition-colors duration-200"
+              style={{ color: active ? 'var(--accent-fg)' : 'var(--fg)' }}
             >
               {active && (
                 <motion.span
-                  layoutId="mobile-chapter-pill"
-                  transition={SPRING_SPATIAL}
-                  className="absolute inset-0 rounded-xl"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
+                  layoutId="mobile-chapter-liquid-pill"
+                  transition={{
+                    type: 'spring',
+                    stiffness: 260,
+                    damping: 24,
+                    mass: 0.88,
+                  }}
+                  className="absolute inset-0 rounded-full mobile-liquid-active-pill"
+                >
+                  <span
+                    className="pointer-events-none absolute inset-x-2 top-[2px] h-[42%] rounded-full"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)',
+                    }}
+                  />
+                </motion.span>
               )}
-              <Icon className="w-[16px] h-[16px] relative z-10 shrink-0" />
-              <span className="relative z-10 text-[10px] leading-none truncate max-w-full">{ch.label.split(' ')[0]}</span>
-            </button>
+              <Icon className="w-[17px] h-[17px] relative z-10 shrink-0" />
+              <span className="relative z-10 leading-none truncate max-w-full">
+                {shortLabel}
+              </span>
+            </motion.button>
           );
         })}
       </div>
