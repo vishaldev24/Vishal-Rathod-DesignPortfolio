@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -306,7 +307,9 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         scrollTo,
       }}
     >
-      {children}
+      <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
+        {children}
+      </MotionConfig>
     </WalkthroughContext.Provider>
   );
 };

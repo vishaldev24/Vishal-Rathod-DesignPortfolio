@@ -183,31 +183,38 @@ p {
   animation: marqueeRight 40s linear infinite;
 }
 .marquee-shell:hover .kinetic-row-left,
-.marquee-shell:hover .kinetic-row-right {
+.marquee-shell:hover .kinetic-row-right,
+.section-paused .kinetic-row-left,
+.section-paused .kinetic-row-right,
+.section-paused .animate-pulse {
   animation-play-state: paused;
 }
 
 /* Reduce Motion (both OS preference and manual Accessibility panel switch) */
 html[data-reduce-motion='true'] .kinetic-row-left,
-html[data-reduce-motion='true'] .kinetic-row-right {
+html[data-reduce-motion='true'] .kinetic-row-right,
+html[data-reduce-motion='true'] .animate-pulse {
   animation: none !important;
 }
 html[data-reduce-motion='true'] *,
 html[data-reduce-motion='true'] *::before,
 html[data-reduce-motion='true'] *::after {
   animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kinetic-row-left,
-  .kinetic-row-right {
-    animation: none;
+  .kinetic-row-right,
+  .animate-pulse {
+    animation: none !important;
   }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

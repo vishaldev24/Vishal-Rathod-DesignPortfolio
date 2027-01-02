@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
+import { useSectionActive } from '../hooks/useSectionActive';
 import { SPRING_SPATIAL } from './SpatialPrimitives';
 
 interface SkillItem {
@@ -249,6 +250,8 @@ export const CraftLab3D: React.FC = () => {
   const [fanOpen, setFanOpen] = useState(false);
   const [swipePct, setSwipePct] = useState(55);
   const swipeRef = useRef<HTMLDivElement>(null);
+  const craftRef = useRef<HTMLElement>(null);
+  const isCraftActive = useSectionActive(craftRef);
   const darkMode = theme === 'dark';
 
   const coreFanTools = [
@@ -275,8 +278,9 @@ export const CraftLab3D: React.FC = () => {
 
   return (
     <section
+      ref={craftRef}
       id="craft"
-      className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 flex flex-col gap-8 overflow-hidden"
+      className={`relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 flex flex-col gap-8 overflow-hidden${isCraftActive ? '' : ' section-paused'}`}
     >
       {/* Compact Header */}
       <div className="max-w-[680px] border-b pb-5" style={{ borderColor: 'var(--border)' }}>
