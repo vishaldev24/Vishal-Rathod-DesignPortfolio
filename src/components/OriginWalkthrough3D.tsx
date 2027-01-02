@@ -1,13 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ORIGIN_STOPS } from '../data/portfolio';
-import { useWalkthrough } from '../context/WalkthroughContext';
+import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { isMobile, reducedMotion, t } = useWalkthrough();
+  const { lang, isMobile, reducedMotion, t } = useWalkthrough();
+  const enLang = enLangProp(lang);
 
   // Lazily load GSAP + ScrollTrigger ONLY on desktop (mobile stays native 120Hz & zero GSAP payload!)
   useEffect(() => {
@@ -81,6 +82,7 @@ export const OriginWalkthrough3D: React.FC = () => {
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span
+            lang={enLang}
             className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-2"
             style={{ color: 'var(--accent)' }}
           >
@@ -96,6 +98,7 @@ export const OriginWalkthrough3D: React.FC = () => {
 
       <div
         ref={trackRef}
+        lang={enLang}
         className={
           isMobile
             ? 'px-5 flex flex-col gap-5 max-w-[680px] mx-auto w-full'

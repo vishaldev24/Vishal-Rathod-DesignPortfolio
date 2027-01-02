@@ -167,7 +167,7 @@ export const ToastStack: React.FC = () => {
 
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, setEnhanceOpen } =
+  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, enhanceOpen, setEnhanceOpen } =
     useWalkthrough();
   const items = [
     { id: 'hero', label: t.navIndex },
@@ -250,6 +250,9 @@ export const SpatialNav: React.FC = () => {
             type="button"
             onClick={() => setEnhanceOpen(true)}
             aria-label={t.a11yTitle}
+            aria-haspopup="dialog"
+            aria-expanded={enhanceOpen}
+            aria-controls="enhance-accessibility-dialog"
             className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
             style={{
               backgroundColor: 'var(--surface-elevated)',

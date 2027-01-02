@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Globe, RotateCcw, Type, X } from 'lucide-react';
 import { LANGUAGES } from '../data/translations';
-import { useWalkthrough, type CvdMode } from '../context/WalkthroughContext';
+import { enLangProp, useWalkthrough, type CvdMode } from '../context/WalkthroughContext';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 const CVD_OPTIONS: Array<{ id: CvdMode; label: string }> = [
   { id: 'none', label: 'Default' },
@@ -42,23 +43,27 @@ export const AccessibilityPanel: React.FC = () => {
     setReadingGuide,
     manualReduceMotion,
     setManualReduceMotion,
+    reducedMotion,
     resetEnhancements,
     pushToast,
   } = useWalkthrough();
 
   const [mounted, setMounted] = useState(false);
   const [guideY, setGuideY] = useState(320);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const enLang = enLangProp(lang);
 
   useEffect(() => setMounted(true), []);
 
-  useEffect(() => {
-    if (!enhanceOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setEnhanceOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [enhanceOpen, setEnhanceOpen]);
+  const closePanel = useCallback(() => setEnhanceOpen(false), [setEnhanceOpen]);
+
+  useModalFocusTrap({
+    isOpen: enhanceOpen,
+    containerRef: dialogRef,
+    initialFocusRef: closeBtnRef,
+    onClose: closePanel,
+  });
 
   useEffect(() => {
     if (!readingGuide) return;
@@ -112,22 +117,29 @@ export const AccessibilityPanel: React.FC = () => {
           <AnimatePresence>
             {enhanceOpen && (
               <motion.div
+                ref={dialogRef}
+                id="enhance-accessibility-dialog"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={reducedMotion ? { duration: 0.01 } : undefined}
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setEnhanceOpen(false);
                 }}
                 className="fixed inset-0 z-[350] bg-black/50 backdrop-blur-sm flex justify-end"
                 role="dialog"
                 aria-modal="true"
-                aria-label={t.a11yTitle}
+                aria-labelledby="enhance-accessibility-title"
               >
                 <motion.aside
                   initial={{ x: '100%' }}
                   animate={{ x: 0 }}
                   exit={{ x: '100%' }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  transition={
+                    reducedMotion
+                      ? { duration: 0.01 }
+                      : { type: 'spring', stiffness: 360, damping: 32 }
+                  }
                   className="w-full max-w-[420px] h-full overflow-y-auto border-l p-6 flex flex-col gap-6 shadow-2xl"
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
@@ -137,12 +149,13 @@ export const AccessibilityPanel: React.FC = () => {
                 >
                   <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--border)' }}>
                     <div>
-                      <h2 className="text-xl font-bold">{t.a11yTitle}</h2>
-                      <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
+                      <h2 id="enhance-accessibility-title" className="text-xl font-bold">{t.a11yTitle}</h2>
+                      <p lang={enLang} className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
                         Language, font size &amp; visual comfort controls
                       </p>
                     </div>
                     <button
+                      ref={closeBtnRef}
                       type="button"
                       onClick={() => setEnhanceOpen(false)}
                       aria-label="Close Enhance panel"
@@ -155,17 +168,26 @@ export const AccessibilityPanel: React.FC = () => {
 
                   {/* Language Switcher (7 Languages) */}
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--accent)' }}>
-                      <Globe className="w-4 h-4" />
+                    <div
+                      id="a11y-lang-heading"
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      <Globe className="w-4 h-4" aria-hidden="true" />
                       {t.a11yLang}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div
+                      className="grid grid-cols-2 gap-2"
+                      role="group"
+                      aria-labelledby="a11y-lang-heading"
+                    >
                       {LANGUAGES.map((l) => {
                         const active = lang === l.code;
                         return (
                           <button
                             key={l.code}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => {
                               setLang(l.code);
                               pushToast(`Language: ${l.label}`, l.native);
@@ -176,8 +198,8 @@ export const AccessibilityPanel: React.FC = () => {
                               backgroundColor: active ? 'var(--surface)' : 'transparent',
                             }}
                           >
-                            <div className="text-sm font-semibold">{l.native}</div>
-                            <div className="text-xs" style={{ color: 'var(--muted)' }}>{l.label}</div>
+                            <div className="text-sm font-semibold" lang={l.code}>{l.native}</div>
+                            <div className="text-xs" style={{ color: 'var(--muted)' }} lang={enLang}>{l.label}</div>
                           </button>
                         );
                       })}
@@ -186,17 +208,27 @@ export const AccessibilityPanel: React.FC = () => {
 
                   {/* Text Size Scale */}
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--accent)' }}>
-                      <Type className="w-4 h-4" />
+                    <div
+                      id="a11y-text-size-heading"
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      <Type className="w-4 h-4" aria-hidden="true" />
                       {t.a11yTextSize} ({textScale}%)
                     </div>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div
+                      className="grid grid-cols-4 gap-2"
+                      role="group"
+                      aria-labelledby="a11y-text-size-heading"
+                    >
                       {TEXT_SCALES.map((sc) => {
                         const active = textScale === sc.value;
                         return (
                           <button
                             key={sc.value}
                             type="button"
+                            aria-pressed={active}
+                            aria-label={`${t.a11yTextSize} ${sc.value}%`}
                             onClick={() => setTextScale(sc.value)}
                             className="rounded-xl border py-2.5 font-bold text-sm transition-colors"
                             style={{
@@ -214,17 +246,27 @@ export const AccessibilityPanel: React.FC = () => {
 
                   {/* Color-Blindness Filters */}
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--accent)' }}>
-                      <Eye className="w-4 h-4" />
+                    <div
+                      id="a11y-vision-heading"
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      <Eye className="w-4 h-4" aria-hidden="true" />
                       {t.a11yVision}
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-labelledby="a11y-vision-heading"
+                      lang={enLang}
+                    >
                       {CVD_OPTIONS.map((opt) => {
                         const active = cvdMode === opt.id;
                         return (
                           <button
                             key={opt.id}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => setCvdMode(opt.id)}
                             className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors"
                             style={{

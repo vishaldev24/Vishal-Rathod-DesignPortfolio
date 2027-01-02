@@ -12,7 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { useWalkthrough } from '../context/WalkthroughContext';
+import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
 import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 const TOPICS = ['Product Design Role', 'Design Systems', 'Concept Collab', 'Quick Chat'];
@@ -21,7 +21,8 @@ const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 type SubmitState = 'idle' | 'sending' | 'sent' | 'fallback';
 
 export const ContactBay3D: React.FC = () => {
-  const { pushToast, t } = useWalkthrough();
+  const { lang, pushToast, t } = useWalkthrough();
+  const enLang = enLangProp(lang);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -185,6 +186,7 @@ export const ContactBay3D: React.FC = () => {
         </div>
 
         <div
+          lang={enLang}
           className="inline-flex items-center gap-2.5 rounded-full border px-4 py-2 backdrop-blur-xl font-mono text-xs"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--surface) 84%, transparent)',
@@ -219,7 +221,7 @@ export const ContactBay3D: React.FC = () => {
               borderColor: 'var(--border)',
             }}
           >
-            <div className="flex flex-col gap-4">
+            <div lang={enLang} className="flex flex-col gap-4">
               <div>
                 <span
                   className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] block mb-2"
@@ -275,6 +277,7 @@ export const ContactBay3D: React.FC = () => {
             </div>
 
             <div
+              lang={enLang}
               className="flex flex-wrap gap-3 pt-4 border-t font-mono text-xs"
               style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
             >
@@ -327,7 +330,7 @@ export const ContactBay3D: React.FC = () => {
             >
               {t.topicPrompt}
             </span>
-            <div className="flex flex-wrap gap-2">
+            <div lang={enLang} className="flex flex-wrap gap-2">
               {TOPICS.map((tp) => {
                 const active = topic === tp;
                 return (
@@ -413,6 +416,7 @@ export const ContactBay3D: React.FC = () => {
             <div
               role="status"
               aria-live="polite"
+              lang={enLang}
               className="rounded-2xl border p-4 text-xs leading-relaxed flex flex-col gap-3"
               style={{
                 backgroundColor: 'var(--surface)',
@@ -475,6 +479,7 @@ export const ContactBay3D: React.FC = () => {
       </div>
 
       <footer
+        lang={enLang}
         className="border-t pt-6 pb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs"
         style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
       >

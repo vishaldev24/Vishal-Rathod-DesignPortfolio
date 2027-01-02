@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import {
@@ -17,7 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { PROJECTS, ProjectRecord } from '../data/portfolio';
-import { useWalkthrough } from '../context/WalkthroughContext';
+import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 type FilterKey = 'all' | 'ux-led' | 'ai-directed';
@@ -182,7 +183,8 @@ const ProjectPosterVisual: React.FC<{
 };
 
 export const WorkOrbit3D: React.FC = () => {
-  const { t, isMobile, reducedMotion, theme, setActiveProjectIndex } = useWalkthrough();
+  const { lang, t, isMobile, reducedMotion, theme, setActiveProjectIndex } = useWalkthrough();
+  const enLang = enLangProp(lang);
 
   const [filter, setFilter] = useState<FilterKey>('all');
   const [carouselIdx, setCarouselIdx] = useState(0);
@@ -195,8 +197,10 @@ export const WorkOrbit3D: React.FC = () => {
   const draggedRef = useRef(false);
   const carouselRegionRef = useRef<HTMLDivElement>(null);
   const centerCardRef = useRef<HTMLButtonElement>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const shouldRestoreFocusRef = useRef(false);
+  const desktopCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileModalRef = useRef<HTMLDivElement>(null);
+  const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const shouldRestoreDesktopFocusRef = useRef(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -235,58 +239,50 @@ export const WorkOrbit3D: React.FC = () => {
     return () => clearInterval(id);
   }, [focusedOpen, hovered, autoPaused, reducedMotion, filtered.length]);
 
-  // Lock body scroll on mobile when the extracted Case Study sheet is open + restore on close/unmount
-  useEffect(() => {
-    if (!focusedOpen || !isMobile) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [focusedOpen, isMobile]);
+  const closeFocused = useCallback(() => setFocusedOpen(false), []);
 
-  // Focus management: focus close button after AnimatePresence mounts the panel, and restore focus to carousel/card after exit
+  // Shared accessible modal focus trap for the mobile portaled case study dialog
+  useModalFocusTrap({
+    isOpen: focusedOpen && isMobile,
+    containerRef: mobileModalRef,
+    initialFocusRef: mobileCloseBtnRef,
+    onClose: closeFocused,
+    restoreFocusRef: centerCardRef,
+  });
+
+  // Desktop inline split-focus mode focus handoff (non-modal)
   useEffect(() => {
+    if (isMobile) return;
+    let rafId = 0;
     if (focusedOpen) {
-      shouldRestoreFocusRef.current = true;
-      // Poll briefly via rAF so focus works reliably across both instant mobile sheet and AnimatePresence mode="wait" desktop transition
-      let cancelled = false;
-      let tries = 0;
-      const tryFocus = () => {
-        if (cancelled) return;
-        if (closeBtnRef.current) {
-          closeBtnRef.current.focus();
-          return;
+      shouldRestoreDesktopFocusRef.current = true;
+      const focusDesktopClose = () => {
+        if (desktopCloseBtnRef.current) {
+          desktopCloseBtnRef.current.focus({ preventScroll: true });
+        } else {
+          rafId = window.requestAnimationFrame(focusDesktopClose);
         }
-        if (tries++ < 45) window.setTimeout(tryFocus, 25);
       };
-      tryFocus();
-      return () => {
-        cancelled = true;
-      };
+      rafId = window.requestAnimationFrame(focusDesktopClose);
+      return () => window.cancelAnimationFrame(rafId);
     }
 
-    if (shouldRestoreFocusRef.current) {
-      shouldRestoreFocusRef.current = false;
-      let cancelled = false;
-      let tries = 0;
-      const tryRestore = () => {
-        if (cancelled) return;
+    if (shouldRestoreDesktopFocusRef.current) {
+      shouldRestoreDesktopFocusRef.current = false;
+      const restoreDesktop = () => {
         const target = centerCardRef.current ?? carouselRegionRef.current;
         if (target) {
-          target.focus();
-          return;
+          target.focus({ preventScroll: true });
+        } else {
+          rafId = window.requestAnimationFrame(restoreDesktop);
         }
-        if (tries++ < 45) window.setTimeout(tryRestore, 25);
       };
-      tryRestore();
-      return () => {
-        cancelled = true;
-      };
+      rafId = window.requestAnimationFrame(restoreDesktop);
+      return () => window.cancelAnimationFrame(rafId);
     }
-  }, [focusedOpen]);
+  }, [focusedOpen, isMobile]);
 
-  // Arrow keys, Home/End & Escape support for carousel and drawer (respects e.defaultPrevented so region handler never double-steps!)
+  // Arrow keys, Home/End & Escape support for carousel and desktop inline view (mobile Escape handled by useModalFocusTrap)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
@@ -299,7 +295,7 @@ export const WorkOrbit3D: React.FC = () => {
       else if (e.key === 'ArrowLeft' && !focusedOpen) step(-1);
       else if (e.key === 'Home' && !focusedOpen) setCarouselIdx(0);
       else if (e.key === 'End' && !focusedOpen) setCarouselIdx(Math.max(0, filtered.length - 1));
-      else if (e.key === 'Escape' && focusedOpen) setFocusedOpen(false);
+      else if (e.key === 'Escape' && focusedOpen && !isMobile) setFocusedOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -374,7 +370,7 @@ export const WorkOrbit3D: React.FC = () => {
               {t.projectsEyebrow}
             </span>
             <h2 className="mb-1.5">{t.projectsTitle}</h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+            <p lang={enLang} className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
               Auto-slides every 3s · Click the sharp center card to extract full case study details.
             </p>
           </div>
@@ -428,6 +424,7 @@ export const WorkOrbit3D: React.FC = () => {
         {!focusedOpen || isMobile ? (
           <motion.div
             key="panoramic-lens-carousel"
+            lang={enLang}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97 }}
@@ -751,6 +748,7 @@ export const WorkOrbit3D: React.FC = () => {
           activeItem && (
             <motion.div
               key="liquid-jelly-focus"
+              lang={enLang}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -968,7 +966,7 @@ export const WorkOrbit3D: React.FC = () => {
                         <h3 className="mt-1">{activeItem.role}</h3>
                       </div>
                       <button
-                        ref={closeBtnRef}
+                        ref={desktopCloseBtnRef}
                         type="button"
                         onClick={() => setFocusedOpen(false)}
                         aria-label="Back to carousel"
@@ -1143,9 +1141,12 @@ export const WorkOrbit3D: React.FC = () => {
           <AnimatePresence>
             {focusedOpen && activeItem && (
               <motion.div
+                ref={mobileModalRef}
+                lang={enLang}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={reducedMotion ? { duration: 0.01 } : undefined}
                 className="fixed inset-0 z-[360] bg-black/60 backdrop-blur-sm flex flex-col justify-end"
                 role="dialog"
                 aria-modal="true"
@@ -1158,7 +1159,11 @@ export const WorkOrbit3D: React.FC = () => {
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+                  transition={
+                    reducedMotion
+                      ? { duration: 0.01 }
+                      : { type: 'spring', stiffness: 320, damping: 32 }
+                  }
                   className="w-full max-h-[92svh] overflow-y-auto rounded-t-[28px] border-t shadow-2xl flex flex-col"
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
@@ -1178,7 +1183,7 @@ export const WorkOrbit3D: React.FC = () => {
                       {activeItem.index} · {activeItem.title}
                     </span>
                     <button
-                      ref={closeBtnRef}
+                      ref={mobileCloseBtnRef}
                       type="button"
                       onClick={() => setFocusedOpen(false)}
                       aria-label="Close case study"
