@@ -21,7 +21,11 @@ const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 type SubmitState = 'idle' | 'sending' | 'sent' | 'fallback';
 
 export const ContactBay3D: React.FC = () => {
-  const { pushToast, t } = useWalkthrough();
+  const { pushToast, t, reducedMotion, isMobile } = useWalkthrough();
+  const revealY = isMobile ? 16 : 20;
+  const cardInitial = reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: revealY };
+  const cardAnimate = reducedMotion ? { opacity: 1, y: 0 } : undefined;
+  const cardTransition = reducedMotion ? { duration: 0 } : SPRING_SPATIAL;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -158,7 +162,7 @@ export const ContactBay3D: React.FC = () => {
   return (
     <section
       id="contact"
-      className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col justify-between gap-10 perspective-stage"
+      className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col justify-between gap-10 perspective-stage overflow-x-clip"
     >
       {/* Header with live Hyderabad clock + Avatar Badge */}
       <div className="flex flex-wrap items-center justify-between gap-5">
@@ -205,10 +209,11 @@ export const ContactBay3D: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
         {/* Left: Direct Channels, Availability & Links */}
         <motion.div
-          initial={{ opacity: 0, x: -24 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={cardInitial}
+          animate={cardAnimate}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={SPRING_SPATIAL}
+          transition={cardTransition}
           className="lg:col-span-5"
         >
           <TiltCard3D
@@ -310,10 +315,11 @@ export const ContactBay3D: React.FC = () => {
 
         {/* Right: Real Inquiry Form */}
         <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={cardInitial}
+          animate={cardAnimate}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={SPRING_SPATIAL}
+          transition={cardTransition}
           className="lg:col-span-7 rounded-3xl border p-6 sm:p-8 backdrop-blur-xl shadow-2xl flex flex-col gap-5"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
