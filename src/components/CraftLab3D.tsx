@@ -2,25 +2,23 @@ import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Accessibility,
+  BarChart3,
   Blocks,
-  Box,
-  Bug,
   Code2,
   Compass,
   Cpu,
-  Eye,
   Figma,
+  FileCode2,
   FileText,
   Gauge,
   GitBranch,
   Layers,
   LayoutDashboard,
-  MessageSquare,
+  Palette,
   Rocket,
   ShieldCheck,
   Sparkles,
   Users,
-  Video,
   Workflow,
   X,
 } from 'lucide-react';
@@ -28,172 +26,260 @@ import { PROFILE } from '../data/portfolio';
 import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL } from './SpatialPrimitives';
 
+type SkillCategoryKey = 'Design' | 'UX Process' | 'Systems & Accessibility' | 'Code & AI';
+
 interface SkillItem {
   name: string;
+  category: SkillCategoryKey;
   icon: React.FC<{ className?: string; style?: React.CSSProperties }>;
-  /** Real official SVG/brand icon URL (e.g., Simple Icons CDN) */
   iconUrl?: string;
-  /** Official website favicon fallback when no brand SVG exists or primary fails */
   faviconUrl?: string;
-  /** Invert monochrome dark brand marks automatically in Dark Mode */
   invertInDark?: boolean;
   color: string;
   working: string;
 }
 
+const CATEGORY_META: Record<
+  SkillCategoryKey,
+  { color: string; desc: string }
+> = {
+  Design: {
+    color: '#006E8B',
+    desc: 'Visual UI systems, prototyping, and interaction craft.',
+  },
+  'UX Process': {
+    color: '#6222C4',
+    desc: 'Research, journey mapping, wireframes, and edge states.',
+  },
+  'Systems & Accessibility': {
+    color: '#046C4E',
+    desc: 'Variables, WCAG 2.2 AA compliance, audits, and dev handoff.',
+  },
+  'Code & AI': {
+    color: '#8A5A00',
+    desc: 'Frontend literacy, AI-assisted workflows, deployment, and analytics.',
+  },
+};
+
+const CATEGORY_ORDER: SkillCategoryKey[] = [
+  'Design',
+  'UX Process',
+  'Systems & Accessibility',
+  'Code & AI',
+];
+
+/* Organized directly from original portfolio_26 git commits (80ebe48 / ab0a3c1)
+   with Blender, Spline, Maze, Root-Cause QA, Jira, and Loom removed per request. */
 const SKILLS: SkillItem[] = [
+  // 1. Design
   {
     name: 'Figma',
+    category: 'Design',
     icon: Figma,
     iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#F24E1E',
-    working: 'Build structured screens, interactive flows, component variants, and clean Dev Mode handoff files.',
+    working: 'Components, variants, Auto Layout, interactive prototypes, and clean Dev Mode handoff files.',
   },
   {
     name: 'FigJam',
+    category: 'Design',
     icon: Compass,
     iconUrl: 'https://cdn.simpleicons.org/figma/A259FF',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#7C3AED',
-    working: 'Map user journeys, run synthesis workshops, and align product assumptions visually before UI starts.',
+    working: 'Map user journeys, synthesize research clusters, and align product assumptions visually before UI starts.',
   },
   {
-    name: 'Variables',
-    icon: Blocks,
-    iconUrl: 'https://cdn.simpleicons.org/figma/0ACF83',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
-    color: '#007796',
-    working: 'Maintain semantic color, spacing, and mode tokens — 62 variables & 2,244+ bindings in Repairo.',
-  },
-  {
-    name: 'Auto Layout',
-    icon: LayoutDashboard,
+    name: 'Figma AI',
+    category: 'Design',
+    icon: Sparkles,
     iconUrl: 'https://cdn.simpleicons.org/figma/1ABCFE',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
     color: '#0284C7',
-    working: 'Structure responsive frames that resize reliably across small Android phones and wide desktops.',
+    working: 'Use Figma AI (Agent, Make) to accelerate early layout scaffolding while keeping final design judgment hands-on.',
+  },
+  {
+    name: 'Auto Layout',
+    category: 'Design',
+    icon: LayoutDashboard,
+    color: '#006E8B',
+    working: 'Build responsive frames and reusable component libraries that resize smoothly across phone and desktop.',
+  },
+  {
+    name: 'Prototyping & Motion',
+    category: 'Design',
+    icon: Palette,
+    color: '#006E8B',
+    working: 'Validate interaction flows, transitions, and micro-states before engineering starts.',
+  },
+
+  // 2. UX Process
+  {
+    name: 'User Research',
+    category: 'UX Process',
+    icon: Users,
+    color: '#6222C4',
+    working: 'Conduct informal user interviews to uncover real distrust and friction — like the Aurakshan tracking pivot.',
+  },
+  {
+    name: 'Empathy Mapping',
+    category: 'UX Process',
+    icon: Layers,
+    color: '#6222C4',
+    working: 'Organize user pain points, motivations, and environmental constraints before framing solutions.',
   },
   {
     name: 'User Flows',
+    category: 'UX Process',
     icon: Workflow,
-    color: '#6D28D9',
-    working: 'Chart happy paths, dropouts, and recovery paths so engineers never guess missing states.',
+    color: '#6222C4',
+    working: 'Map happy paths, journey steps, dropouts, and recovery paths so engineers never guess missing states.',
   },
   {
-    name: 'Interviews',
-    icon: Users,
-    color: '#6D28D9',
-    working: 'Listen for real distrust and friction — like the Aurakshan pivot away from passive tracking.',
+    name: 'Wireframing',
+    category: 'UX Process',
+    icon: FileText,
+    color: '#6222C4',
+    working: 'Structure low-to-mid fidelity layouts fast to test hierarchy and task clarity before visual polish.',
   },
   {
-    name: 'Edge States',
-    icon: Layers,
-    color: '#6D28D9',
-    working: 'Design empty, offline, loading, and plain-language error screens first, inspired by QA roots.',
+    name: 'Info Architecture',
+    category: 'UX Process',
+    icon: Blocks,
+    color: '#6222C4',
+    working: 'Keep navigation shallow, logical, and predictable — critical on mobile and low-literacy workflows.',
+  },
+
+  // 3. Systems & Accessibility
+  {
+    name: 'Design Tokens',
+    category: 'Systems & Accessibility',
+    icon: Blocks,
+    iconUrl: 'https://cdn.simpleicons.org/figma/0ACF83',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    color: '#046C4E',
+    working: 'Structure semantic color, spacing, and mode variables — 62 variables & 2,244+ bindings in Repairo.',
   },
   {
     name: 'WCAG 2.2 AA',
+    category: 'Systems & Accessibility',
     icon: Accessibility,
     iconUrl: 'https://cdn.simpleicons.org/w3c/005A9C',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=w3.org&sz=64',
     invertInDark: true,
-    color: '#047857',
-    working: 'Verify color contrast (4.5:1+), 44px minimum touch targets, keyboard focus rings, and clear labels.',
-  },
-  {
-    name: 'Root-Cause QA',
-    icon: Bug,
-    color: '#047857',
-    working: 'Apply 3+ years of TV line QA thinking to catch UX defects early before shipping.',
+    color: '#046C4E',
+    working: 'Check color contrast (4.5:1+), 44px touch targets, keyboard focus rings, and plain-language labels.',
   },
   {
     name: 'Lighthouse',
+    category: 'Systems & Accessibility',
     icon: Gauge,
     iconUrl: 'https://cdn.simpleicons.org/lighthouse/F44B21',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.chrome.com&sz=64',
     color: '#D9461E',
-    working: 'Audit real rendered builds for performance and accessibility — e.g. 98/100 A11y on Aurakshan.',
+    working: 'Audit live builds for accessibility and performance — e.g. 98/100 A11y on Aurakshan.',
   },
   {
-    name: 'Maze Testing',
-    icon: Eye,
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=maze.co&sz=64',
-    color: '#0F766E',
-    working: 'Run unmoderated usability checks to spot hesitation and validate flow clarity.',
-  },
-  {
-    name: 'Blender 4.5',
-    icon: Box,
-    iconUrl: 'https://cdn.simpleicons.org/blender/F5792A',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=blender.org&sz=64',
-    color: '#D9641B',
-    working: 'Create clean studio GLB models and turntables for spatial portfolio storytelling.',
-  },
-  {
-    name: 'Spline 3D',
-    icon: Sparkles,
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=spline.design&sz=64',
-    color: '#9A6700',
-    working: 'Explore interactive web-ready 3D depth scenes for conceptual product pitches.',
+    name: 'Dev Handoff',
+    category: 'Systems & Accessibility',
+    icon: FileCode2,
+    color: '#046C4E',
+    working: 'Document spacing, component specs, annotations, and edge states cleanly inside Figma Dev Mode.',
   },
   {
     name: 'Notion',
+    category: 'Systems & Accessibility',
     icon: FileText,
     iconUrl: 'https://cdn.simpleicons.org/notion/0E1117',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=notion.so&sz=64',
     invertInDark: true,
     color: '#434A59',
-    working: 'Document PRDs, checklists, UX decisions, and clear project handoff specs.',
+    working: 'Maintain PRDs, design checklists, UX decision logs, and clear collaboration specs.',
+  },
+
+  // 4. Code & AI
+  {
+    name: 'React.js',
+    category: 'Code & AI',
+    icon: Code2,
+    iconUrl: 'https://cdn.simpleicons.org/react/087EA4',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=react.dev&sz=64',
+    color: '#087EA4',
+    working: 'Frontend literacy for reading component props, inspecting live UI, and collaborating smoothly with engineers.',
   },
   {
-    name: 'Loom',
-    icon: Video,
-    iconUrl: 'https://cdn.simpleicons.org/loom/625DF5',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=loom.com&sz=64',
-    color: '#625DF5',
-    working: 'Record crisp async walkthrough videos explaining interaction rationale to teammates.',
+    name: 'HTML / CSS',
+    category: 'Code & AI',
+    icon: FileCode2,
+    iconUrl: 'https://cdn.simpleicons.org/html5/E34F26',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.mozilla.org&sz=64',
+    color: '#E34F26',
+    working: 'Semantic markup, responsive layouts, CSS tokens, and accessible focus states.',
   },
   {
-    name: 'Jira',
-    icon: MessageSquare,
-    iconUrl: 'https://cdn.simpleicons.org/jira/0052CC',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=atlassian.com&sz=64',
-    color: '#0052CC',
-    working: 'Track bug triage tickets (like QA-01 to QA-06), sprint priorities, and design QA reviews.',
+    name: 'Tailwind CSS',
+    category: 'Code & AI',
+    icon: Palette,
+    iconUrl: 'https://cdn.simpleicons.org/tailwindcss/06B6D4',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=tailwindcss.com&sz=64',
+    color: '#0891B2',
+    working: 'Translate spacing scales, typography tokens, and responsive breakpoints consistently in web prototypes.',
+  },
+  {
+    name: 'JavaScript',
+    category: 'Code & AI',
+    icon: Code2,
+    iconUrl: 'https://cdn.simpleicons.org/javascript/C9A500',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.mozilla.org&sz=64',
+    color: '#8A5A00',
+    working: 'Basic web literacy for validating interactive states and reviewing AI-generated prototype behavior.',
   },
   {
     name: 'GitHub',
+    category: 'Code & AI',
     icon: GitBranch,
     iconUrl: 'https://cdn.simpleicons.org/github/0E1117',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=github.com&sz=64',
     invertInDark: true,
     color: '#0E1117',
-    working: 'Version-control prototypes, review branches, and ship cleanly to preview links.',
+    working: 'Version-control prototypes, manage branches cleanly, and connect deployments to Vercel.',
   },
   {
     name: 'Vercel',
+    category: 'Code & AI',
     icon: Rocket,
     iconUrl: 'https://cdn.simpleicons.org/vercel/0E1117',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=vercel.com&sz=64',
     invertInDark: true,
     color: '#0E1117',
-    working: 'Deploy live browser prototypes fast so ideas can be tested directly on real mobile devices.',
+    working: 'Deploy live prototypes quickly so flows can be tested directly on real mobile devices.',
   },
   {
     name: 'Claude AI',
+    category: 'Code & AI',
     icon: Cpu,
     iconUrl: 'https://cdn.simpleicons.org/claude/D97757',
     faviconUrl: 'https://www.google.com/s2/favicons?domain=claude.ai&sz=64',
     color: '#B4532E',
-    working: 'Direct code generation and critique while I own product decisions, layout, and QA verification.',
+    working: 'AI-assisted synthesis, critique, and code execution while I own product judgment and QA review.',
   },
   {
     name: 'Lovable',
+    category: 'Code & AI',
     icon: Code2,
     faviconUrl: 'https://www.google.com/s2/favicons?domain=lovable.dev&sz=64',
     color: '#7C3AED',
-    working: 'Rapidly turn validated UX concepts into interactive web showcases for testing.',
+    working: 'Turn validated UX concepts into interactive web showcases fast for testing and review.',
+  },
+  {
+    name: 'Google Analytics',
+    category: 'Code & AI',
+    icon: BarChart3,
+    iconUrl: 'https://cdn.simpleicons.org/googleanalytics/E37400',
+    faviconUrl: 'https://www.google.com/s2/favicons?domain=analytics.google.com&sz=64',
+    color: '#C25E00',
+    working: 'Track basic page views and case study link clicks to understand how visitors navigate portfolio work.',
   },
 ];
 
@@ -201,21 +287,21 @@ const SKILLS: SkillItem[] = [
 const SkillBrandIcon: React.FC<{
   skill: SkillItem;
   sizeClass?: string;
-  invertOnFilled?: boolean;
   darkMode: boolean;
-}> = ({ skill, sizeClass = 'w-5 h-5', invertOnFilled = false, darkMode }) => {
+}> = ({ skill, sizeClass = 'w-5 h-5', darkMode }) => {
   const [stage, setStage] = useState<'primary' | 'favicon' | 'lucide'>(
     skill.iconUrl ? 'primary' : skill.faviconUrl ? 'favicon' : 'lucide'
   );
 
   const Icon = skill.icon;
-  const imgSrc = stage === 'primary' ? skill.iconUrl : stage === 'favicon' ? skill.faviconUrl : undefined;
+  const imgSrc =
+    stage === 'primary' ? skill.iconUrl : stage === 'favicon' ? skill.faviconUrl : undefined;
 
   if (stage === 'lucide' || !imgSrc) {
     return (
       <Icon
         className={`${sizeClass} shrink-0`}
-        style={{ color: invertOnFilled ? '#FFFFFF' : darkMode ? '#F4F6FA' : skill.color }}
+        style={{ color: darkMode ? '#F4F6FA' : skill.color }}
       />
     );
   }
@@ -225,6 +311,8 @@ const SkillBrandIcon: React.FC<{
       src={imgSrc}
       alt=""
       aria-hidden="true"
+      width={20}
+      height={20}
       loading="lazy"
       decoding="async"
       draggable={false}
@@ -233,11 +321,7 @@ const SkillBrandIcon: React.FC<{
         else setStage('lucide');
       }}
       className={`${sizeClass} shrink-0 object-contain rounded-[4px] ${
-        invertOnFilled
-          ? 'brightness-0 invert'
-          : darkMode && skill.invertInDark
-          ? 'brightness-0 invert'
-          : ''
+        darkMode && skill.invertInDark ? 'brightness-0 invert' : ''
       }`}
     />
   );
@@ -247,25 +331,10 @@ export const CraftLab3D: React.FC = () => {
   const { lang, t, theme, reducedMotion } = useWalkthrough();
   const enLang = enLangProp(lang);
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
-  const [fanOpen, setFanOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<SkillCategoryKey | 'All'>('All');
   const [swipePct, setSwipePct] = useState(55);
   const swipeRef = useRef<HTMLDivElement>(null);
   const darkMode = theme === 'dark';
-
-  const coreFanTools = [
-    'Figma',
-    'FigJam',
-    'Notion',
-    'Maze Testing',
-    'Blender 4.5',
-    'Spline 3D',
-    'Loom',
-    'Jira',
-    'GitHub',
-    'Vercel',
-  ]
-    .map((n) => SKILLS.find((s) => s.name === n))
-    .filter((s): s is SkillItem => Boolean(s));
 
   const updateSwipe = (clientX: number) => {
     const el = swipeRef.current;
@@ -273,6 +342,9 @@ export const CraftLab3D: React.FC = () => {
     const r = el.getBoundingClientRect();
     setSwipePct(Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100)));
   };
+
+  const visibleCategories =
+    activeCategory === 'All' ? CATEGORY_ORDER : [activeCategory];
 
   return (
     <section
@@ -289,11 +361,11 @@ export const CraftLab3D: React.FC = () => {
         </span>
         <h2 className="mb-1.5">{t.skillsTitle}</h2>
         <p lang={enLang} className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-          Click any icon to view how I work with it across every project.
+          Click any icon to explore your organized skills across Design, UX Process, Systems &amp; Accessibility, and Code &amp; AI.
         </p>
       </div>
 
-      {/* Compact Left-to-Right Moving Skills Marquee (Real Icon/Favicon + Title ONLY!) */}
+      {/* Compact Left-to-Right Moving Skills Marquee (Real Icon/Favicon + Title ONLY) */}
       <div
         lang={enLang}
         className="marquee-shell relative w-full py-3 -mx-5 px-5 md:-mx-10 md:px-10 overflow-hidden"
@@ -315,10 +387,17 @@ export const CraftLab3D: React.FC = () => {
               <motion.button
                 key={`${sk.name}-${idx}`}
                 type="button"
-                whileHover={{ y: -4, scale: 1.04 }}
+                whileHover={reducedMotion ? undefined : { y: -4, scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setSelectedSkill(active ? null : sk)}
-                className="inline-flex items-center gap-3 rounded-2xl border px-4 py-3 shrink-0 shadow-sm transition-colors hover:border-[var(--accent)]"
+                onClick={() => {
+                  if (active) {
+                    setSelectedSkill(null);
+                  } else {
+                    setSelectedSkill(sk);
+                    setActiveCategory('All');
+                  }
+                }}
+                className="inline-flex items-center gap-3 min-h-[46px] rounded-2xl border px-4 py-2.5 shrink-0 shadow-sm transition-colors hover:border-[var(--accent)]"
                 style={{
                   backgroundColor: active ? 'var(--surface)' : 'var(--surface-elevated)',
                   borderColor: active ? sk.color : 'var(--border)',
@@ -336,23 +415,23 @@ export const CraftLab3D: React.FC = () => {
         </div>
       </div>
 
-      {/* Expanded Compact Explorer: Opens cleanly on click showing Real Icon + Skill Working + ALL 20 skills */}
+      {/* Expanded Classified Explorer: Grouped into the 4 original portfolio_26 categories! */}
       <AnimatePresence>
         {selectedSkill && (
           <motion.div
             key="skill-explorer"
             lang={enLang}
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            initial={{ opacity: 0, y: -12, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            exit={{ opacity: 0, y: -10, scale: 0.985 }}
             transition={SPRING_SPATIAL}
-            className="rounded-3xl border p-6 md:p-7 shadow-xl flex flex-col gap-6"
+            className="rounded-3xl border p-5 sm:p-7 shadow-xl flex flex-col gap-6"
             style={{
               backgroundColor: 'var(--surface-elevated)',
               borderColor: selectedSkill.color,
             }}
           >
-            {/* Active Skill Real Icon + How It Works */}
+            {/* Active Skill Detail Header */}
             <div
               className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b pb-5"
               style={{ borderColor: 'var(--border)' }}
@@ -373,9 +452,15 @@ export const CraftLab3D: React.FC = () => {
                   />
                 </div>
                 <div>
+                  <span
+                    className="font-mono text-[11px] font-semibold uppercase tracking-wider"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    {selectedSkill.category}
+                  </span>
                   <h3 className="text-2xl mb-1">{selectedSkill.name}</h3>
                   <p
-                    className="text-[15px] leading-relaxed max-w-[680px]"
+                    className="text-sm sm:text-[15px] leading-relaxed max-w-[680px]"
                     style={{ color: 'var(--muted)' }}
                   >
                     {selectedSkill.working}
@@ -386,31 +471,82 @@ export const CraftLab3D: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedSkill(null)}
                 aria-label="Close skill details"
-                className="h-9 w-9 rounded-full border flex items-center justify-center shrink-0 hover:border-[var(--accent)]"
+                className="h-10 w-10 rounded-full border flex items-center justify-center shrink-0 hover:border-[var(--accent)]"
                 style={{ borderColor: 'var(--border)' }}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* All 20 Skills — Real Icon/Favicon + Title Selector */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
-              {SKILLS.map((sk) => {
-                const isSel = selectedSkill.name === sk.name;
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
+              {(['All', ...CATEGORY_ORDER] as const).map((cat) => {
+                const isAct = activeCategory === cat;
                 return (
                   <button
-                    key={sk.name}
+                    key={cat}
                     type="button"
-                    onClick={() => setSelectedSkill(sk)}
-                    className="inline-flex items-center gap-2 sm:gap-2.5 rounded-xl border px-2.5 sm:px-3 py-2 text-left transition-colors hover:border-[var(--accent)]"
+                    role="tab"
+                    aria-selected={isAct}
+                    onClick={() => setActiveCategory(cat)}
+                    className="min-h-[36px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors"
                     style={{
-                      backgroundColor: isSel ? 'var(--surface)' : 'transparent',
-                      borderColor: isSel ? sk.color : 'var(--border)',
+                      backgroundColor: isAct ? 'var(--accent)' : 'var(--surface)',
+                      borderColor: isAct ? 'var(--accent)' : 'var(--border)',
+                      color: isAct ? 'var(--accent-fg)' : 'var(--muted)',
                     }}
                   >
-                    <SkillBrandIcon skill={sk} sizeClass="w-4 h-4" darkMode={darkMode} />
-                    <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate">{sk.name}</span>
+                    {cat}
                   </button>
+                );
+              })}
+            </div>
+
+            {/* 4 Classified Skill Groups (Design · UX Process · Systems & Accessibility · Code & AI) */}
+            <div
+              className={`grid grid-cols-1 ${
+                activeCategory === 'All' ? 'md:grid-cols-2 xl:grid-cols-4' : 'grid-cols-1'
+              } gap-4`}
+            >
+              {visibleCategories.map((cat) => {
+                const meta = CATEGORY_META[cat];
+                const items = SKILLS.filter((s) => s.category === cat);
+                return (
+                  <div
+                    key={cat}
+                    className="rounded-2xl border p-4 flex flex-col gap-3"
+                    style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                  >
+                    <div>
+                      <h4 className="text-xs font-mono font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--accent)' }}>
+                        {cat} ({items.length})
+                      </h4>
+                      <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+                        {meta.desc}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {items.map((sk) => {
+                        const isSel = selectedSkill.name === sk.name;
+                        return (
+                          <button
+                            key={sk.name}
+                            type="button"
+                            onClick={() => setSelectedSkill(sk)}
+                            className="inline-flex items-center gap-2 min-h-[38px] rounded-xl border px-3 py-1.5 text-left transition-colors hover:border-[var(--accent)]"
+                            style={{
+                              backgroundColor: isSel ? 'var(--surface-elevated)' : 'transparent',
+                              borderColor: isSel ? sk.color : 'var(--border)',
+                              boxShadow: isSel ? `0 0 0 1px ${sk.color}44` : undefined,
+                            }}
+                          >
+                            <SkillBrandIcon skill={sk} sizeClass="w-4 h-4" darkMode={darkMode} />
+                            <span className="text-xs font-semibold whitespace-nowrap">{sk.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -418,7 +554,7 @@ export const CraftLab3D: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Bottom Balanced Row: Wireframe <-> Production UI Slider + Responsive Tool Fan + My Honest Workflow */}
+      {/* Bottom Balanced Row: Wireframe <-> Production UI Slider + My Honest Workflow */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div
           className="lg:col-span-6 rounded-2xl border p-6 flex flex-col gap-4"
@@ -518,80 +654,24 @@ export const CraftLab3D: React.FC = () => {
         </div>
 
         <div
-          className="lg:col-span-6 rounded-2xl border p-6 flex flex-col justify-between gap-4"
+          className="lg:col-span-6 rounded-2xl border p-6 flex flex-col justify-center gap-3"
           style={{
             backgroundColor: 'var(--surface)',
             borderColor: 'var(--accent)',
           }}
         >
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <div
-                className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-              >
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <h3>{t.honestHeading}</h3>
+          <div className="flex items-center gap-3">
+            <div
+              className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            >
+              <ShieldCheck className="w-5 h-5" />
             </div>
-            <p lang={enLang} className="text-sm md:text-[15px] leading-relaxed" style={{ color: 'var(--fg)' }}>
-              {PROFILE.aiHonestyStatement}
-            </p>
+            <h3>{t.honestHeading}</h3>
           </div>
-
-          {/* Responsive Interactive Tool Stack Fan (arc spring on toggle/hover, clean wrapping grid on narrow mobile) */}
-          <div lang={enLang} className="pt-3 border-t flex flex-col gap-3" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setFanOpen((v) => !v)}
-                aria-expanded={fanOpen}
-                className="inline-flex items-center gap-2 min-h-[38px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors hover:border-[var(--accent)]"
-                style={{
-                  backgroundColor: 'var(--surface-elevated)',
-                  borderColor: fanOpen ? 'var(--accent)' : 'var(--border)',
-                  color: 'var(--fg)',
-                }}
-              >
-                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                <span>{fanOpen ? 'Collapse Tool Fan' : 'Fan Out Core Tool Stack (10)'}</span>
-              </button>
-              <span className="hidden sm:inline font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
-                Tap any icon to inspect
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {(fanOpen ? coreFanTools : coreFanTools.slice(0, 6)).map((tool, idx) => (
-                <motion.button
-                  key={tool.name}
-                  type="button"
-                  layout
-                  initial={reducedMotion ? undefined : { opacity: 0, scale: 0.78, rotate: -6 }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    rotate: fanOpen && !reducedMotion ? (idx - 4.5) * 1.4 : 0,
-                  }}
-                  whileHover={reducedMotion ? undefined : { y: -4, scale: 1.08, rotate: 0 }}
-                  transition={{ ...SPRING_SPATIAL, delay: fanOpen ? idx * 0.025 : 0 }}
-                  onClick={() => setSelectedSkill(tool)}
-                  title={tool.name}
-                  aria-label={`Inspect ${tool.name}`}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] rounded-xl border px-2.5 py-1.5 shadow-sm hover:border-[var(--accent)]"
-                  style={{
-                    backgroundColor: 'var(--surface-elevated)',
-                    borderColor: selectedSkill?.name === tool.name ? tool.color : 'var(--border)',
-                  }}
-                >
-                  <SkillBrandIcon skill={tool} sizeClass="w-4 h-4" darkMode={darkMode} />
-                  {fanOpen && (
-                    <span className="text-[11px] font-semibold whitespace-nowrap">{tool.name}</span>
-                  )}
-                </motion.button>
-              ))}
-            </div>
-          </div>
+          <p lang={enLang} className="text-sm md:text-[15px] leading-relaxed" style={{ color: 'var(--fg)' }}>
+            {PROFILE.aiHonestyStatement}
+          </p>
         </div>
       </div>
     </section>

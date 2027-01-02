@@ -1,12 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
 import { ORIGIN_STOPS } from '../data/portfolio';
 import { enLangProp, useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -14,58 +10,74 @@ export const OriginWalkthrough3D: React.FC = () => {
   const { lang, isMobile, reducedMotion, t } = useWalkthrough();
   const enLang = enLangProp(lang);
 
+  // Lazily load GSAP + ScrollTrigger ONLY on desktop (mobile stays native 120Hz & zero GSAP payload!)
   useEffect(() => {
     const sec = sectionRef.current;
     const track = trackRef.current;
     if (!sec || !track || isMobile || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+    let cancelled = false;
+    let revertFn: (() => void) | null = null;
 
-      gsap.to(track, {
-        x: () => -dist(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sec,
-          start: 'top top',
-          end: () => `+=${Math.max(1400, dist() + 420)}`,
-          pin: true,
-          scrub: 0.45,
-          invalidateOnRefresh: true,
-        },
-      });
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
+      ([{ default: gsap }, { ScrollTrigger }]) => {
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger);
 
-      const cards = gsap.utils.toArray<HTMLElement>('.origin-3d-card');
-      cards.forEach((card, i) => {
-        const ySwing = i % 2 === 0 ? 52 : -52;
-        gsap.fromTo(
-          card,
-          { y: ySwing, rotateY: 22, rotateZ: i % 2 === 0 ? -2.5 : 2.5, scale: 0.94 },
-          {
-            y: -ySwing,
-            rotateY: -22,
-            rotateZ: i % 2 === 0 ? 2.5 : -2.5,
-            scale: 1,
+        const ctx = gsap.context(() => {
+          const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+
+          gsap.to(track, {
+            x: () => -dist(),
             ease: 'none',
             scrollTrigger: {
               trigger: sec,
               start: 'top top',
               end: () => `+=${Math.max(1400, dist() + 420)}`,
-              scrub: 0.55,
+              pin: true,
+              scrub: 0.45,
+              invalidateOnRefresh: true,
             },
-          }
-        );
-      });
-    }, sec);
+          });
 
-    return () => ctx.revert();
+          const cards = gsap.utils.toArray<HTMLElement>('.origin-3d-card');
+          cards.forEach((card, i) => {
+            const ySwing = i % 2 === 0 ? 48 : -48;
+            gsap.fromTo(
+              card,
+              { y: ySwing, rotateY: 18, rotateZ: i % 2 === 0 ? -2 : 2, scale: 0.95 },
+              {
+                y: -ySwing,
+                rotateY: -18,
+                rotateZ: i % 2 === 0 ? 2 : -2,
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: sec,
+                  start: 'top top',
+                  end: () => `+=${Math.max(1400, dist() + 420)}`,
+                  scrub: 0.55,
+                },
+              }
+            );
+          });
+        }, sec);
+
+        revertFn = () => ctx.revert();
+      }
+    );
+
+    return () => {
+      cancelled = true;
+      revertFn?.();
+    };
   }, [isMobile, reducedMotion]);
 
   return (
     <section
       id="origin"
       ref={sectionRef}
-      className="relative z-10 min-h-[100svh] flex flex-col justify-center py-24 overflow-hidden perspective-stage"
+      className="relative z-10 min-h-[100svh] flex flex-col justify-center py-20 md:py-24 overflow-hidden perspective-stage"
     >
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -74,7 +86,7 @@ export const OriginWalkthrough3D: React.FC = () => {
             className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-2"
             style={{ color: 'var(--accent)' }}
           >
-            02 / 05 · 360° ORIGIN WALKTHROUGH
+            02 / 05 · 360° WALKTHROUGH
           </span>
           <h2>{t.originTitle}</h2>
         </div>
@@ -89,7 +101,7 @@ export const OriginWalkthrough3D: React.FC = () => {
         lang={enLang}
         className={
           isMobile
-            ? 'px-5 flex flex-col gap-6 max-w-[680px] mx-auto w-full'
+            ? 'px-5 flex flex-col gap-5 max-w-[680px] mx-auto w-full'
             : 'flex items-center gap-10 px-12 w-max preserve-3d py-14'
         }
       >
@@ -105,17 +117,17 @@ export const OriginWalkthrough3D: React.FC = () => {
           return (
             <motion.div
               key={stop.id}
-              initial={isMobile ? { opacity: 0, x: idx % 2 === 0 ? -32 : 32 } : undefined}
-              whileInView={isMobile ? { opacity: 1, x: 0 } : undefined}
-              viewport={{ once: true, amount: 0.25 }}
+              initial={isMobile ? { opacity: 0, y: 18 } : undefined}
+              whileInView={isMobile ? { opacity: 1, y: 0 } : undefined}
+              viewport={{ once: true, amount: 0.2 }}
               transition={SPRING_SPATIAL}
               className={`origin-3d-card ${isMobile ? 'w-full' : 'w-[410px] shrink-0'}`}
             >
               <TiltCard3D
-                maxTilt={12}
-                className="rounded-3xl border p-7 backdrop-blur-xl shadow-2xl h-full flex flex-col justify-between gap-5"
+                maxTilt={isMobile ? 0 : 10}
+                className="rounded-3xl border p-6 md:p-7 shadow-xl h-full flex flex-col justify-between gap-5"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 84%, transparent)',
+                  backgroundColor: 'var(--surface-elevated)',
                   borderColor: 'var(--border)',
                 }}
               >
