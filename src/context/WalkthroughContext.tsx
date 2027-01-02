@@ -1,11 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS, type ProjectRecord } from '../data/portfolio';
 import { TRANSLATIONS, type LangCode, type UIStrings } from '../data/translations';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export type ThemeMode = 'dark' | 'light';
 export type CvdMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'grayscale';
@@ -58,6 +54,7 @@ interface WalkthroughValue {
   pushToast: (title: string, detail?: string) => void;
   dismissToast: (id: string) => void;
   scrollTo: (id: string) => void;
+  registerScrollListener: (listener: () => void) => () => void;
 }
 
 const WalkthroughContext = createContext<WalkthroughValue | null>(null);
@@ -96,10 +93,17 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [phoneAutoOrbit, setPhoneAutoOrbit] = useState(false);
   const [activeSkillIndex, setActiveSkillIndex] = useState(0);
   const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
-  const [osReducedMotion, setOsReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [osReducedMotion, setOsReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 860 : false
+  );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
+  const scrollListenersRef = useRef<Set<() => void>>(new Set());
 
   const reducedMotion = osReducedMotion || manualReduceMotion;
 
@@ -170,17 +174,23 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     lenisRef.current = lenis;
 
     lenis.on('scroll', () => {
-      ScrollTrigger.update();
+      scrollListenersRef.current.forEach((listener) => listener());
       onScroll();
     });
 
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    let active = true;
+    let rafId = 0;
+    const raf = (time: number) => {
+      if (!active) return;
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
     onScroll();
 
     return () => {
-      gsap.ticker.remove(tick);
+      active = false;
+      window.cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -260,6 +270,13 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     else el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const registerScrollListener = useCallback((listener: () => void) => {
+    scrollListenersRef.current.add(listener);
+    return () => {
+      scrollListenersRef.current.delete(listener);
+    };
+  }, []);
+
   return (
     <WalkthroughContext.Provider
       value={{
@@ -304,6 +321,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         pushToast,
         dismissToast,
         scrollTo,
+        registerScrollListener,
       }}
     >
       {children}

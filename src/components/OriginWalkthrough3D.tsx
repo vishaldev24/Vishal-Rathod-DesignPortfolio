@@ -1,64 +1,93 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
 import { ORIGIN_STOPS } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { isMobile, reducedMotion, t } = useWalkthrough();
+  const { isMobile, reducedMotion, registerScrollListener, t } = useWalkthrough();
 
   useEffect(() => {
     const sec = sectionRef.current;
     const track = trackRef.current;
-    if (!sec || !track || isMobile || reducedMotion) return;
+    if (
+      !sec ||
+      !track ||
+      isMobile ||
+      reducedMotion ||
+      typeof window === 'undefined' ||
+      window.innerWidth < 860
+    ) {
+      return;
+    }
 
-    const ctx = gsap.context(() => {
-      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+    let cancelled = false;
+    let ctx: { revert: () => void } | null = null;
+    let unregisterScroll: (() => void) | null = null;
 
-      gsap.to(track, {
-        x: () => -dist(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sec,
-          start: 'top top',
-          end: () => `+=${Math.max(1400, dist() + 420)}`,
-          pin: true,
-          scrub: 0.45,
-          invalidateOnRefresh: true,
-        },
-      });
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
+      .then(([{ default: gsap }, { ScrollTrigger }]) => {
+        if (cancelled) return;
 
-      const cards = gsap.utils.toArray<HTMLElement>('.origin-3d-card');
-      cards.forEach((card, i) => {
-        const ySwing = i % 2 === 0 ? 52 : -52;
-        gsap.fromTo(
-          card,
-          { y: ySwing, rotateY: 22, rotateZ: i % 2 === 0 ? -2.5 : 2.5, scale: 0.94 },
-          {
-            y: -ySwing,
-            rotateY: -22,
-            rotateZ: i % 2 === 0 ? 2.5 : -2.5,
-            scale: 1,
+        gsap.registerPlugin(ScrollTrigger);
+
+        unregisterScroll = registerScrollListener(() => {
+          ScrollTrigger.update();
+        });
+
+        ctx = gsap.context(() => {
+          const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+
+          gsap.to(track, {
+            x: () => -dist(),
             ease: 'none',
             scrollTrigger: {
               trigger: sec,
               start: 'top top',
               end: () => `+=${Math.max(1400, dist() + 420)}`,
-              scrub: 0.55,
+              pin: true,
+              scrub: 0.45,
+              invalidateOnRefresh: true,
             },
-          }
-        );
-      });
-    }, sec);
+          });
 
-    return () => ctx.revert();
-  }, [isMobile, reducedMotion]);
+          const cards = gsap.utils.toArray<HTMLElement>('.origin-3d-card');
+          cards.forEach((card, i) => {
+            const ySwing = i % 2 === 0 ? 52 : -52;
+            gsap.fromTo(
+              card,
+              { y: ySwing, rotateY: 22, rotateZ: i % 2 === 0 ? -2.5 : 2.5, scale: 0.94 },
+              {
+                y: -ySwing,
+                rotateY: -22,
+                rotateZ: i % 2 === 0 ? 2.5 : -2.5,
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: sec,
+                  start: 'top top',
+                  end: () => `+=${Math.max(1400, dist() + 420)}`,
+                  scrub: 0.55,
+                },
+              }
+            );
+          });
+        }, sec);
+
+        ScrollTrigger.refresh();
+      })
+      .catch(() => {
+        // Gracefully fall back to static layout if chunk fails to load
+      });
+
+    return () => {
+      cancelled = true;
+      unregisterScroll?.();
+      ctx?.revert();
+    };
+  }, [isMobile, reducedMotion, registerScrollListener]);
 
   return (
     <section
