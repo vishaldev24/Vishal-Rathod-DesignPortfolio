@@ -1,11 +1,10 @@
-const CACHE_NAME = 'vishal-ux-shell-v1';
+const CACHE_NAME = 'vishal-ux-shell-v2';
 const CORE_ASSETS = [
   '/',
   '/manifest.webmanifest',
-  '/assets/vishal-profile.jpg',
+  '/assets/vishal-profile-sm.jpg',
   '/assets/vishal-avatar.webp',
   '/assets/icon-192.png',
-  '/assets/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
