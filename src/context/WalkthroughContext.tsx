@@ -253,12 +253,27 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const scrollTo = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -16 });
-    else el.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+  const scrollTo = useCallback(
+    (id: string) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (lenisRef.current) {
+        const rootStyle = window.getComputedStyle(document.documentElement);
+        const fromVar = parseFloat(rootStyle.getPropertyValue('--nav-top-clearance'));
+        const fromScrollPadding = parseFloat(rootStyle.scrollPaddingTop);
+        const topClearance =
+          Number.isFinite(fromVar) && fromVar > 0
+            ? fromVar
+            : Number.isFinite(fromScrollPadding) && fromScrollPadding > 0
+              ? fromScrollPadding
+              : 79;
+        lenisRef.current.scrollTo(el, { offset: -topClearance });
+      } else {
+        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    },
+    [reducedMotion]
+  );
 
   return (
     <WalkthroughContext.Provider

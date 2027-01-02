@@ -18,8 +18,16 @@
   --grid: rgba(14, 17, 23, 0.055);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
+  --nav-top-clearance: calc(4rem + 15px + var(--safe-top));
+  --nav-bottom-clearance: calc(62px + 0.65rem + var(--safe-bottom) + 12px);
   --font-display: 'Space Grotesk', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif;
   --font-body: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-bottom-clearance: 12px;
+  }
 }
 
 html.dark {
@@ -93,6 +101,8 @@ html[data-highlight-links='true'] :focus-visible {
 html {
   font-size: 16px;
   scroll-behavior: auto;
+  scroll-padding-top: var(--nav-top-clearance);
+  scroll-padding-bottom: var(--nav-bottom-clearance);
   background: var(--bg);
   color: var(--fg);
 }

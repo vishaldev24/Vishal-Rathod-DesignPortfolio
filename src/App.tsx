@@ -45,7 +45,7 @@ export const App: React.FC = () => {
       <SpatialNav />
       <AccessibilityPanel />
 
-      <main className="relative z-10 pb-24 md:pb-0">
+      <main className="relative z-10 pb-[calc(var(--nav-bottom-clearance)+0.75rem)] md:pb-0">
         <Hero3D />
         <OriginWalkthrough3D />
         <WorkOrbit3D />
