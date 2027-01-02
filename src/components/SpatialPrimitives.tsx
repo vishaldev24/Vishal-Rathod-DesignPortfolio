@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import { Accessibility, Compass, Home, Layers, Mail, Moon, Sun, Wrench, X } from 'lucide-react';
 import { useWalkthrough } from '../context/WalkthroughContext';
@@ -165,10 +165,65 @@ export const ToastStack: React.FC = () => {
   );
 };
 
+const FOCUS_RING_BUFFER = 12;
+
+/**
+ * Measures a fixed top/bottom navigation overlay and writes its viewport clearance
+ * plus a focus-ring buffer to a root CSS custom property for scroll-padding.
+ */
+function useNavClearance(
+  ref: React.RefObject<HTMLElement | null>,
+  cssVar: '--nav-top-clearance' | '--nav-bottom-clearance',
+  edge: 'top' | 'bottom',
+  textScale: number
+) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const root = document.documentElement;
+
+    const update = () => {
+      const style = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      const isHidden = style.display === 'none' || style.visibility === 'hidden' || rect.height === 0;
+
+      if (isHidden) {
+        root.style.setProperty(cssVar, `${FOCUS_RING_BUFFER}px`);
+        return;
+      }
+
+      const clearance =
+        edge === 'top'
+          ? Math.ceil(Math.max(0, rect.bottom) + FOCUS_RING_BUFFER)
+          : Math.ceil(Math.max(0, window.innerHeight - rect.top) + FOCUS_RING_BUFFER);
+
+      root.style.setProperty(cssVar, `${clearance}px`);
+    };
+
+    update();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(update);
+      observer.observe(el);
+    }
+
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.removeProperty(cssVar);
+    };
+  }, [ref, cssVar, edge, textScale]);
+}
+
 /* Global Scroll-Synced Header featuring small tasteful real avatar pill + 360° degree telemetry */
 export const SpatialNav: React.FC = () => {
-  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, setEnhanceOpen } =
+  const { theme, toggleTheme, scrollProgress, activeChapter, scrollTo, t, setEnhanceOpen, textScale } =
     useWalkthrough();
+  const headerRef = useRef<HTMLElement | null>(null);
+  useNavClearance(headerRef, '--nav-top-clearance', 'top', textScale);
   const items = [
     { id: 'hero', label: t.navIndex },
     { id: 'origin', label: t.navOrigin },
@@ -179,7 +234,7 @@ export const SpatialNav: React.FC = () => {
   const deg = Math.round(scrollProgress * 360);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
+    <header ref={headerRef} className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
       <div className="h-[3px] w-full" style={{ backgroundColor: 'var(--border)' }}>
         <div
           className="h-full origin-left bg-gradient-to-r from-[#007796] via-[#6D28D9] to-[#9A6700] dark:from-[#22C8E8] dark:via-[#A78BFA] dark:to-[#F5C451]"
@@ -292,7 +347,9 @@ export const SpatialNav: React.FC = () => {
 
 /* Thumb-friendly Mobile Web-App Bottom Chapter Navigation Dock (md:hidden, respects safe-area insets) */
 export const MobileChapterDock: React.FC = () => {
-  const { activeChapter, scrollTo, t } = useWalkthrough();
+  const { activeChapter, scrollTo, t, textScale } = useWalkthrough();
+  const dockRef = useRef<HTMLElement | null>(null);
+  useNavClearance(dockRef, '--nav-bottom-clearance', 'bottom', textScale);
   const chapters = [
     { id: 'hero', label: t.navIndex, icon: Home },
     { id: 'origin', label: t.navOrigin, icon: Compass },
@@ -303,6 +360,7 @@ export const MobileChapterDock: React.FC = () => {
 
   return (
     <nav
+      ref={dockRef}
       aria-label="Mobile chapter navigation"
       className="md:hidden fixed left-3 right-3 z-[220] rounded-2xl border backdrop-blur-xl shadow-2xl px-1.5 py-1.5"
       style={{
