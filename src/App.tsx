@@ -47,7 +47,7 @@ const AppShell: React.FC = () => {
         </Suspense>
       )}
 
-      <main className="relative z-10 pb-24 md:pb-0">
+      <main className="relative z-10 pb-24 lg:pb-0">
         <Hero3D />
         <Suspense fallback={<SectionFallback id="origin" height="min-h-[540px]" />}>
           <OriginWalkthrough3D />
