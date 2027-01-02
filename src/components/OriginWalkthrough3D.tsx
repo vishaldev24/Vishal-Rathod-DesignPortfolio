@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { isMobile, reducedMotion, t } = useWalkthrough();
+  const { isMobile, reducedMotion, textScale, t } = useWalkthrough();
 
   useEffect(() => {
     const sec = sectionRef.current;
@@ -36,7 +36,9 @@ export const OriginWalkthrough3D: React.FC = () => {
 
       const cards = gsap.utils.toArray<HTMLElement>('.origin-3d-card');
       cards.forEach((card, i) => {
-        const ySwing = i % 2 === 0 ? 52 : -52;
+        const availableHeadroom = Math.max(0, (window.innerHeight - card.offsetHeight) * 0.25);
+        const maxSwing = Math.min(52, Math.max(0, Math.round(availableHeadroom)));
+        const ySwing = i % 2 === 0 ? maxSwing : -maxSwing;
         gsap.fromTo(
           card,
           { y: ySwing, rotateY: 22, rotateZ: i % 2 === 0 ? -2.5 : 2.5, scale: 0.94 },
@@ -51,6 +53,7 @@ export const OriginWalkthrough3D: React.FC = () => {
               start: 'top top',
               end: () => `+=${Math.max(1400, dist() + 420)}`,
               scrub: 0.55,
+              invalidateOnRefresh: true,
             },
           }
         );
@@ -58,13 +61,13 @@ export const OriginWalkthrough3D: React.FC = () => {
     }, sec);
 
     return () => ctx.revert();
-  }, [isMobile, reducedMotion]);
+  }, [isMobile, reducedMotion, textScale]);
 
   return (
     <section
       id="origin"
       ref={sectionRef}
-      className="relative z-10 min-h-[100svh] flex flex-col justify-center py-24 overflow-hidden perspective-stage"
+      className="relative z-10 min-h-[100svh] flex flex-col justify-center py-14 md:py-20 overflow-x-clip perspective-stage"
     >
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -84,7 +87,7 @@ export const OriginWalkthrough3D: React.FC = () => {
         className={
           isMobile
             ? 'px-5 flex flex-col gap-6 max-w-[680px] mx-auto w-full'
-            : 'flex items-center gap-10 px-12 w-max preserve-3d py-14'
+            : 'flex items-stretch gap-10 px-12 w-max preserve-3d py-8'
         }
       >
         {ORIGIN_STOPS.map((stop, idx) => {
@@ -103,17 +106,17 @@ export const OriginWalkthrough3D: React.FC = () => {
               whileInView={isMobile ? { opacity: 1, x: 0 } : undefined}
               viewport={{ once: true, amount: 0.25 }}
               transition={SPRING_SPATIAL}
-              className={`origin-3d-card ${isMobile ? 'w-full' : 'w-[410px] shrink-0'}`}
+              className={`origin-3d-card ${isMobile ? 'w-full' : 'w-[min(26rem,56vw)] shrink-0'} min-h-[18rem] flex flex-col`}
             >
               <TiltCard3D
                 maxTilt={12}
-                className="rounded-3xl border p-7 backdrop-blur-xl shadow-2xl h-full flex flex-col justify-between gap-5"
+                className="rounded-3xl border p-5 sm:p-7 backdrop-blur-xl shadow-2xl flex-1 min-h-full flex flex-col justify-between gap-5"
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 84%, transparent)',
                   borderColor: 'var(--border)',
                 }}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className="font-mono text-[11px] font-semibold tracking-[0.14em] px-3 py-1 rounded-full border"
                     style={{ borderColor: accent, color: accent }}
@@ -123,15 +126,15 @@ export const OriginWalkthrough3D: React.FC = () => {
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
                 </div>
 
-                <div>
-                  <div className="text-3xl font-extrabold tracking-tight mb-2" style={{ color: accent }}>
+                <div className="min-w-0">
+                  <div className="text-[clamp(1.25rem,6vw,1.875rem)] font-extrabold tracking-tight mb-2 break-words" style={{ color: accent }}>
                     {stop.metric}
                   </div>
-                  <h3 className="text-2xl font-bold tracking-tight">{stop.title}</h3>
-                  <p className="font-mono text-[11px] mt-1 mb-3" style={{ color: 'var(--muted)' }}>
+                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight break-words">{stop.title}</h3>
+                  <p className="font-mono text-[11px] mt-1 mb-3 break-words" style={{ color: 'var(--muted)' }}>
                     {stop.subtitle}
                   </p>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+                  <p className="text-sm leading-relaxed break-words" style={{ color: 'var(--muted)' }}>
                     {stop.detail}
                   </p>
                 </div>

@@ -14,10 +14,11 @@ const CVD_OPTIONS: Array<{ id: CvdMode; label: string }> = [
 ];
 
 const TEXT_SCALES = [
-  { value: 100, label: 'A' },
-  { value: 112, label: 'A+' },
-  { value: 125, label: 'A++' },
-  { value: 138, label: 'XL' },
+  { value: 100, label: '100%' },
+  { value: 125, label: '125%' },
+  { value: 150, label: '150%' },
+  { value: 175, label: '175%' },
+  { value: 200, label: '200%' },
 ];
 
 /* SVG Color-Blindness Filters + Interactive Reading Guide + Enhance Drawer */
@@ -190,15 +191,16 @@ export const AccessibilityPanel: React.FC = () => {
                       <Type className="w-4 h-4" />
                       {t.a11yTextSize} ({textScale}%)
                     </div>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-2">
                       {TEXT_SCALES.map((sc) => {
                         const active = textScale === sc.value;
                         return (
                           <button
                             key={sc.value}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => setTextScale(sc.value)}
-                            className="rounded-xl border py-2.5 font-bold text-sm transition-colors"
+                            className="rounded-xl border px-2 py-2.5 font-bold text-sm transition-colors whitespace-nowrap"
                             style={{
                               borderColor: active ? 'var(--accent)' : 'var(--border)',
                               backgroundColor: active ? 'var(--accent)' : 'transparent',
