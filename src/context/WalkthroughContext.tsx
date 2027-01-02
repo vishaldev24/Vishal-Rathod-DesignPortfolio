@@ -70,6 +70,13 @@ export const useWalkthrough = () => {
 
 const CHAPTER_IDS = ['hero', 'origin', 'work', 'craft', 'contact'];
 
+const INDIC_FONT_URLS: Partial<Record<LangCode, string>> = {
+  hi: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap',
+  kn: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap',
+  ta: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap',
+  te: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap',
+};
+
 export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Persist user theme choice (defaults cleanly to Light Mode when unset)
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -126,6 +133,22 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     });
   }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
+
+  // Lazy-load Indic Noto Sans stylesheet on demand when an Indic language is selected
+  useEffect(() => {
+    const href = INDIC_FONT_URLS[lang];
+    if (!href) return;
+    if (document.head.querySelector(`link[data-indic-font="${lang}"]`)) return;
+
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.indicFont = lang;
+    link.onerror = () => {
+      // Fall back silently to system-ui, sans-serif if Google Fonts is unreachable
+    };
+    document.head.appendChild(link);
+  }, [lang]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
