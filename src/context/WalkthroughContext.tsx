@@ -44,14 +44,7 @@ interface WalkthroughValue {
   activeProjectIndex: number;
   setActiveProjectIndex: (idx: number) => void;
   activeProject: ProjectRecord;
-  phoneOrbitOffset: number;
-  setPhoneOrbitOffset: (rad: number) => void;
-  phoneAutoOrbit: boolean;
-  setPhoneAutoOrbit: (v: boolean) => void;
-  activeSkillIndex: number;
-  setActiveSkillIndex: (i: number) => void;
-  drawerProject: ProjectRecord | null;
-  setDrawerProject: (p: ProjectRecord | null) => void;
+  readonly activeSkillIndex: number;
   reducedMotion: boolean;
   isMobile: boolean;
   toasts: ToastItem[];
@@ -92,10 +85,6 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState(1);
   const [activeProjectIndex, setActiveProjectIndexState] = useState(0);
-  const [phoneOrbitOffset, setPhoneOrbitOffset] = useState(0);
-  const [phoneAutoOrbit, setPhoneAutoOrbit] = useState(false);
-  const [activeSkillIndex, setActiveSkillIndex] = useState(0);
-  const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
   const [osReducedMotion, setOsReducedMotion] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -290,14 +279,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         activeProjectIndex,
         setActiveProjectIndex,
         activeProject: PROJECTS[activeProjectIndex],
-        phoneOrbitOffset,
-        setPhoneOrbitOffset,
-        phoneAutoOrbit,
-        setPhoneAutoOrbit,
-        activeSkillIndex,
-        setActiveSkillIndex,
-        drawerProject,
-        setDrawerProject,
+        activeSkillIndex: 0,
         reducedMotion,
         isMobile,
         toasts,
