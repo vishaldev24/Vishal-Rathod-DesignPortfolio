@@ -164,12 +164,26 @@ const MorphBridgeParticles: React.FC = () => {
   );
 };
 
+const AVATAR_TARGET_POS = new THREE.Vector3();
+const AVATAR_TARGET_SCALE = new THREE.Vector3();
+const CUBE_TARGET_SCALE = new THREE.Vector3();
+const CUBE_TARGET_POS = new THREE.Vector3();
+const ORB_TARGET_SCALE = new THREE.Vector3();
+const ORB_TARGET_POS = new THREE.Vector3();
+
 /* REAL Blender 4.5 3D Avatar Medallion walking through the 360° portfolio */
 const BlenderAvatarGuide: React.FC = () => {
   const { scene } = useGLTF('/models/vishal_avatar_rig.glb');
   const avatarTex = useTexture('/assets/vishal-avatar.webp');
   const monogramTex = useMemo(() => buildMonogramTexture(), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const { tealRing, violetRing } = useMemo(
+    () => ({
+      tealRing: cloned.getObjectByName('GyroTeal'),
+      violetRing: cloned.getObjectByName('GyroViolet'),
+    }),
+    [cloned]
+  );
   const groupRef = useRef<THREE.Group>(null);
   const { scrollProgress, activeChapter, isMobile, reducedMotion } = useWalkthrough();
 
@@ -233,8 +247,10 @@ const BlenderAvatarGuide: React.FC = () => {
       ry = state.clock.elapsedTime * 0.35;
     }
 
-    g.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 3.8));
-    g.scale.lerp(new THREE.Vector3(ts, ts, ts), Math.min(1, dt * 4.5));
+    AVATAR_TARGET_POS.set(tx, ty, tz);
+    AVATAR_TARGET_SCALE.set(ts, ts, ts);
+    g.position.lerp(AVATAR_TARGET_POS, Math.min(1, dt * 3.8));
+    g.scale.lerp(AVATAR_TARGET_SCALE, Math.min(1, dt * 4.5));
     g.visible = g.scale.x > 0.04;
 
     if (!reducedMotion && g.visible) {
@@ -242,8 +258,7 @@ const BlenderAvatarGuide: React.FC = () => {
       g.rotation.x += (-state.pointer.y * 0.16 - g.rotation.x) * Math.min(1, dt * 4.5);
     }
 
-    const tealRing = cloned.getObjectByName('GyroTeal');
-    const violetRing = cloned.getObjectByName('GyroViolet');
+    // Subtle counter-rotation on Blender gyro rings inside the avatar rig
     if (tealRing && !reducedMotion && g.visible) tealRing.rotation.z += dt * 0.45;
     if (violetRing && !reducedMotion && g.visible) violetRing.rotation.x -= dt * 0.32;
   });
@@ -270,12 +285,14 @@ const BlenderCubeSculpture: React.FC = () => {
 
     const showCube = activeChapter === 1 || activeChapter === 2;
     const goalScale = showCube ? (isMobile ? 0.5 : 0.9) : 0.02;
-    g.scale.lerp(new THREE.Vector3(goalScale, goalScale, goalScale), Math.min(1, dt * 3.8));
+    CUBE_TARGET_SCALE.set(goalScale, goalScale, goalScale);
+    g.scale.lerp(CUBE_TARGET_SCALE, Math.min(1, dt * 3.8));
     g.visible = g.scale.x > 0.04;
 
     const tx = activeChapter === 1 ? 0 : Math.sin(scrollProgress * Math.PI * 2) * 1.9;
     const ty = activeChapter === 1 ? 0 : Math.cos(scrollProgress * Math.PI * 2) * 0.45;
-    g.position.lerp(new THREE.Vector3(tx, ty, -2.5), Math.min(1, dt * 3.5));
+    CUBE_TARGET_POS.set(tx, ty, -2.5);
+    g.position.lerp(CUBE_TARGET_POS, Math.min(1, dt * 3.5));
 
     if (!reducedMotion && g.visible) {
       g.rotation.y = scrollProgress * Math.PI * 2.5 + state.clock.elapsedTime * 0.16;
@@ -293,6 +310,14 @@ const BlenderCubeSculpture: React.FC = () => {
 const BlenderCraftOrb: React.FC = () => {
   const { scene } = useGLTF('/models/craft_orb.glb');
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const { tRing, vRing, gRing } = useMemo(
+    () => ({
+      tRing: cloned.getObjectByName('AstrolabeTeal'),
+      vRing: cloned.getObjectByName('AstrolabeViolet'),
+      gRing: cloned.getObjectByName('AstrolabeGold'),
+    }),
+    [cloned]
+  );
   const groupRef = useRef<THREE.Group>(null);
   const { activeChapter, activeSkillIndex, isMobile, reducedMotion } = useWalkthrough();
 
@@ -303,21 +328,20 @@ const BlenderCraftOrb: React.FC = () => {
 
     const showOrb = !isMobile && (activeChapter === 4 || activeChapter === 5);
     const goalScale = showOrb ? (activeChapter === 4 ? 0.72 : 0.52) : 0.01;
-    g.scale.lerp(new THREE.Vector3(goalScale, goalScale, goalScale), Math.min(1, dt * 4.2));
+    ORB_TARGET_SCALE.set(goalScale, goalScale, goalScale);
+    g.scale.lerp(ORB_TARGET_SCALE, Math.min(1, dt * 4.2));
     g.visible = g.scale.x > 0.04;
 
     const tx = activeChapter === 4 ? 3.55 : 3.25;
     const ty = activeChapter === 4 ? 1.55 : 1.45;
-    g.position.lerp(new THREE.Vector3(tx, ty, -2.2), Math.min(1, dt * 3.8));
+    ORB_TARGET_POS.set(tx, ty, -2.2);
+    g.position.lerp(ORB_TARGET_POS, Math.min(1, dt * 3.8));
 
     if (!reducedMotion && g.visible) {
       const targetRotY = activeSkillIndex * (Math.PI / 2) + state.clock.elapsedTime * 0.22;
       g.rotation.y += (targetRotY - g.rotation.y) * Math.min(1, dt * 3.5);
       g.rotation.x = Math.sin(state.clock.elapsedTime * 0.35) * 0.22 - state.pointer.y * 0.18;
 
-      const tRing = cloned.getObjectByName('AstrolabeTeal');
-      const vRing = cloned.getObjectByName('AstrolabeViolet');
-      const gRing = cloned.getObjectByName('AstrolabeGold');
       if (tRing) tRing.rotation.z += dt * 0.45;
       if (vRing) vRing.rotation.x -= dt * 0.35;
       if (gRing) gRing.rotation.y += dt * 0.28;
