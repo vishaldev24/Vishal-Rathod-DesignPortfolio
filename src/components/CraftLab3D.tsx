@@ -288,14 +288,14 @@ export const CraftLab3D: React.FC = () => {
         </span>
         <h2 className="mb-1.5">{t.skillsTitle}</h2>
         <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-          Click any icon to view how I work with it across every project.
+          {t.skillsSub}
         </p>
       </div>
 
       {/* Compact Left-to-Right Moving Skills Marquee (Real Icon/Favicon + Title ONLY!) */}
       <div
         className="marquee-shell relative w-full py-3 -mx-5 px-5 md:-mx-10 md:px-10 overflow-hidden"
-        aria-label="Skills moving left to right"
+        aria-label={t.toolsTitle}
       >
         <div
           className="pointer-events-none absolute inset-y-0 left-0 w-16 z-10"
@@ -542,6 +542,7 @@ export const CraftLab3D: React.FC = () => {
                 type="button"
                 onClick={() => setFanOpen((v) => !v)}
                 aria-expanded={fanOpen}
+                aria-label={`${t.toolsTitle}: ${fanOpen ? t.collapseToolFan : t.expandToolFan}`}
                 className="inline-flex items-center gap-2 min-h-[38px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors hover:border-[var(--accent)]"
                 style={{
                   backgroundColor: 'var(--surface-elevated)',
@@ -550,10 +551,10 @@ export const CraftLab3D: React.FC = () => {
                 }}
               >
                 <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                <span>{fanOpen ? 'Collapse Tool Fan' : 'Fan Out Core Tool Stack (10)'}</span>
+                <span>{fanOpen ? t.collapseToolFan : t.expandToolFan}</span>
               </button>
               <span className="hidden sm:inline font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
-                Tap any icon to inspect
+                {t.tapIconHint}
               </span>
             </div>
 

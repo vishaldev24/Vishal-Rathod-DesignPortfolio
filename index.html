@@ -45,14 +45,41 @@
     />
     <meta name="twitter:image" content="/assets/og-preview.png" />
 
-    <!-- Instant Theme Restore Before First Paint (prevents flash) -->
+    <!-- Instant Theme & Enhance Restore Before First Paint (prevents flash) -->
     <script>
       (function () {
+        var root = document.documentElement;
         try {
           var saved = localStorage.getItem('vr-portfolio-theme');
           if (saved === 'dark') {
-            document.documentElement.classList.add('dark');
+            root.classList.add('dark');
           }
+        } catch (e) {}
+        try {
+          var raw = localStorage.getItem('vr-portfolio-enhance-v1');
+          if (!raw) return;
+          var prefs = JSON.parse(raw);
+          if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) return;
+          var langs = ['en', 'hi', 'te', 'ta', 'kn', 'es', 'fr'];
+          var scales = [100, 112, 125, 138];
+          var cvds = ['none', 'deuteranopia', 'protanopia', 'tritanopia', 'grayscale'];
+          var lang = langs.indexOf(prefs.lang) !== -1 ? prefs.lang : 'en';
+          var textScale = typeof prefs.textScale === 'number' && scales.indexOf(prefs.textScale) !== -1 ? prefs.textScale : 100;
+          var cvdMode = cvds.indexOf(prefs.cvdMode) !== -1 ? prefs.cvdMode : 'none';
+          var highContrast = prefs.highContrast === true;
+          var dyslexia = prefs.dyslexia === true;
+          var highlightLinks = prefs.highlightLinks === true;
+          var manualReduceMotion = prefs.manualReduceMotion === true;
+          var osReduceMotion = Boolean(
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          );
+          root.lang = lang;
+          root.style.fontSize = (16 * textScale) / 100 + 'px';
+          root.dataset.highContrast = highContrast ? 'true' : 'false';
+          root.dataset.cvd = cvdMode;
+          root.dataset.dyslexia = dyslexia ? 'true' : 'false';
+          root.dataset.highlightLinks = highlightLinks ? 'true' : 'false';
+          root.dataset.reduceMotion = manualReduceMotion || osReduceMotion ? 'true' : 'false';
         } catch (e) {}
       })();
     </script>

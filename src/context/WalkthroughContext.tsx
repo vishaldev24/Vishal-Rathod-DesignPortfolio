@@ -69,6 +69,100 @@ export const useWalkthrough = () => {
 };
 
 const CHAPTER_IDS = ['hero', 'origin', 'work', 'craft', 'contact'];
+export const ENHANCE_STORAGE_KEY = 'vr-portfolio-enhance-v1';
+
+const VALID_LANGS: ReadonlyArray<LangCode> = ['en', 'hi', 'te', 'ta', 'kn', 'es', 'fr'];
+const VALID_TEXT_SCALES: ReadonlyArray<number> = [100, 112, 125, 138];
+const VALID_CVD_MODES: ReadonlyArray<CvdMode> = [
+  'none',
+  'deuteranopia',
+  'protanopia',
+  'tritanopia',
+  'grayscale',
+];
+
+export interface EnhancePreferences {
+  lang: LangCode;
+  textScale: number;
+  highContrast: boolean;
+  cvdMode: CvdMode;
+  dyslexia: boolean;
+  highlightLinks: boolean;
+  readingGuide: boolean;
+  manualReduceMotion: boolean;
+}
+
+export const DEFAULT_ENHANCE_PREFS: EnhancePreferences = {
+  lang: 'en',
+  textScale: 100,
+  highContrast: false,
+  cvdMode: 'none',
+  dyslexia: false,
+  highlightLinks: false,
+  readingGuide: false,
+  manualReduceMotion: false,
+};
+
+export const parseEnhancePrefs = (raw: string | null): EnhancePreferences => {
+  if (!raw) return { ...DEFAULT_ENHANCE_PREFS };
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ...DEFAULT_ENHANCE_PREFS };
+    }
+    const obj = parsed as Record<string, unknown>;
+    return {
+      lang:
+        typeof obj.lang === 'string' && VALID_LANGS.includes(obj.lang as LangCode)
+          ? (obj.lang as LangCode)
+          : DEFAULT_ENHANCE_PREFS.lang,
+      textScale:
+        typeof obj.textScale === 'number' && VALID_TEXT_SCALES.includes(obj.textScale)
+          ? obj.textScale
+          : DEFAULT_ENHANCE_PREFS.textScale,
+      highContrast:
+        typeof obj.highContrast === 'boolean'
+          ? obj.highContrast
+          : DEFAULT_ENHANCE_PREFS.highContrast,
+      cvdMode:
+        typeof obj.cvdMode === 'string' && VALID_CVD_MODES.includes(obj.cvdMode as CvdMode)
+          ? (obj.cvdMode as CvdMode)
+          : DEFAULT_ENHANCE_PREFS.cvdMode,
+      dyslexia:
+        typeof obj.dyslexia === 'boolean' ? obj.dyslexia : DEFAULT_ENHANCE_PREFS.dyslexia,
+      highlightLinks:
+        typeof obj.highlightLinks === 'boolean'
+          ? obj.highlightLinks
+          : DEFAULT_ENHANCE_PREFS.highlightLinks,
+      readingGuide:
+        typeof obj.readingGuide === 'boolean'
+          ? obj.readingGuide
+          : DEFAULT_ENHANCE_PREFS.readingGuide,
+      manualReduceMotion:
+        typeof obj.manualReduceMotion === 'boolean'
+          ? obj.manualReduceMotion
+          : DEFAULT_ENHANCE_PREFS.manualReduceMotion,
+    };
+  } catch {
+    return { ...DEFAULT_ENHANCE_PREFS };
+  }
+};
+
+const readEnhancePrefs = (): EnhancePreferences => {
+  try {
+    return parseEnhancePrefs(localStorage.getItem(ENHANCE_STORAGE_KEY));
+  } catch {
+    return { ...DEFAULT_ENHANCE_PREFS };
+  }
+};
+
+const writeEnhancePrefs = (prefs: EnhancePreferences): void => {
+  try {
+    localStorage.setItem(ENHANCE_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore storage errors in private browsing
+  }
+};
 
 export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Persist user theme choice (defaults cleanly to Light Mode when unset)
@@ -79,14 +173,26 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return 'light';
     }
   });
-  const [lang, setLang] = useState<LangCode>('en');
-  const [textScale, setTextScale] = useState(100);
-  const [highContrast, setHighContrast] = useState(false);
-  const [cvdMode, setCvdMode] = useState<CvdMode>('none');
-  const [dyslexia, setDyslexia] = useState(false);
-  const [highlightLinks, setHighlightLinks] = useState(false);
-  const [readingGuide, setReadingGuide] = useState(false);
-  const [manualReduceMotion, setManualReduceMotion] = useState(false);
+  const initialEnhanceRef = useRef<EnhancePreferences | null>(null);
+  if (initialEnhanceRef.current === null) {
+    initialEnhanceRef.current = readEnhancePrefs();
+  }
+  const [lang, setLang] = useState<LangCode>(() => initialEnhanceRef.current!.lang);
+  const [textScale, setTextScale] = useState<number>(() => initialEnhanceRef.current!.textScale);
+  const [highContrast, setHighContrast] = useState<boolean>(
+    () => initialEnhanceRef.current!.highContrast
+  );
+  const [cvdMode, setCvdMode] = useState<CvdMode>(() => initialEnhanceRef.current!.cvdMode);
+  const [dyslexia, setDyslexia] = useState<boolean>(() => initialEnhanceRef.current!.dyslexia);
+  const [highlightLinks, setHighlightLinks] = useState<boolean>(
+    () => initialEnhanceRef.current!.highlightLinks
+  );
+  const [readingGuide, setReadingGuide] = useState<boolean>(
+    () => initialEnhanceRef.current!.readingGuide
+  );
+  const [manualReduceMotion, setManualReduceMotion] = useState<boolean>(
+    () => initialEnhanceRef.current!.manualReduceMotion
+  );
   const [enhanceOpen, setEnhanceOpen] = useState(false);
 
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -103,7 +209,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const reducedMotion = osReducedMotion || manualReduceMotion;
 
-  // Apply root HTML attributes cleanly
+  // Apply root HTML attributes cleanly & sync theme + Enhance preferences to localStorage
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
@@ -119,13 +225,34 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     } catch {
       // ignore storage errors in private browsing
     }
+    writeEnhancePrefs({
+      lang,
+      textScale,
+      highContrast,
+      cvdMode,
+      dyslexia,
+      highlightLinks,
+      readingGuide,
+      manualReduceMotion,
+    });
     const metaTheme = document.querySelectorAll('meta[name="theme-color"]');
     metaTheme.forEach((m) => {
       if (!m.getAttribute('media')) {
         m.setAttribute('content', theme === 'dark' ? '#090B10' : '#F8F9FB');
       }
     });
-  }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
+  }, [
+    theme,
+    lang,
+    textScale,
+    highContrast,
+    cvdMode,
+    dyslexia,
+    highlightLinks,
+    readingGuide,
+    manualReduceMotion,
+    reducedMotion,
+  ]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -227,14 +354,15 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const resetEnhancements = useCallback(() => {
-    setLang('en');
-    setTextScale(100);
-    setHighContrast(false);
-    setCvdMode('none');
-    setDyslexia(false);
-    setHighlightLinks(false);
-    setReadingGuide(false);
-    setManualReduceMotion(false);
+    setLang(DEFAULT_ENHANCE_PREFS.lang);
+    setTextScale(DEFAULT_ENHANCE_PREFS.textScale);
+    setHighContrast(DEFAULT_ENHANCE_PREFS.highContrast);
+    setCvdMode(DEFAULT_ENHANCE_PREFS.cvdMode);
+    setDyslexia(DEFAULT_ENHANCE_PREFS.dyslexia);
+    setHighlightLinks(DEFAULT_ENHANCE_PREFS.highlightLinks);
+    setReadingGuide(DEFAULT_ENHANCE_PREFS.readingGuide);
+    setManualReduceMotion(DEFAULT_ENHANCE_PREFS.manualReduceMotion);
+    writeEnhancePrefs(DEFAULT_ENHANCE_PREFS);
   }, []);
 
   const setActiveProjectIndex = useCallback((idx: number) => {
