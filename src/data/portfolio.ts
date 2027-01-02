@@ -50,7 +50,7 @@ export const PROFILE = {
   linkedin: 'https://linkedin.com/in/vishal-rathod-productdesigner',
   github: 'https://github.com/vishaldev24',
   resumeUrl: '/assets/vishal-rathod-resume.pdf',
-  portraitUrl: '/assets/vishal-profile.jpg',
+  portraitUrl: '/assets/vishal-profile-v2.jpg',
   aiHonestyStatement:
     'Full transparency: my core craft is product thinking, UX flows, Figma systems, accessibility, and quality review. For code-heavy web builds (including this portfolio and Fruit Counter), I direct the product decisions, critique, and testing while AI tools (Figma AI, Claude, Lovable, Stitch, Antigravity) handle the engineering execution.',
   stats: [

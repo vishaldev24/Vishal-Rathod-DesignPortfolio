@@ -167,7 +167,7 @@ const MorphBridgeParticles: React.FC = () => {
 /* REAL Blender 4.5 3D Avatar Medallion walking through the 360° portfolio */
 const BlenderAvatarGuide: React.FC = () => {
   const { scene } = useGLTF('/models/vishal_avatar_rig.glb');
-  const avatarTex = useTexture('/assets/vishal-avatar.webp');
+  const avatarTex = useTexture('/assets/vishal-avatar-real.jpg');
   const monogramTex = useMemo(() => buildMonogramTexture(), []);
   const cloned = useMemo(() => scene.clone(true), [scene]);
   const groupRef = useRef<THREE.Group>(null);
