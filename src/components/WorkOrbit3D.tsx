@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import {
@@ -182,7 +182,7 @@ const ProjectPosterVisual: React.FC<{
 };
 
 export const WorkOrbit3D: React.FC = () => {
-  const { t, isMobile, reducedMotion, theme, setActiveProjectIndex } = useWalkthrough();
+  const { t, isMobile, reducedMotion, theme } = useWalkthrough();
 
   const [filter, setFilter] = useState<FilterKey>('all');
   const [carouselIdx, setCarouselIdx] = useState(0);
@@ -191,8 +191,13 @@ export const WorkOrbit3D: React.FC = () => {
   const [hovered, setHovered] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [extractPulse, setExtractPulse] = useState(0);
+  const [isInView, setIsInView] = useState(() => typeof IntersectionObserver === 'undefined');
+  const [isTabVisible, setIsTabVisible] = useState(() =>
+    typeof document === 'undefined' ? true : document.visibilityState === 'visible'
+  );
   const dragStartX = useRef<number | null>(null);
   const draggedRef = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const carouselRegionRef = useRef<HTMLDivElement>(null);
   const centerCardRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -200,6 +205,31 @@ export const WorkOrbit3D: React.FC = () => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onVisibilityChange = () => {
+      setIsTabVisible(document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return PROJECTS;
@@ -210,30 +240,35 @@ export const WorkOrbit3D: React.FC = () => {
     if (carouselIdx >= filtered.length) setCarouselIdx(0);
   }, [filtered.length, carouselIdx]);
 
-  useEffect(() => {
-    const active = filtered[carouselIdx];
-    if (!active) return;
-    const realIdx = PROJECTS.findIndex((x) => x.id === active.id);
-    if (realIdx >= 0) setActiveProjectIndex(realIdx);
-  }, [carouselIdx, filtered, setActiveProjectIndex]);
+  const step = useCallback(
+    (dir: number) => {
+      const len = filtered.length;
+      if (len === 0) return;
+      setSlideDir(dir >= 0 ? 1 : -1);
+      setCarouselIdx((prev) => (prev + dir + len) % len);
+      if (focusedOpen) setExtractPulse((n) => n + 1);
+    },
+    [filtered.length, focusedOpen]
+  );
 
-  const step = (dir: number) => {
-    const len = filtered.length;
-    if (len === 0) return;
-    setSlideDir(dir >= 0 ? 1 : -1);
-    setCarouselIdx((prev) => (prev + dir + len) % len);
-    if (focusedOpen) setExtractPulse((n) => n + 1);
-  };
+  const isAutoPlaying =
+    isInView &&
+    isTabVisible &&
+    !focusedOpen &&
+    !hovered &&
+    !autoPaused &&
+    !reducedMotion &&
+    filtered.length > 1;
 
   // Auto-slide every 3 seconds right → left
   useEffect(() => {
-    if (focusedOpen || hovered || autoPaused || reducedMotion || filtered.length <= 1) return;
+    if (!isAutoPlaying) return;
     const id = window.setInterval(() => {
       setSlideDir(1);
       setCarouselIdx((prev) => (prev + 1) % filtered.length);
     }, 3000);
     return () => clearInterval(id);
-  }, [focusedOpen, hovered, autoPaused, reducedMotion, filtered.length]);
+  }, [isAutoPlaying, filtered.length]);
 
   // Lock body scroll on mobile when the extracted Case Study sheet is open + restore on close/unmount
   useEffect(() => {
@@ -288,9 +323,10 @@ export const WorkOrbit3D: React.FC = () => {
 
   // Arrow keys, Home/End & Escape support for carousel and drawer (respects e.defaultPrevented so region handler never double-steps!)
   useEffect(() => {
+    if (!isInView && !focusedOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const workEl = document.getElementById('work');
+      const workEl = sectionRef.current ?? document.getElementById('work');
       if (!workEl) return;
       const r = workEl.getBoundingClientRect();
       const inView = r.top < window.innerHeight * 0.65 && r.bottom > window.innerHeight * 0.35;
@@ -303,7 +339,7 @@ export const WorkOrbit3D: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [isInView, focusedOpen, filtered.length, step]);
 
   const activeItem = filtered[carouselIdx] ?? filtered[0];
   const prevIdx = filtered.length > 0 ? (carouselIdx - 1 + filtered.length) % filtered.length : 0;
@@ -323,6 +359,7 @@ export const WorkOrbit3D: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="work"
       className="relative z-10 w-full py-20 overflow-hidden flex flex-col gap-6"
       onMouseEnter={() => setHovered(true)}
@@ -684,7 +721,7 @@ export const WorkOrbit3D: React.FC = () => {
                     className="sm:hidden relative h-9 w-9 rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
                     style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                   >
-                    {!autoPaused && !hovered && !reducedMotion && (
+                    {isAutoPlaying && (
                       <svg
                         key={`ring-m-${carouselIdx}-${filter}`}
                         className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
@@ -717,7 +754,7 @@ export const WorkOrbit3D: React.FC = () => {
                   className="hidden sm:flex absolute right-7 bottom-6 h-10 w-10 rounded-full border items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)]"
                   style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                 >
-                  {!autoPaused && !hovered && !reducedMotion && (
+                  {isAutoPlaying && (
                     <svg
                       key={`ring-${carouselIdx}-${filter}`}
                       className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
