@@ -6,7 +6,7 @@
     <title>Vishal Rathod — Product Designer (UI/UX) Portfolio</title>
     <meta
       name="description"
-      content="Product Designer (UI/UX) bringing 3+ years of TV manufacturing QA leadership to digital products — accessible Figma systems, UX case studies, and interactive prototypes."
+      content="Product Designer (UI/UX) bringing 3+ years of TV manufacturing QA experience to digital products — accessible Figma systems, UX case studies, and interactive prototypes."
     />
     <meta name="author" content="Vishal Rathod" />
     <meta name="theme-color" content="#F8F9FB" media="(prefers-color-scheme: light)" />
@@ -28,7 +28,7 @@
     <meta property="og:title" content="Vishal Rathod — Product Designer (UI/UX)" />
     <meta
       property="og:description"
-      content="I design what doesn't break. 3+ years QA leadership applied to accessible Figma systems, case studies (Repairo, Aurakshan, Tarang), and interactive prototypes."
+      content="I design what doesn't break. 3+ years QA experience applied to accessible Figma systems, case studies (Repairo, Aurakshan, Tarang), and interactive prototypes."
     />
     <meta property="og:url" content="https://vishal-rathod-designportfolio.vercel.app/" />
     <meta property="og:image" content="/assets/og-preview.png" />
@@ -77,12 +77,26 @@
       }
     </script>
 
+    <!-- Non-blocking Core Latin Fonts Only (Indic scripts load on demand when selected) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
     />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
