@@ -168,8 +168,8 @@ export const ContactBay3D: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div className="flex items-center gap-4">
           <img
-            src="/assets/vishal-avatar.webp"
-            alt="Vishal Rathod illustrated avatar"
+            src="/assets/vishal-avatar-real.jpg"
+            alt="Vishal Rathod portrait"
             width={64}
             height={64}
             loading="lazy"

@@ -205,8 +205,8 @@ export const Hero3D: React.FC = () => {
               }}
             >
               <img
-                src="/assets/vishal-avatar.webp"
-                alt="Vishal Rathod illustrated portrait"
+                src="/assets/vishal-avatar-real.jpg"
+                alt="Vishal Rathod portrait"
                 width={228}
                 height={228}
                 fetchPriority="high"

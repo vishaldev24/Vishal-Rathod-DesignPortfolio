@@ -202,7 +202,7 @@ export const SpatialNav: React.FC = () => {
           className="flex items-center gap-2.5 text-left group min-w-0"
         >
           <img
-            src="/assets/vishal-profile-sm.jpg"
+            src="/assets/vishal-profile-v2.jpg"
             alt={PROFILE.name}
             width={32}
             height={32}
