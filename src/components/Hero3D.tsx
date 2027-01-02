@@ -50,28 +50,28 @@ export const Hero3D: React.FC = () => {
   return (
     <section
       id="hero"
-      className="relative z-10 min-h-[108svh] w-full pt-24 pb-10 flex flex-col justify-between overflow-hidden perspective-stage"
+      className="relative z-10 min-h-[108svh] w-full pt-[88px] md:pt-[96px] pb-10 flex flex-col justify-between overflow-hidden perspective-stage"
     >
       {/* Top Floating Micro Telemetry Row */}
-      <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 flex flex-wrap items-center justify-between gap-3 relative z-20">
+      <div className="max-w-[1440px] w-full mx-auto px-[16px] md:px-10 flex flex-wrap items-center justify-between gap-[10px] md:gap-3 relative z-20">
         <div
-          className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl"
+          className="inline-flex items-center gap-[8px] rounded-full border px-[14px] py-[6px] backdrop-blur-xl"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--surface) 72%, transparent)',
             borderColor: 'var(--border)',
           }}
         >
-          <span className="h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--accent)' }} />
-          <span className="font-mono text-xs tracking-[0.08em] uppercase font-semibold">
+          <span className="h-[8px] w-[8px] shrink-0 rounded-full animate-pulse" style={{ backgroundColor: 'var(--accent)' }} />
+          <span className="font-mono text-[clamp(11px,0.75rem,13px)] md:text-xs leading-[1.35] tracking-[0.08em] uppercase font-semibold">
             {t.available} · {PROFILE.location}
           </span>
         </div>
 
         <span
-          className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1 rounded-full border backdrop-blur-xl"
+          className="inline-flex items-center gap-[6px] font-mono text-[10px] tracking-[0.14em] uppercase px-[12px] py-[4px] rounded-full border backdrop-blur-xl"
           style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
-          <Sparkles className="w-3 h-3" style={{ color: 'var(--accent-gold)' }} />
+          <Sparkles className="w-[12px] h-[12px] shrink-0" style={{ color: 'var(--accent-gold)' }} />
           2026 Spatial Edition · Blender 4.5
         </span>
       </div>

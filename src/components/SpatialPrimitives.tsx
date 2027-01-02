@@ -120,7 +120,7 @@ export const ToastStack: React.FC = () => {
   const { toasts, dismissToast } = useWalkthrough();
   return (
     <div
-      className="fixed bottom-20 md:bottom-5 left-4 md:left-5 z-[400] flex flex-col gap-2.5 max-w-[min(350px,calc(100vw-2rem))] pointer-events-none"
+      className="fixed bottom-20 lg:bottom-5 left-4 lg:left-5 z-[400] flex flex-col gap-2.5 max-w-[min(350px,calc(100vw-2rem))] pointer-events-none"
       role="region"
       aria-live="polite"
       aria-label="Notifications"
@@ -177,6 +177,7 @@ export const SpatialNav: React.FC = () => {
     { id: 'contact', label: t.navConnect },
   ];
   const deg = Math.round(scrollProgress * 360);
+  const themeLabel = theme === 'dark' ? t.lightLabel : t.darkLabel;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
@@ -189,7 +190,7 @@ export const SpatialNav: React.FC = () => {
 
       <nav
         aria-label="Primary"
-        className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-10 backdrop-blur-xl border-b"
+        className="pointer-events-auto mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-[12px] px-[16px] md:px-[24px] xl:px-10 backdrop-blur-xl border-b"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg) 86%, transparent)',
           borderColor: 'var(--border)',
@@ -199,17 +200,17 @@ export const SpatialNav: React.FC = () => {
         <button
           type="button"
           onClick={() => scrollTo('hero')}
-          className="flex items-center gap-2.5 text-left group min-w-0"
+          className="flex items-center gap-[10px] text-left group shrink-0 whitespace-nowrap"
         >
           <img
             src="/assets/vishal-profile.jpg"
             alt={PROFILE.name}
-            className="h-8 w-8 rounded-full object-cover object-top border-2 shrink-0"
+            className="h-[32px] w-[32px] rounded-full object-cover object-top border-2 shrink-0"
             style={{ borderColor: 'var(--accent)' }}
           />
-          <span className="font-bold text-sm tracking-tight truncate">
+          <span className="font-bold text-sm tracking-tight whitespace-nowrap">
             {PROFILE.name}{' '}
-            <span className="hidden lg:inline font-medium opacity-75">DesignPortfolio</span>
+            <span className="hidden xl:inline font-medium opacity-75">DesignPortfolio</span>
           </span>
           <span
             className="hidden xl:inline font-mono text-[11px] tracking-wider border-l pl-2.5"
@@ -219,7 +220,7 @@ export const SpatialNav: React.FC = () => {
           </span>
         </button>
 
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-[16px] xl:gap-6">
           {items.map((it, idx) => (
             <button
               key={it.id}
@@ -242,20 +243,21 @@ export const SpatialNav: React.FC = () => {
         </div>
 
         {/* Right Controls: Enhance/Accessibility/Translate + Light/Dark Circle Wipe */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-[8px] shrink-0">
           <button
             type="button"
             onClick={() => setEnhanceOpen(true)}
             aria-label={t.a11yTitle}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
+            title={t.a11yTitle}
+            className="inline-flex items-center justify-center gap-1.5 h-[40px] w-[40px] min-h-[40px] min-w-[40px] xl:h-auto xl:w-auto xl:px-3 xl:py-1.5 rounded-full border text-xs font-semibold transition-colors hover:border-[var(--accent)]"
             style={{
               backgroundColor: 'var(--surface-elevated)',
               borderColor: 'var(--border)',
               color: 'var(--fg)',
             }}
           >
-            <Accessibility className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-            <span className="hidden sm:inline">{t.enhanceBtn}</span>
+            <Accessibility className="w-[16px] h-[16px] shrink-0" style={{ color: 'var(--accent)' }} />
+            <span className="hidden xl:inline">{t.enhanceBtn}</span>
           </button>
 
           <button
@@ -264,23 +266,24 @@ export const SpatialNav: React.FC = () => {
               const r = e.currentTarget.getBoundingClientRect();
               toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
             }}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--accent)]"
+            className="inline-flex items-center justify-center gap-1.5 h-[40px] w-[40px] min-h-[40px] min-w-[40px] xl:h-auto xl:w-auto xl:px-3 xl:py-1.5 rounded-full border text-xs font-semibold transition-colors hover:border-[var(--accent)]"
             style={{
               backgroundColor: 'var(--surface-elevated)',
               borderColor: 'var(--border)',
               color: 'var(--fg)',
             }}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={themeLabel}
+            title={themeLabel}
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />
-                <span className="hidden sm:inline">{t.lightLabel}</span>
+                <Sun className="w-[16px] h-[16px] shrink-0" style={{ color: 'var(--accent-gold)' }} />
+                <span className="hidden xl:inline">{t.lightLabel}</span>
               </>
             ) : (
               <>
-                <Moon className="w-4 h-4" style={{ color: 'var(--accent-violet)' }} />
-                <span className="hidden sm:inline">{t.darkLabel}</span>
+                <Moon className="w-[16px] h-[16px] shrink-0" style={{ color: 'var(--accent-violet)' }} />
+                <span className="hidden xl:inline">{t.darkLabel}</span>
               </>
             )}
           </button>
@@ -290,7 +293,7 @@ export const SpatialNav: React.FC = () => {
   );
 };
 
-/* Thumb-friendly Mobile Web-App Bottom Chapter Navigation Dock (md:hidden, respects safe-area insets) */
+/* Thumb-friendly Mobile & Tablet Web-App Bottom Chapter Navigation Dock (lg:hidden, respects safe-area insets) */
 export const MobileChapterDock: React.FC = () => {
   const { activeChapter, scrollTo, t } = useWalkthrough();
   const chapters = [
@@ -304,14 +307,14 @@ export const MobileChapterDock: React.FC = () => {
   return (
     <nav
       aria-label="Mobile chapter navigation"
-      className="md:hidden fixed left-3 right-3 z-[220] rounded-2xl border backdrop-blur-xl shadow-2xl px-1.5 py-1.5"
+      className="lg:hidden fixed left-[8px] right-[8px] sm:left-[12px] sm:right-[12px] max-w-lg mx-auto z-[220] rounded-2xl border backdrop-blur-xl shadow-2xl px-[6px] py-[6px]"
       style={{
-        bottom: 'calc(0.65rem + var(--safe-bottom))',
+        bottom: 'calc(10px + var(--safe-bottom))',
         backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 90%, transparent)',
         borderColor: 'var(--border)',
       }}
     >
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid grid-cols-5 gap-[4px]">
         {chapters.map((ch, idx) => {
           const Icon = ch.icon;
           const active = activeChapter === idx + 1;
@@ -321,7 +324,7 @@ export const MobileChapterDock: React.FC = () => {
               type="button"
               onClick={() => scrollTo(ch.id)}
               aria-current={active ? 'page' : undefined}
-              className="relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors"
+              className="relative flex flex-col items-center justify-center gap-[3px] min-h-[48px] rounded-xl px-[2px] py-[4px] text-[10px] font-semibold transition-colors"
               style={{ color: active ? 'var(--accent-fg)' : 'var(--muted)' }}
             >
               {active && (
@@ -332,8 +335,8 @@ export const MobileChapterDock: React.FC = () => {
                   style={{ backgroundColor: 'var(--accent)' }}
                 />
               )}
-              <Icon className="w-4 h-4 relative z-10" />
-              <span className="relative z-10 leading-none truncate max-w-full">{ch.label.split(' ')[0]}</span>
+              <Icon className="w-[16px] h-[16px] relative z-10 shrink-0" />
+              <span className="relative z-10 text-[10px] leading-none truncate max-w-full">{ch.label.split(' ')[0]}</span>
             </button>
           );
         })}
