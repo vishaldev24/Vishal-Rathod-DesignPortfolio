@@ -384,7 +384,7 @@ export const WorkOrbit3D: React.FC = () => {
           </div>
 
           <div
-            className="inline-flex self-start lg:self-auto rounded-full border p-1"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-0 max-w-full self-start lg:self-auto rounded-2xl sm:rounded-full border p-1.5 sm:p-1"
             style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
             role="tablist"
             aria-label="Filter projects"
@@ -408,14 +408,14 @@ export const WorkOrbit3D: React.FC = () => {
                     setCarouselIdx(0);
                     setFocusedOpen(false);
                   }}
-                  className="relative px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="relative px-3.5 py-1.5 min-h-[36px] max-w-full rounded-xl sm:rounded-full text-xs font-semibold leading-tight text-center transition-colors whitespace-normal sm:whitespace-nowrap"
                   style={{ color: active ? 'var(--accent-fg)' : 'var(--muted)' }}
                 >
                   {active && (
                     <motion.span
                       layoutId="proj-auto-filter"
                       transition={SPRING_SPATIAL}
-                      className="absolute inset-0 rounded-full"
+                      className="absolute inset-0 rounded-xl sm:rounded-full"
                       style={{ backgroundColor: 'var(--accent)' }}
                     />
                   )}
