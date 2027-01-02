@@ -451,7 +451,7 @@ export const CraftLab3D: React.FC = () => {
                 setSwipePct(92);
               }
             }}
-            className="relative flex-1 min-h-[175px] rounded-xl border overflow-hidden cursor-ew-resize select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="relative flex-1 min-h-[175px] rounded-xl border overflow-hidden cursor-ew-resize select-none touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
             role="slider"
             aria-label="Compare wireframe and production UI"
