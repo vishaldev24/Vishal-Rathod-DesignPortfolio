@@ -1,7 +1,7 @@
 import type { UIStrings } from '../translations';
 
 const fr: UIStrings = {
-  navIndex: 'INDEX',
+  navIndex: 'ACCUEIL',
   navOrigin: 'PARCOURS',
   navProjects: 'PROJETS',
   navSkills: 'COMPÉTENCES',
@@ -21,7 +21,7 @@ const fr: UIStrings = {
   originSub: 'Du génie civil et du QA au design produit.',
   projectsEyebrow: '03 / 05 · PROJETS SÉLECTIONNÉS',
   projectsTitle: 'Projets & Études de Cas',
-  projectsSub: 'Présentation éditoriale claire des 7 réalisations.',
+  projectsSub: 'Présentation éditoriale claire des 6 réalisations.',
   filterAll: 'Tous',
   filterUx: 'UX Direct',
   filterAi: 'Piloté IA',

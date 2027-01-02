@@ -2,14 +2,16 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { WalkthroughProvider, useWalkthrough } from './context/WalkthroughContext';
 import { DepthDots, MobileChapterDock, SpatialNav, ToastStack } from './components/SpatialPrimitives';
 import { Hero3D } from './components/Hero3D';
-import { OriginWalkthrough3D } from './components/OriginWalkthrough3D';
 
-const BlenderStage3D = React.lazy(() =>
-  import('./components/BlenderStage3D').then((m) => ({ default: m.BlenderStage3D }))
+// Code-split every below-the-fold section, drawer, and the heavy Three.js stage
+const OriginWalkthrough3D = React.lazy(() =>
+  import('./components/OriginWalkthrough3D').then((m) => ({ default: m.OriginWalkthrough3D }))
 );
-
 const AccessibilityPanel = React.lazy(() =>
   import('./components/AccessibilityPanel').then((m) => ({ default: m.AccessibilityPanel }))
+);
+const BlenderStage3D = React.lazy(() =>
+  import('./components/BlenderStage3D').then((m) => ({ default: m.BlenderStage3D }))
 );
 
 const loadWorkOrbit3D = () =>
@@ -28,27 +30,9 @@ type IdleWindow = Window & {
   cancelIdleCallback?: (id: number) => void;
 };
 
-/** Defers heavy Three.js chunk download until after first paint / browser idle for instant FCP. */
-const Deferred3DStage: React.FC = () => {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const win = window as IdleWindow;
-    if (win.requestIdleCallback) {
-      const id = win.requestIdleCallback(() => setReady(true), { timeout: 900 });
-      return () => win.cancelIdleCallback?.(id);
-    }
-    const tid = window.setTimeout(() => setReady(true), 220);
-    return () => window.clearTimeout(tid);
-  }, []);
-
-  if (!ready) return null;
-  return (
-    <Suspense fallback={null}>
-      <BlenderStage3D />
-    </Suspense>
-  );
-};
+const SectionFallback: React.FC<{ id: string; height?: string }> = ({ id, height = 'min-h-[420px]' }) => (
+  <section id={id} className={`max-w-[1440px] mx-auto px-5 md:px-10 py-16 ${height}`} aria-busy="true" />
+);
 
 /** Mounts AccessibilityPanel lazily only once Enhance drawer, reading guide, or a CVD filter is activated. */
 const DeferredAccessibilityPanel: React.FC = () => {
@@ -149,17 +133,27 @@ const LazySection: React.FC<LazySectionProps> = ({ id, preload, idleTimeout, chi
   );
 };
 
-export const App: React.FC = () => {
+const AppShell: React.FC = () => {
+  const { webglActive } = useWalkthrough();
+
   return (
-    <WalkthroughProvider>
-      <Deferred3DStage />
+    <>
+      {/* Mount WebGL 3D stage ONLY on desktop after real user interaction (zero TBT hit on load/mobile!) */}
+      {webglActive && (
+        <Suspense fallback={null}>
+          <BlenderStage3D />
+        </Suspense>
+      )}
       <DepthDots />
       <SpatialNav />
       <DeferredAccessibilityPanel />
 
       <main className="relative z-10 pb-24 md:pb-0">
         <Hero3D />
-        <OriginWalkthrough3D />
+        <Suspense fallback={<SectionFallback id="origin" height="min-h-[540px]" />}>
+          <OriginWalkthrough3D />
+          <SectionHydrationNotifier />
+        </Suspense>
         <LazySection id="work" preload={loadWorkOrbit3D} idleTimeout={1200}>
           <WorkOrbit3D />
         </LazySection>
@@ -173,8 +167,14 @@ export const App: React.FC = () => {
 
       <MobileChapterDock />
       <ToastStack />
-    </WalkthroughProvider>
+    </>
   );
 };
+
+export const App: React.FC = () => (
+  <WalkthroughProvider>
+    <AppShell />
+  </WalkthroughProvider>
+);
 
 export default App;

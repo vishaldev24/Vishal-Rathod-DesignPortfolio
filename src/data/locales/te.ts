@@ -2,7 +2,7 @@ import type { UIStrings } from '../translations';
 
 const te: UIStrings = {
   navIndex: 'హోమ్',
-  navOrigin: 'ప్రయాణం',
+  navOrigin: 'వాక్‌త్రూ',
   navProjects: 'ప్రాజెక్ట్స్',
   navSkills: 'నైపుణ్యాలు',
   navConnect: 'సంప్రదింపు',
@@ -21,7 +21,7 @@ const te: UIStrings = {
   originSub: 'సివిల్ ఇంజనీరింగ్ & QA నాయకత్వం నుండి ప్రొడక్ట్ డిజైన్ వరకు నా ప్రయాణం.',
   projectsEyebrow: '03 / 05 · ఎంపిక చేసిన పనులు',
   projectsTitle: 'ప్రాజెక్ట్స్ & కేస్ స్టడీస్',
-  projectsSub: 'మొత్తం 7 ప్రాజెక్ట్స్ స్పష్టమైన వివరాలు. 3D స్టేజ్‌లో చూడటానికి ఏదైనా ప్రాజెక్ట్ ఎంచుకోండి.',
+  projectsSub: 'మొత్తం 6 ప్రాజెక్ట్స్ స్పష్టమైన వివరాలు. వివరంగా చూడటానికి ఏదైనా ప్రాజెక్ట్ ఎంచుకోండి.',
   filterAll: 'అన్నీ',
   filterUx: 'UX స్వయంగా',
   filterAi: 'AI-దర్శకత్వం',

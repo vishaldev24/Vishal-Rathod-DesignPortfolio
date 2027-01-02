@@ -1,11 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS, type ProjectRecord } from '../data/portfolio';
 import { EN_STRINGS, loadLocale, type LangCode, type UIStrings } from '../data/translations';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export type ThemeMode = 'dark' | 'light';
 export type CvdMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'grayscale';
@@ -54,6 +49,7 @@ interface WalkthroughValue {
   setDrawerProject: (p: ProjectRecord | null) => void;
   reducedMotion: boolean;
   isMobile: boolean;
+  webglActive: boolean;
   toasts: ToastItem[];
   pushToast: (title: string, detail?: string) => void;
   dismissToast: (id: string) => void;
@@ -70,8 +66,14 @@ export const useWalkthrough = () => {
 
 const CHAPTER_IDS = ['hero', 'origin', 'work', 'craft', 'contact'];
 
+const INDIC_FONT_URLS: Partial<Record<LangCode, string>> = {
+  hi: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap',
+  te: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap',
+  ta: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap',
+  kn: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&display=swap',
+};
+
 export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Persist user theme choice (defaults cleanly to Light Mode when unset)
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       return localStorage.getItem('vr-portfolio-theme') === 'dark' ? 'dark' : 'light';
@@ -100,13 +102,16 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [activeSkillIndex, setActiveSkillIndex] = useState(0);
   const [drawerProject, setDrawerProject] = useState<ProjectRecord | null>(null);
   const [osReducedMotion, setOsReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 860 : false
+  );
+  const [webglActive, setWebglActive] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const lenisRef = useRef<Lenis | null>(null);
+  const lenisRef = useRef<import('lenis').default | null>(null);
 
   const reducedMotion = osReducedMotion || manualReduceMotion;
 
-  // Apply root HTML attributes cleanly
+  // Apply root HTML attributes + persist theme
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
@@ -120,15 +125,22 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       localStorage.setItem('vr-portfolio-theme', theme);
     } catch {
-      // ignore storage errors in private browsing
+      // ignore storage errors
     }
-    const metaTheme = document.querySelectorAll('meta[name="theme-color"]');
-    metaTheme.forEach((m) => {
-      if (!m.getAttribute('media')) {
-        m.setAttribute('content', theme === 'dark' ? '#090B10' : '#F8F9FB');
-      }
-    });
   }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
+
+  // Dynamically load Indic webfont ONLY when user chooses hi / te / ta / kn
+  useEffect(() => {
+    const href = INDIC_FONT_URLS[lang];
+    if (!href) return;
+    const id = `font-indic-${lang}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }, [lang]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -137,77 +149,134 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
     syncMotion();
     syncSize();
     mq.addEventListener('change', syncMotion);
-    window.addEventListener('resize', syncSize);
+    window.addEventListener('resize', syncSize, { passive: true });
     return () => {
       mq.removeEventListener('change', syncMotion);
       window.removeEventListener('resize', syncSize);
     };
   }, []);
 
+  // Activate heavy Three.js 3D stage ONLY on desktop after real user intent (scroll / pointermove / keydown)
+  // Mobile & reduced-motion stay 100% featherlight with the instant CSS Avatar Medallion (zero TBT hit!)
   useEffect(() => {
-    const onScroll = () => {
+    if (isMobile || reducedMotion || webglActive) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) return;
+
+    const activate = () => setWebglActive(true);
+    window.addEventListener('pointermove', activate, { once: true, passive: true });
+    window.addEventListener('scroll', activate, { once: true, passive: true });
+    window.addEventListener('keydown', activate, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointermove', activate);
+      window.removeEventListener('scroll', activate);
+      window.removeEventListener('keydown', activate);
+    };
+  }, [isMobile, reducedMotion, webglActive]);
+
+  // Native 120Hz hardware scrolling on mobile/touch; lazily load Lenis + GSAP ticker on desktop only!
+  useEffect(() => {
+    let rafId = 0;
+    const measureScroll = () => {
+      rafId = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0);
 
       let curr = 1;
+      const probe = window.innerHeight * 0.44;
       for (let i = 0; i < CHAPTER_IDS.length; i++) {
         const el = document.getElementById(CHAPTER_IDS[i]);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.44) {
+        if (el && el.getBoundingClientRect().top <= probe) {
           curr = i + 1;
         }
       }
       setActiveChapter(curr);
     };
 
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(measureScroll);
+    };
+
     let refreshRaf = 0;
+    let refreshScrollTrigger: (() => void) | null = null;
     const onLayoutRefresh = () => {
       if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
       refreshRaf = window.requestAnimationFrame(() => {
         refreshRaf = 0;
         lenisRef.current?.resize();
-        ScrollTrigger.refresh();
-        onScroll();
+        refreshScrollTrigger?.();
+        measureScroll();
       });
     };
-    window.addEventListener('portfolio:layout-refresh', onLayoutRefresh);
 
-    if (reducedMotion) {
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('portfolio:layout-refresh', onLayoutRefresh);
+    measureScroll();
+
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (isMobile || isTouch || reducedMotion) {
       return () => {
-        if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
-        window.removeEventListener('portfolio:layout-refresh', onLayoutRefresh);
         window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('portfolio:layout-refresh', onLayoutRefresh);
+        if (rafId) window.cancelAnimationFrame(rafId);
+        if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
       };
     }
 
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
+    // Desktop only: lazy-load Lenis + GSAP after real paint/idle
+    let cancelled = false;
+    let cleanupDesktop: (() => void) | null = null;
 
-    lenis.on('scroll', () => {
-      ScrollTrigger.update();
-      onScroll();
-    });
+    const bootSmoothScroll = () => {
+      Promise.all([import('lenis'), import('gsap'), import('gsap/ScrollTrigger')]).then(
+        ([{ default: Lenis }, { default: gsap }, { ScrollTrigger }]) => {
+          if (cancelled) return;
+          gsap.registerPlugin(ScrollTrigger);
+          refreshScrollTrigger = () => ScrollTrigger.refresh();
+          const lenis = new Lenis({
+            duration: 0.95,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+          });
+          lenisRef.current = lenis;
+          lenis.on('scroll', () => {
+            ScrollTrigger.update();
+            onScroll();
+          });
+          const tick = (time: number) => lenis.raf(time * 1000);
+          gsap.ticker.add(tick);
+          gsap.ticker.lagSmoothing(0);
+          cleanupDesktop = () => {
+            refreshScrollTrigger = null;
+            gsap.ticker.remove(tick);
+            lenis.destroy();
+            lenisRef.current = null;
+          };
+        }
+      );
+    };
 
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    onScroll();
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleId = win.requestIdleCallback
+      ? win.requestIdleCallback(bootSmoothScroll, { timeout: 1800 })
+      : window.setTimeout(bootSmoothScroll, 600);
 
     return () => {
-      if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
+      cancelled = true;
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('portfolio:layout-refresh', onLayoutRefresh);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-      lenisRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
+      if (win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+      cleanupDesktop?.();
     };
-  }, [reducedMotion]);
+  }, [isMobile, reducedMotion]);
 
-  // Preserve beloved circular ink-drop View Transition theme wipe
+  // Circular ink-drop View Transition theme wipe
   const toggleTheme = useCallback(
     (origin?: { x: number; y: number }) => {
       const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
@@ -236,7 +305,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
           document.documentElement.animate(
             { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
             {
-              duration: 540,
+              duration: 480,
               easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
               pseudoElement: '::view-transition-new(root)',
             }
@@ -350,6 +419,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setDrawerProject,
         reducedMotion,
         isMobile,
+        webglActive,
         toasts,
         pushToast,
         dismissToast,

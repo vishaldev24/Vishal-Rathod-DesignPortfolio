@@ -2,7 +2,7 @@ import type { UIStrings } from '../translations';
 
 const ta: UIStrings = {
   navIndex: 'முகப்பு',
-  navOrigin: 'பயணம்',
+  navOrigin: 'வழிகாட்டி',
   navProjects: 'திட்டங்கள்',
   navSkills: 'திறன்கள்',
   navConnect: 'தொடர்பு',
@@ -21,7 +21,7 @@ const ta: UIStrings = {
   originSub: 'சிவில் பொறியியல் & QA தலைமையிலிருந்து தயாரிப்பு வடிவமைப்பு வரை.',
   projectsEyebrow: '03 / 05 · தேர்ந்தெடுக்கப்பட்டவை',
   projectsTitle: 'திட்டங்கள் & ஆய்வுகள்',
-  projectsSub: 'அனைத்து 7 திட்டங்களின் தெளிவான பார்வை. 3D மேடையில் பார்க்க ஒன்றை தேர்ந்தெடுக்கவும்.',
+  projectsSub: 'அனைத்து 6 திட்டங்களின் தெளிவான பார்வை. விவரமாக பார்க்க ஒன்றை தேர்ந்தெடுக்கவும்.',
   filterAll: 'அனைத்தும்',
   filterUx: 'UX நேரடி',
   filterAi: 'AI-வழிகாட்டல்',

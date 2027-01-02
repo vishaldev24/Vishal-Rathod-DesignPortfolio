@@ -2,7 +2,7 @@ import type { UIStrings } from '../translations';
 
 const kn: UIStrings = {
   navIndex: 'ಮುಖಪುಟ',
-  navOrigin: 'ಪಯಣ',
+  navOrigin: 'ವಾಕ್‌ಥ್ರೂ',
   navProjects: 'ಯೋಜನೆಗಳು',
   navSkills: 'ಕೌಶಲ್ಯಗಳು',
   navConnect: 'ಸಂಪರ್ಕ',
@@ -21,7 +21,7 @@ const kn: UIStrings = {
   originSub: 'ಸಿವಿಲ್ ಇಂಜಿನಿಯರಿಂಗ್ ಮತ್ತು QA ನಾಯಕತ್ವದಿಂದ ಪ್ರಾಡಕ್ಟ್ ಡಿಸೈನ್‌ವರೆಗಿನ ಪಯಣ.',
   projectsEyebrow: '03 / 05 · ಆಯ್ದ ಕಾರ್ಯಗಳು',
   projectsTitle: 'ಯೋಜನೆಗಳು & ಕೇಸ್ ಸ್ಟಡೀಸ್',
-  projectsSub: 'ಎಲ್ಲಾ 7 ಯೋಜನೆಗಳ ಸ್ಪಷ್ಟ ವಿವರಗಳು.',
+  projectsSub: 'ಎಲ್ಲಾ 6 ಯೋಜನೆಗಳ ಸ್ಪಷ್ಟ ವಿವರಗಳು.',
   filterAll: 'ಎಲ್ಲಾ',
   filterUx: 'UX ಸ್ವಯಂ',
   filterAi: 'AI-ನಿರ್ದೇಶಿತ',

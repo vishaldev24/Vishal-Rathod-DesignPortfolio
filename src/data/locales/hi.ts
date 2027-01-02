@@ -2,7 +2,7 @@ import type { UIStrings } from '../translations';
 
 const hi: UIStrings = {
   navIndex: 'होम',
-  navOrigin: 'सफर',
+  navOrigin: 'वॉकथ्रू',
   navProjects: 'प्रोजेक्ट्स',
   navSkills: 'कौशल',
   navConnect: 'संपर्क',
@@ -21,7 +21,7 @@ const hi: UIStrings = {
   originSub: 'सिविल इंजीनियरिंग और QA नेतृत्व से प्रोडक्ट डिज़ाइन तक का मेरा पूरा सफर।',
   projectsEyebrow: '03 / 05 · चुने गए कार्य',
   projectsTitle: 'प्रोजेक्ट्स और केस स्टडी',
-  projectsSub: 'सभी 7 प्रोजेक्ट्स का स्पष्ट विवरण। किसी भी प्रोजेक्ट को चुनें और 3D स्टेज पर देखें।',
+  projectsSub: 'सभी 6 प्रोजेक्ट्स का स्पष्ट विवरण। किसी भी प्रोजेक्ट को चुनें और विस्तार से देखें।',
   filterAll: 'सभी',
   filterUx: 'UX स्वयं किया',
   filterAi: 'AI-निर्देशित',

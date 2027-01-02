@@ -64,8 +64,8 @@ export interface UIStrings {
 }
 
 export const EN_STRINGS: UIStrings = {
-  navIndex: 'INDEX',
-  navOrigin: 'ORIGIN',
+  navIndex: 'HOME',
+  navOrigin: 'WALKTHROUGH',
   navProjects: 'PROJECTS',
   navSkills: 'SKILLS',
   navConnect: 'CONNECT',
@@ -84,7 +84,7 @@ export const EN_STRINGS: UIStrings = {
   originSub: 'Scroll through every chapter from civil engineering & QA leadership into product design.',
   projectsEyebrow: '03 / 05 · SELECTED WORK',
   projectsTitle: 'Projects & Case Studies',
-  projectsSub: 'Clean editorial breakdown of all 7 works. Select any project to inspect it on the framed 3D stage.',
+  projectsSub: 'Clean editorial breakdown of all 6 works. Select any project to inspect it clearly.',
   filterAll: 'All',
   filterUx: 'UX Hands-On',
   filterAi: 'AI-Directed',
