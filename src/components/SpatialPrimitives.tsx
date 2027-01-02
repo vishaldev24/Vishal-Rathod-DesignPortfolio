@@ -189,7 +189,7 @@ export const SpatialNav: React.FC = () => {
 
       <nav
         aria-label="Primary"
-        className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-10 backdrop-blur-xl border-b"
+        className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-10 backdrop-blur-md border-b"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg) 86%, transparent)',
           borderColor: 'var(--border)',
@@ -202,8 +202,11 @@ export const SpatialNav: React.FC = () => {
           className="flex items-center gap-2.5 text-left group min-w-0"
         >
           <img
-            src="/assets/vishal-profile.jpg"
+            src="/assets/vishal-profile-v2.jpg"
             alt={PROFILE.name}
+            width={32}
+            height={32}
+            decoding="async"
             className="h-8 w-8 rounded-full object-cover object-top border-2 shrink-0"
             style={{ borderColor: 'var(--accent)' }}
           />
@@ -290,7 +293,7 @@ export const SpatialNav: React.FC = () => {
   );
 };
 
-/* Thumb-friendly Mobile Web-App Bottom Chapter Navigation Dock (md:hidden, respects safe-area insets) */
+/* Thumb-friendly Mobile Web-App Floating Pill Navbar with smooth liquid-glass morphing indicator */
 export const MobileChapterDock: React.FC = () => {
   const { activeChapter, scrollTo, t } = useWalkthrough();
   const chapters = [
@@ -304,37 +307,53 @@ export const MobileChapterDock: React.FC = () => {
   return (
     <nav
       aria-label="Mobile chapter navigation"
-      className="md:hidden fixed left-3 right-3 z-[220] rounded-2xl border backdrop-blur-xl shadow-2xl px-1.5 py-1.5"
+      className="md:hidden fixed left-1/2 -translate-x-1/2 z-[220] w-[min(94vw,410px)] rounded-full p-1.5 mobile-liquid-dock"
       style={{
-        bottom: 'calc(0.65rem + var(--safe-bottom))',
-        backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 90%, transparent)',
-        borderColor: 'var(--border)',
+        bottom: 'calc(0.75rem + var(--safe-bottom))',
       }}
     >
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid grid-cols-5 gap-0.5 items-center">
         {chapters.map((ch, idx) => {
           const Icon = ch.icon;
           const active = activeChapter === idx + 1;
+          const shortLabel =
+            ch.label.length > 9 ? `${ch.label.slice(0, 4)}.` : ch.label.split(' ')[0];
           return (
-            <button
+            <motion.button
               key={ch.id}
               type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => scrollTo(ch.id)}
               aria-current={active ? 'page' : undefined}
-              className="relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors"
-              style={{ color: active ? 'var(--accent-fg)' : 'var(--muted)' }}
+              aria-label={ch.label}
+              className="relative flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-full px-1 py-1 text-[9.5px] font-semibold tracking-wide transition-colors duration-200"
+              style={{ color: active ? 'var(--accent-fg)' : 'var(--fg)' }}
             >
               {active && (
                 <motion.span
-                  layoutId="mobile-chapter-pill"
-                  transition={SPRING_SPATIAL}
-                  className="absolute inset-0 rounded-xl"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
+                  layoutId="mobile-chapter-liquid-pill"
+                  transition={{
+                    type: 'spring',
+                    stiffness: 260,
+                    damping: 24,
+                    mass: 0.88,
+                  }}
+                  className="absolute inset-0 rounded-full mobile-liquid-active-pill"
+                >
+                  <span
+                    className="pointer-events-none absolute inset-x-2 top-[2px] h-[42%] rounded-full"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)',
+                    }}
+                  />
+                </motion.span>
               )}
-              <Icon className="w-4 h-4 relative z-10" />
-              <span className="relative z-10 leading-none truncate max-w-full">{ch.label.split(' ')[0]}</span>
-            </button>
+              <Icon className="w-[17px] h-[17px] relative z-10" />
+              <span className="relative z-10 leading-none truncate max-w-full">
+                {shortLabel}
+              </span>
+            </motion.button>
           );
         })}
       </div>
