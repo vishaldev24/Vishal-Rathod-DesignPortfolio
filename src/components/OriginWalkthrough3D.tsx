@@ -57,7 +57,56 @@ export const OriginWalkthrough3D: React.FC = () => {
       });
     }, sec);
 
-    return () => ctx.revert();
+    let refreshFrame: number | null = null;
+    let observer: ResizeObserver | null = null;
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const isScrollTriggerRefreshing = () =>
+        Boolean((ScrollTrigger as typeof ScrollTrigger & { isRefreshing?: boolean }).isRefreshing);
+      const lastHeights = new Map<Element, number>();
+      const targets: Element[] = [sec];
+      const hero = document.getElementById('hero');
+      if (hero) targets.push(hero);
+
+      targets.forEach((el) => {
+        lastHeights.set(el, Math.round(el.getBoundingClientRect().height));
+      });
+
+      observer = new ResizeObserver((entries) => {
+        if (isScrollTriggerRefreshing()) return;
+
+        let heightChanged = false;
+        for (const entry of entries) {
+          const nextHeight = Math.round(entry.target.getBoundingClientRect().height);
+          if (lastHeights.get(entry.target) !== nextHeight) {
+            lastHeights.set(entry.target, nextHeight);
+            heightChanged = true;
+          }
+        }
+
+        if (!heightChanged) return;
+
+        if (refreshFrame !== null) {
+          window.cancelAnimationFrame(refreshFrame);
+        }
+        refreshFrame = window.requestAnimationFrame(() => {
+          refreshFrame = null;
+          if (!isScrollTriggerRefreshing()) {
+            ScrollTrigger.refresh();
+          }
+        });
+      });
+
+      targets.forEach((el) => observer?.observe(el));
+    }
+
+    return () => {
+      if (refreshFrame !== null) {
+        window.cancelAnimationFrame(refreshFrame);
+      }
+      observer?.disconnect();
+      ctx.revert();
+    };
   }, [isMobile, reducedMotion]);
 
   return (

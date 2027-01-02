@@ -128,6 +128,14 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
 
   useEffect(() => {
+    const frameId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      lenisRef.current?.resize();
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [textScale, dyslexia, lang]);
+
+  useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncMotion = () => setOsReducedMotion(mq.matches);
     const syncSize = () => setIsMobile(window.innerWidth < 860);
