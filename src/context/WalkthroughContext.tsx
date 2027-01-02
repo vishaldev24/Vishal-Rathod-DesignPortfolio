@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { PROJECTS, type ProjectRecord } from '../data/portfolio';
 import { TRANSLATIONS, type LangCode, type UIStrings } from '../data/translations';
 
@@ -375,7 +376,9 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         scrollTo,
       }}
     >
-      {children}
+      <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
+        {children}
+      </MotionConfig>
     </WalkthroughContext.Provider>
   );
 };
