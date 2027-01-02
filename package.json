@@ -7,7 +7,9 @@
     "dev": "vite --port 3002 --host",
     "build": "vite build",
     "preview": "vite preview --port 3002 --host",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "check:icons": "node scripts/verify-local-skill-icons.mjs",
+    "test": "npm run check:icons"
   },
   "dependencies": {
     "@react-three/drei": "9.114.3",

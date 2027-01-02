@@ -1,40 +1,38 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Accessibility,
-  Blocks,
-  Box,
   Bug,
-  Code2,
-  Compass,
-  Cpu,
-  Eye,
-  Figma,
-  FileText,
-  Gauge,
-  GitBranch,
   Layers,
-  LayoutDashboard,
-  MessageSquare,
-  Rocket,
   ShieldCheck,
   Sparkles,
   Users,
-  Video,
   Workflow,
   X,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL } from './SpatialPrimitives';
+import {
+  BlenderIcon,
+  ClaudeIcon,
+  FigmaIcon,
+  GitHubIcon,
+  JiraIcon,
+  LighthouseIcon,
+  LoomIcon,
+  LovableIcon,
+  MazeIcon,
+  NotionIcon,
+  SplineIcon,
+  VercelIcon,
+  W3CIcon,
+} from './skillBrandIcons';
 
 interface SkillItem {
   name: string;
   icon: React.FC<{ className?: string; style?: React.CSSProperties }>;
-  /** Real official SVG/brand icon URL (e.g., Simple Icons CDN) */
-  iconUrl?: string;
-  /** Official website favicon fallback when no brand SVG exists or primary fails */
-  faviconUrl?: string;
+  /** Brand tint color for the icon in light mode (defaults to `color` when omitted) */
+  iconColor?: string;
   /** Invert monochrome dark brand marks automatically in Dark Mode */
   invertInDark?: boolean;
   color: string;
@@ -44,59 +42,57 @@ interface SkillItem {
 const SKILLS: SkillItem[] = [
   {
     name: 'Figma',
-    icon: Figma,
-    iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    icon: FigmaIcon,
+    iconColor: '#F24E1E',
     color: '#F24E1E',
     working: 'Build structured screens, interactive flows, component variants, and clean Dev Mode handoff files.',
   },
   {
     name: 'FigJam',
-    icon: Compass,
-    iconUrl: 'https://cdn.simpleicons.org/figma/A259FF',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    icon: FigmaIcon,
+    iconColor: '#A259FF',
     color: '#7C3AED',
     working: 'Map user journeys, run synthesis workshops, and align product assumptions visually before UI starts.',
   },
   {
     name: 'Variables',
-    icon: Blocks,
-    iconUrl: 'https://cdn.simpleicons.org/figma/0ACF83',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    icon: FigmaIcon,
+    iconColor: '#0ACF83',
     color: '#007796',
     working: 'Maintain semantic color, spacing, and mode tokens — 62 variables & 2,244+ bindings in Repairo.',
   },
   {
     name: 'Auto Layout',
-    icon: LayoutDashboard,
-    iconUrl: 'https://cdn.simpleicons.org/figma/1ABCFE',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=figma.com&sz=64',
+    icon: FigmaIcon,
+    iconColor: '#1ABCFE',
     color: '#0284C7',
     working: 'Structure responsive frames that resize reliably across small Android phones and wide desktops.',
   },
   {
     name: 'User Flows',
     icon: Workflow,
+    invertInDark: true,
     color: '#6D28D9',
     working: 'Chart happy paths, dropouts, and recovery paths so engineers never guess missing states.',
   },
   {
     name: 'Interviews',
     icon: Users,
+    invertInDark: true,
     color: '#6D28D9',
     working: 'Listen for real distrust and friction — like the Aurakshan pivot away from passive tracking.',
   },
   {
     name: 'Edge States',
     icon: Layers,
+    invertInDark: true,
     color: '#6D28D9',
     working: 'Design empty, offline, loading, and plain-language error screens first, inspired by QA roots.',
   },
   {
     name: 'WCAG 2.2 AA',
-    icon: Accessibility,
-    iconUrl: 'https://cdn.simpleicons.org/w3c/005A9C',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=w3.org&sz=64',
+    icon: W3CIcon,
+    iconColor: '#005A9C',
     invertInDark: true,
     color: '#047857',
     working: 'Verify color contrast (4.5:1+), 44px minimum touch targets, keyboard focus rings, and clear labels.',
@@ -104,143 +100,107 @@ const SKILLS: SkillItem[] = [
   {
     name: 'Root-Cause QA',
     icon: Bug,
+    invertInDark: true,
     color: '#047857',
     working: 'Apply 3+ years of TV line QA thinking to catch UX defects early before shipping.',
   },
   {
     name: 'Lighthouse',
-    icon: Gauge,
-    iconUrl: 'https://cdn.simpleicons.org/lighthouse/F44B21',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.chrome.com&sz=64',
+    icon: LighthouseIcon,
+    iconColor: '#F44B21',
     color: '#D9461E',
     working: 'Audit real rendered builds for performance and accessibility — e.g. 98/100 A11y on Aurakshan.',
   },
   {
     name: 'Maze Testing',
-    icon: Eye,
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=maze.co&sz=64',
+    icon: MazeIcon,
+    iconColor: '#0F766E',
     color: '#0F766E',
     working: 'Run unmoderated usability checks to spot hesitation and validate flow clarity.',
   },
   {
     name: 'Blender 4.5',
-    icon: Box,
-    iconUrl: 'https://cdn.simpleicons.org/blender/F5792A',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=blender.org&sz=64',
+    icon: BlenderIcon,
+    iconColor: '#F5792A',
     color: '#D9641B',
     working: 'Create clean studio GLB models and turntables for spatial portfolio storytelling.',
   },
   {
     name: 'Spline 3D',
-    icon: Sparkles,
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=spline.design&sz=64',
+    icon: SplineIcon,
+    iconColor: '#9A6700',
     color: '#9A6700',
     working: 'Explore interactive web-ready 3D depth scenes for conceptual product pitches.',
   },
   {
     name: 'Notion',
-    icon: FileText,
-    iconUrl: 'https://cdn.simpleicons.org/notion/0E1117',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=notion.so&sz=64',
+    icon: NotionIcon,
+    iconColor: '#0E1117',
     invertInDark: true,
     color: '#434A59',
     working: 'Document PRDs, checklists, UX decisions, and clear project handoff specs.',
   },
   {
     name: 'Loom',
-    icon: Video,
-    iconUrl: 'https://cdn.simpleicons.org/loom/625DF5',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=loom.com&sz=64',
+    icon: LoomIcon,
+    iconColor: '#625DF5',
     color: '#625DF5',
     working: 'Record crisp async walkthrough videos explaining interaction rationale to teammates.',
   },
   {
     name: 'Jira',
-    icon: MessageSquare,
-    iconUrl: 'https://cdn.simpleicons.org/jira/0052CC',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=atlassian.com&sz=64',
+    icon: JiraIcon,
+    iconColor: '#0052CC',
     color: '#0052CC',
     working: 'Track bug triage tickets (like QA-01 to QA-06), sprint priorities, and design QA reviews.',
   },
   {
     name: 'GitHub',
-    icon: GitBranch,
-    iconUrl: 'https://cdn.simpleicons.org/github/0E1117',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=github.com&sz=64',
+    icon: GitHubIcon,
+    iconColor: '#0E1117',
     invertInDark: true,
     color: '#0E1117',
     working: 'Version-control prototypes, review branches, and ship cleanly to preview links.',
   },
   {
     name: 'Vercel',
-    icon: Rocket,
-    iconUrl: 'https://cdn.simpleicons.org/vercel/0E1117',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=vercel.com&sz=64',
+    icon: VercelIcon,
+    iconColor: '#0E1117',
     invertInDark: true,
     color: '#0E1117',
     working: 'Deploy live browser prototypes fast so ideas can be tested directly on real mobile devices.',
   },
   {
     name: 'Claude AI',
-    icon: Cpu,
-    iconUrl: 'https://cdn.simpleicons.org/claude/D97757',
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=claude.ai&sz=64',
+    icon: ClaudeIcon,
+    iconColor: '#D97757',
     color: '#B4532E',
     working: 'Direct code generation and critique while I own product decisions, layout, and QA verification.',
   },
   {
     name: 'Lovable',
-    icon: Code2,
-    faviconUrl: 'https://www.google.com/s2/favicons?domain=lovable.dev&sz=64',
+    icon: LovableIcon,
+    iconColor: '#7C3AED',
     color: '#7C3AED',
     working: 'Rapidly turn validated UX concepts into interactive web showcases for testing.',
   },
 ];
 
-/** Renders real official image icon → favicon fallback → crisp Lucide fallback (zero broken images ever). */
+/** Renders local inline SVG brand and Lucide skill icons with zero external network requests. */
 const SkillBrandIcon: React.FC<{
   skill: SkillItem;
   sizeClass?: string;
   invertOnFilled?: boolean;
   darkMode: boolean;
 }> = ({ skill, sizeClass = 'w-5 h-5', invertOnFilled = false, darkMode }) => {
-  const [stage, setStage] = useState<'primary' | 'favicon' | 'lucide'>(
-    skill.iconUrl ? 'primary' : skill.faviconUrl ? 'favicon' : 'lucide'
-  );
-
   const Icon = skill.icon;
-  const imgSrc = stage === 'primary' ? skill.iconUrl : stage === 'favicon' ? skill.faviconUrl : undefined;
+  const color = invertOnFilled
+    ? '#FFFFFF'
+    : darkMode && skill.invertInDark
+    ? '#FFFFFF'
+    : skill.iconColor ?? skill.color;
 
-  if (stage === 'lucide' || !imgSrc) {
-    return (
-      <Icon
-        className={`${sizeClass} shrink-0`}
-        style={{ color: invertOnFilled ? '#FFFFFF' : darkMode ? '#F4F6FA' : skill.color }}
-      />
-    );
-  }
-
-  return (
-    <img
-      src={imgSrc}
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-      decoding="async"
-      draggable={false}
-      onError={() => {
-        if (stage === 'primary' && skill.faviconUrl) setStage('favicon');
-        else setStage('lucide');
-      }}
-      className={`${sizeClass} shrink-0 object-contain rounded-[4px] ${
-        invertOnFilled
-          ? 'brightness-0 invert'
-          : darkMode && skill.invertInDark
-          ? 'brightness-0 invert'
-          : ''
-      }`}
-    />
-  );
+  return <Icon aria-hidden="true" className={`${sizeClass} shrink-0`} style={{ color }} />;
 };
 
 export const CraftLab3D: React.FC = () => {
