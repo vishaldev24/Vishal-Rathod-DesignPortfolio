@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -12,22 +12,31 @@ import {
   Send,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { type UIStrings } from '../data/translations';
 import { useWalkthrough } from '../context/WalkthroughContext';
 import { DrawnCheck, SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
-const TOPICS = ['Product Design Role', 'Design Systems', 'Concept Collab', 'Quick Chat'];
+type TopicId = 'role' | 'systems' | 'collab' | 'chat';
+const TOPICS: ReadonlyArray<{ id: TopicId; labelKey: keyof UIStrings }> = [
+  { id: 'role', labelKey: 'topicRole' },
+  { id: 'systems', labelKey: 'topicSystems' },
+  { id: 'collab', labelKey: 'topicCollab' },
+  { id: 'chat', labelKey: 'topicChat' },
+];
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 
 type SubmitState = 'idle' | 'sending' | 'sent' | 'fallback';
+type SubmitNoteKind = 'none' | 'sending' | 'sent' | 'fallback' | 'offline' | 'custom';
 
 export const ContactBay3D: React.FC = () => {
   const { pushToast, t } = useWalkthrough();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const [topicId, setTopicId] = useState<TopicId>(TOPICS[0].id);
   const [msg, setMsg] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
-  const [submitNote, setSubmitNote] = useState('');
+  const [submitNoteKind, setSubmitNoteKind] = useState<SubmitNoteKind>('none');
+  const [customSubmitNote, setCustomSubmitNote] = useState('');
   const [lastBrief, setLastBrief] = useState<{
     name: string;
     email: string;
@@ -96,20 +105,43 @@ export const ContactBay3D: React.FC = () => {
     return `https://wa.me/${phoneDigits}?text=${text}`;
   };
 
+  const getTopicLabel = useCallback(
+    (id: TopicId) => {
+      const entry = TOPICS.find((tp) => tp.id === id) ?? TOPICS[0];
+      return t[entry.labelKey];
+    },
+    [t]
+  );
+
+  const resolvedSubmitNote =
+    submitNoteKind === 'sending'
+      ? t.deliverySending
+      : submitNoteKind === 'sent'
+      ? t.deliverySent.replace('{email}', PROFILE.email)
+      : submitNoteKind === 'fallback'
+      ? t.deliveryFallback
+      : submitNoteKind === 'offline'
+      ? t.deliveryOffline
+      : submitNoteKind === 'custom'
+      ? customSubmitNote
+      : '';
+
   // Real inquiry delivery via FormSubmit AJAX endpoint + honest zero-drop fallback
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const topicLabel = getTopicLabel(topicId);
     const payload = {
       name: name.trim(),
       email: email.trim(),
-      topic,
+      topic: topicLabel,
       msg: msg.trim(),
     };
     if (!payload.name || !payload.email || !payload.msg) return;
 
     setLastBrief(payload);
     setSubmitState('sending');
-    setSubmitNote('Delivering your inquiry…');
+    setSubmitNoteKind('sending');
+    setCustomSubmitNote('');
 
     try {
       const res = await fetch(FORMSUBMIT_ENDPOINT, {
@@ -132,8 +164,8 @@ export const ContactBay3D: React.FC = () => {
       const data = await res.json().catch(() => null);
       if (res.ok && data && (data.success === 'true' || data.success === true)) {
         setSubmitState('sent');
-        setSubmitNote(`Sent directly to ${PROFILE.email}. I'll reply soon.`);
-        pushToast('Inquiry delivered', `${payload.topic} — thanks ${payload.name}!`);
+        setSubmitNoteKind('sent');
+        pushToast(t.deliveredLabel, `${payload.topic} — ${payload.name}`);
         setName('');
         setEmail('');
         setMsg('');
@@ -141,17 +173,17 @@ export const ContactBay3D: React.FC = () => {
       }
 
       setSubmitState('fallback');
-      setSubmitNote(
-        data?.message ||
-          'Direct web delivery could not complete right now. Send your pre-filled inquiry via Email or WhatsApp in one tap:'
-      );
-      pushToast('Send directly via Email/WhatsApp', 'Your message draft is ready below');
+      if (typeof data?.message === 'string' && data.message.trim()) {
+        setSubmitNoteKind('custom');
+        setCustomSubmitNote(data.message);
+      } else {
+        setSubmitNoteKind('fallback');
+      }
+      pushToast(t.openEmailApp, t.whatsappLabel);
     } catch {
       setSubmitState('fallback');
-      setSubmitNote(
-        'Offline or blocked network detected. Your message is safe — send it via Email, WhatsApp, or Copy Brief below:'
-      );
-      pushToast('Draft saved locally', 'Use Email or WhatsApp to send');
+      setSubmitNoteKind('offline');
+      pushToast(t.openEmailApp, t.copyBrief);
     }
   };
 
@@ -250,7 +282,7 @@ export const ContactBay3D: React.FC = () => {
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
-                    {copiedEmail ? 'COPIED' : 'COPY'}
+                    {copiedEmail ? t.copied : t.copyLabel}
                   </span>
                 </button>
 
@@ -268,7 +300,7 @@ export const ContactBay3D: React.FC = () => {
                     className="font-mono text-[11px] font-semibold"
                     style={{ color: copiedPhone ? 'var(--accent-success)' : 'var(--accent-violet)' }}
                   >
-                    {copiedPhone ? 'COPIED ✓' : 'COPY'}
+                    {copiedPhone ? `${t.copied} ✓` : t.copyLabel}
                   </span>
                 </button>
               </div>
@@ -329,12 +361,13 @@ export const ContactBay3D: React.FC = () => {
             </span>
             <div className="flex flex-wrap gap-2">
               {TOPICS.map((tp) => {
-                const active = topic === tp;
+                const active = topicId === tp.id;
                 return (
                   <button
-                    key={tp}
+                    key={tp.id}
                     type="button"
-                    onClick={() => setTopic(tp)}
+                    aria-pressed={active}
+                    onClick={() => setTopicId(tp.id)}
                     className="min-h-[38px] px-4 py-1.5 rounded-full border font-mono text-[11px] font-semibold transition-all"
                     style={{
                       borderColor: active ? 'var(--accent)' : 'var(--border)',
@@ -342,7 +375,7 @@ export const ContactBay3D: React.FC = () => {
                       color: active ? 'var(--accent-fg)' : 'var(--muted)',
                     }}
                   >
-                    {tp}
+                    {t[tp.labelKey]}
                   </button>
                 );
               })}
@@ -402,9 +435,9 @@ export const ContactBay3D: React.FC = () => {
                 <Send className="w-4 h-4" />
               )}
               {submitState === 'sending'
-                ? 'Sending…'
+                ? t.sendingLabel
                 : submitState === 'sent'
-                ? 'Delivered!'
+                ? t.deliveredLabel
                 : t.sendMessage}
             </motion.button>
           </form>
@@ -433,7 +466,7 @@ export const ContactBay3D: React.FC = () => {
                 ) : (
                   <Loader2 className="w-4 h-4 shrink-0 mt-0.5 animate-spin" style={{ color: 'var(--accent)' }} />
                 )}
-                <span>{submitNote}</span>
+                <span>{resolvedSubmitNote}</span>
               </div>
 
               {submitState === 'fallback' && lastBrief && (
@@ -443,7 +476,7 @@ export const ContactBay3D: React.FC = () => {
                     className="inline-flex items-center gap-1.5 min-h-[40px] rounded-full px-4 py-1.5 font-semibold"
                     style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                   >
-                    <Mail className="w-3.5 h-3.5" /> Open Email App
+                    <Mail className="w-3.5 h-3.5" /> {t.openEmailApp}
                   </a>
                   <a
                     href={formatWhatsAppUrl(lastBrief)}
@@ -452,20 +485,20 @@ export const ContactBay3D: React.FC = () => {
                     className="inline-flex items-center gap-1.5 min-h-[40px] rounded-full border px-4 py-1.5 font-semibold"
                     style={{ borderColor: 'var(--accent-success)', color: 'var(--accent-success)' }}
                   >
-                    <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                    <MessageCircle className="w-3.5 h-3.5" /> {t.whatsappLabel}
                   </a>
                   <button
                     type="button"
                     onClick={() =>
                       copyValue(
                         `Name: ${lastBrief.name}\nEmail: ${lastBrief.email}\nTopic: ${lastBrief.topic}\n\n${lastBrief.msg}`,
-                        'Inquiry brief'
+                        t.copyBrief
                       )
                     }
                     className="inline-flex items-center gap-1.5 min-h-[40px] rounded-full border px-4 py-1.5 font-semibold"
                     style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
                   >
-                    <Copy className="w-3.5 h-3.5" /> Copy Brief
+                    <Copy className="w-3.5 h-3.5" /> {t.copyBrief}
                   </button>
                 </div>
               )}

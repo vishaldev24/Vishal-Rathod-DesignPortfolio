@@ -375,7 +375,7 @@ export const WorkOrbit3D: React.FC = () => {
             </span>
             <h2 className="mb-1.5">{t.projectsTitle}</h2>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-              Auto-slides every 3s · Click the sharp center card to extract full case study details.
+              {t.projectsSub}
             </p>
           </div>
 
@@ -743,7 +743,7 @@ export const WorkOrbit3D: React.FC = () => {
 
             {/* Subtle minimal hint underneath frame */}
             <p className="text-center font-mono text-[11px] mt-3 px-4" style={{ color: 'var(--muted)' }}>
-              Click center card for liquid details · Click side curves or swipe · Keyboard ← / →
+              {t.carouselHint}
             </p>
           </motion.div>
         ) : (
@@ -971,7 +971,7 @@ export const WorkOrbit3D: React.FC = () => {
                         ref={closeBtnRef}
                         type="button"
                         onClick={() => setFocusedOpen(false)}
-                        aria-label="Back to carousel"
+                        aria-label={t.backToCarousel}
                         className="h-10 w-10 rounded-full border flex items-center justify-center shrink-0 hover:border-[var(--accent)] transition-colors"
                         style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
                       >
@@ -990,7 +990,7 @@ export const WorkOrbit3D: React.FC = () => {
                         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                       >
                         <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent)' }}>
-                          01 · Context
+                          01 · {t.caseStudyContext}
                         </strong>
                         <span>{activeItem.context}</span>
                       </div>
@@ -999,7 +999,7 @@ export const WorkOrbit3D: React.FC = () => {
                         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                       >
                         <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-violet)' }}>
-                          02 · Tradeoffs
+                          02 · {t.caseStudyTradeoffs}
                         </strong>
                         <span>{activeItem.tradeoffs}</span>
                       </div>
@@ -1008,7 +1008,7 @@ export const WorkOrbit3D: React.FC = () => {
                         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                       >
                         <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-gold)' }}>
-                          03 · Craft
+                          03 · {t.caseStudyCraft}
                         </strong>
                         <span>{activeItem.craft}</span>
                       </div>
@@ -1017,7 +1017,7 @@ export const WorkOrbit3D: React.FC = () => {
                         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                       >
                         <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-success)' }}>
-                          04 · Impact
+                          04 · {t.caseStudyImpact}
                         </strong>
                         <span>{activeItem.impact}</span>
                       </div>
@@ -1032,7 +1032,7 @@ export const WorkOrbit3D: React.FC = () => {
                           className="inline-flex items-center gap-1.5 min-h-[42px] rounded-full px-5 py-2.5 text-xs font-semibold shadow-md hover:opacity-95 transition-opacity"
                           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                         >
-                          Case Study <ArrowUpRight className="w-3.5 h-3.5" />
+                          {t.openCaseStudy} <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       )}
                       {activeItem.prototypeUrl && (
@@ -1043,7 +1043,7 @@ export const WorkOrbit3D: React.FC = () => {
                           className="inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-xs font-semibold hover:border-[var(--accent)] transition-colors"
                           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
                         >
-                          Prototype <ArrowUpRight className="w-3.5 h-3.5" />
+                          {t.liveLink} <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       )}
                       {activeItem.githubUrl && (
@@ -1054,7 +1054,7 @@ export const WorkOrbit3D: React.FC = () => {
                           className="inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-xs font-semibold hover:border-[var(--accent)] transition-colors"
                           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
                         >
-                          GitHub <ArrowUpRight className="w-3.5 h-3.5" />
+                          {t.githubLabel} <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       )}
                       <button
@@ -1063,7 +1063,7 @@ export const WorkOrbit3D: React.FC = () => {
                         className="ml-auto text-xs font-mono underline underline-offset-4 hover:text-[var(--accent)] transition-colors"
                         style={{ color: 'var(--muted)' }}
                       >
-                        Back to carousel (Esc)
+                        {t.backToCarousel}
                       </button>
                     </div>
                   </motion.div>
@@ -1085,7 +1085,7 @@ export const WorkOrbit3D: React.FC = () => {
                   className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] block mb-3"
                   style={{ color: 'var(--muted)' }}
                 >
-                  Other projects · click to extract
+                  {t.otherProjectsPrompt}
                 </span>
                 <div className="flex flex-wrap gap-2.5">
                   {remainingItems.map((proj) => {
@@ -1207,19 +1207,19 @@ export const WorkOrbit3D: React.FC = () => {
 
                     <div className="grid grid-cols-1 gap-2.5 text-sm leading-relaxed">
                       <div className="rounded-2xl border p-3.5" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent)' }}>01 · Context</strong>
+                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent)' }}>01 · {t.caseStudyContext}</strong>
                         <span>{activeItem.context}</span>
                       </div>
                       <div className="rounded-2xl border p-3.5" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-violet)' }}>02 · Tradeoffs</strong>
+                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-violet)' }}>02 · {t.caseStudyTradeoffs}</strong>
                         <span>{activeItem.tradeoffs}</span>
                       </div>
                       <div className="rounded-2xl border p-3.5" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-gold)' }}>03 · Craft</strong>
+                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-gold)' }}>03 · {t.caseStudyCraft}</strong>
                         <span>{activeItem.craft}</span>
                       </div>
                       <div className="rounded-2xl border p-3.5" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-success)' }}>04 · Impact</strong>
+                        <strong className="font-mono text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--accent-success)' }}>04 · {t.caseStudyImpact}</strong>
                         <span>{activeItem.impact}</span>
                       </div>
                     </div>
@@ -1227,24 +1227,24 @@ export const WorkOrbit3D: React.FC = () => {
                     <div className="flex flex-wrap gap-2.5 pt-1">
                       {activeItem.caseStudyUrl && (
                         <a href={activeItem.caseStudyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full px-5 py-2.5 text-xs font-semibold" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}>
-                          Case Study <ArrowUpRight className="w-3.5 h-3.5" />
+                          {t.openCaseStudy} <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       )}
                       {activeItem.prototypeUrl && (
                         <a href={activeItem.prototypeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full border px-5 py-2.5 text-xs font-semibold" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-                          Prototype <ArrowUpRight className="w-3.5 h-3.5" />
+                          {t.liveLink} <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       )}
                       {activeItem.githubUrl && (
                         <a href={activeItem.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full border px-5 py-2.5 text-xs font-semibold" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-                          GitHub <ArrowUpRight className="w-3.5 h-3.5" />
+                          {t.githubLabel} <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       )}
                     </div>
 
                     <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-wider block mb-2" style={{ color: 'var(--muted)' }}>
-                        Other projects
+                        {t.otherProjectsLabel}
                       </span>
                       <div className="flex flex-wrap gap-2">
                         {remainingItems.map((proj) => {

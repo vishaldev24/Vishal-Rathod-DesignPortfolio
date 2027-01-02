@@ -360,14 +360,14 @@ export const CraftLab3D: React.FC = () => {
         </span>
         <h2 className="mb-1.5">{t.skillsTitle}</h2>
         <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-          Click any icon to explore your organized skills across Design, UX Process, Systems &amp; Accessibility, and Code &amp; AI.
+          {t.skillsSub}
         </p>
       </div>
 
       {/* Compact Left-to-Right Moving Skills Marquee (Real Icon/Favicon + Title ONLY) */}
       <div
         className="marquee-shell relative w-full py-3 -mx-5 px-5 md:-mx-10 md:px-10 overflow-hidden"
-        aria-label="Skills moving left to right"
+        aria-label={t.toolsTitle}
       >
         <div
           className="pointer-events-none absolute inset-y-0 left-0 w-16 z-10"

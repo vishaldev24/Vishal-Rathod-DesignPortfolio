@@ -2,15 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Globe, RotateCcw, Type, X } from 'lucide-react';
-import { LANGUAGES } from '../data/translations';
+import { LANGUAGES, type UIStrings } from '../data/translations';
 import { useWalkthrough, type CvdMode } from '../context/WalkthroughContext';
 
-const CVD_OPTIONS: Array<{ id: CvdMode; label: string }> = [
-  { id: 'none', label: 'Default' },
-  { id: 'deuteranopia', label: 'Deuteranopia' },
-  { id: 'protanopia', label: 'Protanopia' },
-  { id: 'tritanopia', label: 'Tritanopia' },
-  { id: 'grayscale', label: 'Grayscale' },
+const CVD_OPTIONS: Array<{ id: CvdMode; labelKey: keyof UIStrings }> = [
+  { id: 'none', labelKey: 'cvdNone' },
+  { id: 'deuteranopia', labelKey: 'cvdDeuteranopia' },
+  { id: 'protanopia', labelKey: 'cvdProtanopia' },
+  { id: 'tritanopia', labelKey: 'cvdTritanopia' },
+  { id: 'grayscale', labelKey: 'cvdGrayscale' },
 ];
 
 const TEXT_SCALES = [
@@ -139,13 +139,13 @@ export const AccessibilityPanel: React.FC = () => {
                     <div>
                       <h2 className="text-xl font-bold">{t.a11yTitle}</h2>
                       <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
-                        Language, font size &amp; visual comfort controls
+                        {t.a11ySub}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setEnhanceOpen(false)}
-                      aria-label="Close Enhance panel"
+                      aria-label={t.a11yClose}
                       className="h-9 w-9 rounded-full border flex items-center justify-center hover:border-[var(--accent)]"
                       style={{ borderColor: 'var(--border)' }}
                     >
@@ -233,7 +233,7 @@ export const AccessibilityPanel: React.FC = () => {
                               color: active ? 'var(--accent-fg)' : 'var(--fg)',
                             }}
                           >
-                            {opt.label}
+                            {t[opt.labelKey]}
                           </button>
                         );
                       })}
@@ -278,8 +278,10 @@ export const AccessibilityPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      const resetTitle = t.a11yResetToastTitle;
+                      const resetDetail = t.a11yResetToastDetail;
                       resetEnhancements();
-                      pushToast('Settings reset', 'Default view restored');
+                      pushToast(resetTitle, resetDetail);
                     }}
                     className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl border py-3 text-sm font-semibold hover:border-[var(--accent)]"
                     style={{ borderColor: 'var(--border)' }}
