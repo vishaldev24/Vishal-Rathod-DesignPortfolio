@@ -12,11 +12,12 @@ export const OriginWalkthrough3D: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const { isMobile, reducedMotion, t } = useWalkthrough();
+  const isStaticLayout = isMobile || reducedMotion;
 
   useEffect(() => {
     const sec = sectionRef.current;
     const track = trackRef.current;
-    if (!sec || !track || isMobile || reducedMotion) return;
+    if (!sec || !track || isStaticLayout) return;
 
     const ctx = gsap.context(() => {
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
@@ -57,14 +58,19 @@ export const OriginWalkthrough3D: React.FC = () => {
       });
     }, sec);
 
-    return () => ctx.revert();
-  }, [isMobile, reducedMotion]);
+    return () => {
+      ctx.revert();
+      gsap.set([track, ...sec.querySelectorAll('.origin-3d-card')], { clearProps: 'transform' });
+    };
+  }, [isStaticLayout]);
 
   return (
     <section
       id="origin"
       ref={sectionRef}
-      className="relative z-10 min-h-[100svh] flex flex-col justify-center py-24 overflow-hidden perspective-stage"
+      className={`relative z-10 min-h-[100svh] flex flex-col justify-center py-24 ${
+        isStaticLayout ? '' : 'overflow-hidden perspective-stage'
+      }`}
     >
       <div className="max-w-[1440px] w-full mx-auto px-5 md:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -82,8 +88,8 @@ export const OriginWalkthrough3D: React.FC = () => {
       <div
         ref={trackRef}
         className={
-          isMobile
-            ? 'px-5 flex flex-col gap-6 max-w-[680px] mx-auto w-full'
+          isStaticLayout
+            ? 'grid grid-cols-1 md:grid-cols-2 gap-6 max-w-[1440px] mx-auto w-full px-5 md:px-10'
             : 'flex items-center gap-10 px-12 w-max preserve-3d py-14'
         }
       >
@@ -99,11 +105,11 @@ export const OriginWalkthrough3D: React.FC = () => {
           return (
             <motion.div
               key={stop.id}
-              initial={isMobile ? { opacity: 0, x: idx % 2 === 0 ? -32 : 32 } : undefined}
-              whileInView={isMobile ? { opacity: 1, x: 0 } : undefined}
+              initial={isMobile && !reducedMotion ? { opacity: 0, x: idx % 2 === 0 ? -32 : 32 } : undefined}
+              whileInView={isMobile && !reducedMotion ? { opacity: 1, x: 0 } : undefined}
               viewport={{ once: true, amount: 0.25 }}
               transition={SPRING_SPATIAL}
-              className={`origin-3d-card ${isMobile ? 'w-full' : 'w-[410px] shrink-0'}`}
+              className={`origin-3d-card ${isStaticLayout ? 'w-full' : 'w-[410px] shrink-0'}`}
             >
               <TiltCard3D
                 maxTilt={12}
