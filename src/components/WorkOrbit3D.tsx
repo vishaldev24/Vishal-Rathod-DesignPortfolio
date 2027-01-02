@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import {
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { PROJECTS, ProjectRecord } from '../data/portfolio';
 import { useWalkthrough } from '../context/WalkthroughContext';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 type FilterKey = 'all' | 'ux-led' | 'ai-directed';
@@ -198,6 +199,7 @@ export const WorkOrbit3D: React.FC = () => {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const shouldRestoreFocusRef = useRef(false);
   const [mounted, setMounted] = useState(false);
+  const drawerDialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -235,21 +237,33 @@ export const WorkOrbit3D: React.FC = () => {
     return () => clearInterval(id);
   }, [focusedOpen, hovered, autoPaused, reducedMotion, filtered.length]);
 
-  // Lock body scroll on mobile when the extracted Case Study sheet is open + restore on close/unmount
-  useEffect(() => {
-    if (!focusedOpen || !isMobile) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [focusedOpen, isMobile]);
+  const activeItem = filtered[carouselIdx] ?? filtered[0];
+  const prevIdx = filtered.length > 0 ? (carouselIdx - 1 + filtered.length) % filtered.length : 0;
+  const nextIdx = filtered.length > 0 ? (carouselIdx + 1) % filtered.length : 0;
+  const prevItem = filtered[prevIdx] ?? activeItem;
+  const nextItem = filtered[nextIdx] ?? activeItem;
+  const remainingItems = filtered.filter((_, idx) => idx !== carouselIdx);
 
-  // Focus management: focus close button after AnimatePresence mounts the panel, and restore focus to carousel/card after exit
+  const handleCloseFocused = useCallback(() => {
+    setFocusedOpen(false);
+  }, []);
+
+  // Reusable modal focus trap for the portaled mobile case study sheet (scroll lock, #root inert/aria-hidden, Tab wrap, Escape, focus restoration)
+  useModalFocusTrap({
+    isOpen: mounted && isMobile && focusedOpen && Boolean(activeItem),
+    containerRef: drawerDialogRef,
+    initialFocusRef: closeBtnRef,
+    fallbackFocusRef: centerCardRef,
+    onClose: handleCloseFocused,
+  });
+
+  // Desktop inline focus management: focus close button after AnimatePresence mounts the panel, and restore focus to carousel/card after exit
   useEffect(() => {
+    if (isMobile) return;
+
     if (focusedOpen) {
       shouldRestoreFocusRef.current = true;
-      // Poll briefly via rAF so focus works reliably across both instant mobile sheet and AnimatePresence mode="wait" desktop transition
+      // Poll briefly via rAF so focus works reliably across AnimatePresence mode="wait" desktop transition
       let cancelled = false;
       let tries = 0;
       const tryFocus = () => {
@@ -284,7 +298,7 @@ export const WorkOrbit3D: React.FC = () => {
         cancelled = true;
       };
     }
-  }, [focusedOpen]);
+  }, [focusedOpen, isMobile]);
 
   // Arrow keys, Home/End & Escape support for carousel and drawer (respects e.defaultPrevented so region handler never double-steps!)
   useEffect(() => {
@@ -304,13 +318,6 @@ export const WorkOrbit3D: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-
-  const activeItem = filtered[carouselIdx] ?? filtered[0];
-  const prevIdx = filtered.length > 0 ? (carouselIdx - 1 + filtered.length) % filtered.length : 0;
-  const nextIdx = filtered.length > 0 ? (carouselIdx + 1) % filtered.length : 0;
-  const prevItem = filtered[prevIdx] ?? activeItem;
-  const nextItem = filtered[nextIdx] ?? activeItem;
-  const remainingItems = filtered.filter((_, idx) => idx !== carouselIdx);
 
   const openFocusFor = (idx: number, _triggerEl?: HTMLElement | null) => {
     setCarouselIdx(idx);
@@ -1143,13 +1150,15 @@ export const WorkOrbit3D: React.FC = () => {
           <AnimatePresence>
             {focusedOpen && activeItem && (
               <motion.div
+                ref={drawerDialogRef}
+                tabIndex={-1}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="fixed inset-0 z-[360] bg-black/60 backdrop-blur-sm flex flex-col justify-end"
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${activeItem.title} case study`}
+                aria-labelledby="case-study-drawer-title"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setFocusedOpen(false);
                 }}
@@ -1199,7 +1208,7 @@ export const WorkOrbit3D: React.FC = () => {
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-wider" style={{ color: activeItem.accent }}>
                         {activeItem.ownershipLabel} · {activeItem.timeline}
                       </span>
-                      <h3 className="text-2xl mt-1">{activeItem.title}</h3>
+                      <h3 id="case-study-drawer-title" className="text-2xl mt-1">{activeItem.title}</h3>
                       <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
                         {activeItem.summary}
                       </p>
