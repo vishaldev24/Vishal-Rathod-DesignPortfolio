@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import {
@@ -21,6 +21,9 @@ import { useWalkthrough } from '../context/WalkthroughContext';
 import { SPRING_SPATIAL, TiltCard3D } from './SpatialPrimitives';
 
 type FilterKey = 'all' | 'ux-led' | 'ai-directed';
+
+const UX_LED_COUNT = PROJECTS.filter((p) => p.ownershipType === 'ux-led').length;
+const AI_DIRECTED_COUNT = PROJECTS.filter((p) => p.ownershipType === 'ai-directed').length;
 
 /** Art-directed rich poster art for every project so curved lens flanking cards look cinematic even without cover photos. */
 const PROJECT_ART: Record<
@@ -193,13 +196,21 @@ export const WorkOrbit3D: React.FC = () => {
   const [extractPulse, setExtractPulse] = useState(0);
   const dragStartX = useRef<number | null>(null);
   const draggedRef = useRef(false);
+  const dragResetTimerRef = useRef<number | null>(null);
   const carouselRegionRef = useRef<HTMLDivElement>(null);
   const centerCardRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const shouldRestoreFocusRef = useRef(false);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    return () => {
+      if (dragResetTimerRef.current !== null) {
+        window.clearTimeout(dragResetTimerRef.current);
+      }
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return PROJECTS;
@@ -217,13 +228,16 @@ export const WorkOrbit3D: React.FC = () => {
     if (realIdx >= 0) setActiveProjectIndex(realIdx);
   }, [carouselIdx, filtered, setActiveProjectIndex]);
 
-  const step = (dir: number) => {
-    const len = filtered.length;
-    if (len === 0) return;
-    setSlideDir(dir >= 0 ? 1 : -1);
-    setCarouselIdx((prev) => (prev + dir + len) % len);
-    if (focusedOpen) setExtractPulse((n) => n + 1);
-  };
+  const step = useCallback(
+    (dir: number) => {
+      const len = filtered.length;
+      if (len === 0) return;
+      setSlideDir(dir >= 0 ? 1 : -1);
+      setCarouselIdx((prev) => (prev + dir + len) % len);
+      if (focusedOpen) setExtractPulse((n) => n + 1);
+    },
+    [filtered.length, focusedOpen]
+  );
 
   // Auto-slide every 3 seconds right → left
   useEffect(() => {
@@ -290,20 +304,49 @@ export const WorkOrbit3D: React.FC = () => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+      if (e.key === 'Escape' && focusedOpen) {
+        setFocusedOpen(false);
+        return;
+      }
+      if (focusedOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       const workEl = document.getElementById('work');
       if (!workEl) return;
+
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (activeEl) {
+        const tag = activeEl.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          activeEl.isContentEditable
+        ) {
+          return;
+        }
+        const isInteractiveOutsideWork =
+          !workEl.contains(activeEl) &&
+          activeEl !== document.body &&
+          activeEl !== document.documentElement &&
+          (activeEl.matches(
+            'a, button, summary, details, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="textbox"], [role="searchbox"], [role="checkbox"], [role="radio"], [role="switch"]'
+          ) ||
+            activeEl.tabIndex >= 0);
+        if (isInteractiveOutsideWork) return;
+      }
+
       const r = workEl.getBoundingClientRect();
       const inView = r.top < window.innerHeight * 0.65 && r.bottom > window.innerHeight * 0.35;
-      if (!inView && !focusedOpen) return;
-      if (e.key === 'ArrowRight' && !focusedOpen) step(1);
-      else if (e.key === 'ArrowLeft' && !focusedOpen) step(-1);
-      else if (e.key === 'Home' && !focusedOpen) setCarouselIdx(0);
-      else if (e.key === 'End' && !focusedOpen) setCarouselIdx(Math.max(0, filtered.length - 1));
-      else if (e.key === 'Escape' && focusedOpen) setFocusedOpen(false);
+      if (!inView) return;
+      if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'Home') setCarouselIdx(0);
+      else if (e.key === 'End') setCarouselIdx(Math.max(0, filtered.length - 1));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [filtered.length, focusedOpen, step]);
 
   const activeItem = filtered[carouselIdx] ?? filtered[0];
   const prevIdx = filtered.length > 0 ? (carouselIdx - 1 + filtered.length) % filtered.length : 0;
@@ -388,8 +431,8 @@ export const WorkOrbit3D: React.FC = () => {
             {(
               [
                 { id: 'all', label: `${t.filterAll} (${PROJECTS.length})` },
-                { id: 'ux-led', label: `${t.filterUx} (${PROJECTS.filter((p) => p.ownershipType === 'ux-led').length})` },
-                { id: 'ai-directed', label: `${t.filterAi} (${PROJECTS.filter((p) => p.ownershipType === 'ai-directed').length})` },
+                { id: 'ux-led', label: `${t.filterUx} (${UX_LED_COUNT})` },
+                { id: 'ai-directed', label: `${t.filterAi} (${AI_DIRECTED_COUNT})` },
               ] as const
             ).map((tab) => {
               const active = filter === tab.id;
@@ -471,23 +514,69 @@ export const WorkOrbit3D: React.FC = () => {
                     : '0 26px 60px -26px rgba(14,17,23,0.12)',
               }}
               onPointerDown={(e) => {
+                if (dragResetTimerRef.current !== null) {
+                  window.clearTimeout(dragResetTimerRef.current);
+                  dragResetTimerRef.current = null;
+                }
                 dragStartX.current = e.clientX;
                 draggedRef.current = false;
               }}
               onPointerMove={(e) => {
                 if (dragStartX.current !== null && Math.abs(e.clientX - dragStartX.current) > 12) {
                   draggedRef.current = true;
+                  if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    try {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    } catch {
+                      // ignore if pointerId is not active
+                    }
+                  }
                 }
               }}
               onPointerUp={(e) => {
-                if (dragStartX.current === null) return;
-                const dx = e.clientX - dragStartX.current;
-                if (dx > 45) step(-1);
-                else if (dx < -45) step(1);
-                dragStartX.current = null;
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                }
+                if (dragStartX.current !== null) {
+                  const dx = e.clientX - dragStartX.current;
+                  if (dx > 45) step(-1);
+                  else if (dx < -45) step(1);
+                  dragStartX.current = null;
+                }
+                if (draggedRef.current) {
+                  if (dragResetTimerRef.current !== null) {
+                    window.clearTimeout(dragResetTimerRef.current);
+                  }
+                  dragResetTimerRef.current = window.setTimeout(() => {
+                    draggedRef.current = false;
+                    dragResetTimerRef.current = null;
+                  }, 0);
+                }
               }}
-              onPointerCancel={() => {
+              onPointerCancel={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                }
+                if (dragResetTimerRef.current !== null) {
+                  window.clearTimeout(dragResetTimerRef.current);
+                  dragResetTimerRef.current = null;
+                }
                 dragStartX.current = null;
+                draggedRef.current = false;
+              }}
+              onLostPointerCapture={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                }
+                dragStartX.current = null;
+                if (dragResetTimerRef.current === null) {
+                  draggedRef.current = false;
+                }
+              }}
+              onPointerLeave={(e) => {
+                if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  dragStartX.current = null;
+                }
               }}
             >
               {/* Soft subtle ambient glow tinted by active project behind the center card */}
