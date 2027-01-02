@@ -105,15 +105,17 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [webglActive, setWebglActive] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lenisRef = useRef<import('lenis').default | null>(null);
+  const scrollTriggerRef = useRef<{ refresh: () => void } | null>(null);
 
   const reducedMotion = osReducedMotion || manualReduceMotion;
 
   // Apply root HTML attributes + persist theme
   useEffect(() => {
     const root = document.documentElement;
+    const clampedScale = Math.min(200, Math.max(100, textScale));
     root.classList.toggle('dark', theme === 'dark');
     root.lang = lang;
-    root.style.fontSize = `${(16 * textScale) / 100}px`;
+    root.style.fontSize = `${(16 * clampedScale) / 100}px`;
     root.dataset.highContrast = highContrast ? 'true' : 'false';
     root.dataset.cvd = cvdMode;
     root.dataset.dyslexia = dyslexia ? 'true' : 'false';
@@ -125,6 +127,22 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // ignore storage errors
     }
   }, [theme, lang, textScale, highContrast, cvdMode, dyslexia, highlightLinks, reducedMotion]);
+
+  // Recalculate pinned ScrollTrigger and Lenis scroll geometry after font-size or typography layout settles
+  useEffect(() => {
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        lenisRef.current?.resize();
+        scrollTriggerRef.current?.refresh();
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [textScale, dyslexia, lang]);
 
   // Dynamically load Indic webfont ONLY when user chooses hi / te / ta / kn
   useEffect(() => {
@@ -214,6 +232,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
         ([{ default: Lenis }, { default: gsap }, { ScrollTrigger }]) => {
           if (cancelled) return;
           gsap.registerPlugin(ScrollTrigger);
+          scrollTriggerRef.current = ScrollTrigger;
           const lenis = new Lenis({
             duration: 0.95,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -231,6 +250,7 @@ export const WalkthroughProvider: React.FC<{ children: React.ReactNode }> = ({ c
             gsap.ticker.remove(tick);
             lenis.destroy();
             lenisRef.current = null;
+            scrollTriggerRef.current = null;
           };
         }
       );

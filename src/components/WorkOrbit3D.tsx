@@ -94,7 +94,7 @@ const ProjectPosterVisual: React.FC<{
 
   return (
     <div
-      className="relative w-full h-full min-h-[200px] overflow-hidden select-none"
+      className="relative w-full h-full flex-1 min-h-[200px] overflow-hidden select-none flex flex-col justify-between"
       style={{ background: art.bg }}
     >
       {showPhoto ? (
@@ -105,15 +105,16 @@ const ProjectPosterVisual: React.FC<{
             draggable={false}
             loading="lazy"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(10,12,18,0.08) 0%, rgba(10,12,18,0.08) 46%, rgba(10,12,18,0.68) 72%, rgba(10,12,18,0.92) 100%)',
+                'linear-gradient(180deg, rgba(10,12,18,0.08) 0%, rgba(10,12,18,0.08) 42%, rgba(10,12,18,0.68) 70%, rgba(10,12,18,0.92) 100%)',
             }}
           />
+          {showCenterCaption && <div className="relative z-10 flex-1 min-h-[8rem]" aria-hidden="true" />}
         </>
       ) : (
         <>
@@ -131,10 +132,25 @@ const ProjectPosterVisual: React.FC<{
             }}
           />
 
+          {/* Subtle vignette for rich poster depth */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.72) 100%)',
+            }}
+          />
+
           {/* Sculptural wireframe UI rings + central motif */}
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div
+            className={
+              showCenterCaption
+                ? 'relative z-10 flex-1 min-h-[9rem] flex items-center justify-center px-4 pt-6 pb-2'
+                : 'absolute inset-0 flex items-center justify-center'
+            }
+          >
             <div
-              className="w-[74%] aspect-square rounded-full border border-white/15 flex items-center justify-center"
+              className="w-[min(74%,14rem)] aspect-square rounded-full border border-white/15 flex items-center justify-center"
               style={{ boxShadow: `0 0 80px ${project.accent}35 inset` }}
             >
               <div className="w-[68%] aspect-square rounded-3xl border border-white/25 bg-white/10 backdrop-blur-md flex flex-col items-center justify-center gap-2 shadow-2xl -rotate-6">
@@ -145,35 +161,32 @@ const ProjectPosterVisual: React.FC<{
               </div>
             </div>
           </div>
-
-          {/* Subtle vignette for rich poster depth */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.72) 100%)',
-            }}
-          />
         </>
       )}
 
-      {/* Minimal poster caption */}
+      {/* Growing flow poster caption so subtitles never clip at 200% text scale */}
       {showCenterCaption && (
-        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col gap-1 text-white">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-white/85">
+        <div
+          className="relative z-10 mt-auto w-full px-4 sm:px-5 pt-8 pb-4 sm:pb-5 flex flex-col gap-1.5 text-white"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(10,12,18,0) 0%, rgba(10,12,18,0.62) 28%, rgba(10,12,18,0.88) 100%)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[0.625rem] font-semibold tracking-[0.14em] uppercase text-white/90 break-words">
               {art.tag}
             </span>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25">
+            <span className="inline-flex items-center gap-1 font-mono text-[0.625rem] font-bold px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25 shrink-0">
               {project.timeline}
               {!compact && <ArrowUpRight className="w-3 h-3 opacity-85" />}
             </span>
           </div>
-          <div className={compact ? 'text-base font-bold leading-snug' : 'text-xl font-bold leading-tight'}>
+          <div className={compact ? 'text-base font-bold leading-snug break-words' : 'text-xl font-bold leading-tight break-words'}>
             {project.title}
           </div>
           {!compact && (
-            <div className="text-xs text-white/80 line-clamp-1">{project.subtitle}</div>
+            <div className="text-xs leading-snug text-white/90 break-words">{project.subtitle}</div>
           )}
         </div>
       )}
@@ -324,7 +337,7 @@ export const WorkOrbit3D: React.FC = () => {
   return (
     <section
       id="work"
-      className="relative z-10 w-full py-20 overflow-hidden flex flex-col gap-6"
+      className="relative z-10 w-full py-20 overflow-x-clip flex flex-col gap-6"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -380,7 +393,7 @@ export const WorkOrbit3D: React.FC = () => {
           </div>
 
           <div
-            className="inline-flex self-start lg:self-auto rounded-full border p-1"
+            className="inline-flex flex-wrap items-center gap-1 self-start lg:self-auto max-w-full rounded-3xl border p-1.5"
             style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
             role="tablist"
             aria-label="Filter projects"
@@ -404,7 +417,7 @@ export const WorkOrbit3D: React.FC = () => {
                     setCarouselIdx(0);
                     setFocusedOpen(false);
                   }}
-                  className="relative px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="relative px-3.5 py-1.5 min-h-[2.25rem] rounded-full text-xs font-semibold transition-colors whitespace-normal text-center"
                   style={{ color: active ? 'var(--accent-fg)' : 'var(--muted)' }}
                 >
                   {active && (
@@ -461,7 +474,7 @@ export const WorkOrbit3D: React.FC = () => {
                   }
                 }
               }}
-              className="relative w-full h-[500px] sm:h-[580px] lg:h-[620px] sm:rounded-[28px] border-y sm:border overflow-hidden flex flex-col justify-between select-none touch-pan-y cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="relative w-full min-h-[31.25rem] sm:min-h-[36.25rem] lg:min-h-[38.75rem] sm:rounded-[28px] border-y sm:border overflow-x-clip flex flex-col justify-between select-none touch-pan-y cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               style={{
                 backgroundColor: studioBg,
                 borderColor: 'var(--border)',
@@ -502,7 +515,7 @@ export const WorkOrbit3D: React.FC = () => {
               />
 
               {/* Three-Card Curved Panoramic Lens Stage */}
-              <div className="relative flex-1 w-full flex items-center justify-center overflow-hidden">
+              <div className="relative flex-1 w-full flex items-center justify-center py-6 sm:py-8 px-3 sm:px-6 overflow-x-clip">
                 {/* LEFT FLANKING CURVED LENS CARD */}
                 {filtered.length > 1 && (
                   <button
@@ -568,7 +581,7 @@ export const WorkOrbit3D: React.FC = () => {
                         duration: isMobile ? 0.38 : 0.44,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="group relative w-[min(278px,66vw)] sm:w-[300px] lg:w-[328px] h-[356px] sm:h-[400px] lg:h-[430px] rounded-[20px] overflow-hidden cursor-pointer focus:outline-none text-left will-change-transform"
+                      className="group relative w-[min(17.5rem,84vw)] sm:w-[min(19rem,56vw)] lg:w-[min(20.5rem,36vw)] min-h-[22.25rem] sm:min-h-[25rem] lg:min-h-[26.875rem] flex flex-col rounded-[20px] overflow-hidden cursor-pointer focus:outline-none text-left will-change-transform"
                       style={{
                         boxShadow:
                           theme === 'dark'
@@ -628,21 +641,24 @@ export const WorkOrbit3D: React.FC = () => {
               </div>
 
               {/* Minimal Bottom Studio Controls (matches reference on sm+: <  TITLE  >   and corner  || ; clean non-overlapping row on mobile) */}
-              <div className="relative z-30 w-full px-4 sm:px-8 pb-5 sm:pb-6 pt-1 flex items-center justify-center">
-                <div className="flex items-center justify-between gap-2.5 sm:gap-12 w-full sm:max-w-[380px]">
+              <div className="relative z-30 w-full px-4 sm:px-8 pb-5 sm:pb-6 pt-2 flex items-center justify-between gap-3">
+                {/* Left Spacer for visual balance on sm+ */}
+                <div className="hidden sm:block w-10 shrink-0" aria-hidden="true" />
+
+                <div className="flex items-center justify-between gap-2.5 sm:gap-8 w-full sm:max-w-[32rem] mx-auto">
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.9 }}
                     whileHover={{ scale: 1.08 }}
                     onClick={() => step(-1)}
                     aria-label="Previous project"
-                    className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
+                    className="h-[40px] w-[40px] rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
                     style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </motion.button>
 
-                  <div className="flex-1 min-w-0 text-center overflow-hidden">
+                  <div className="flex-1 min-w-0 text-center">
                     <AnimatePresence mode="wait">
                       <motion.button
                         key={`title-${activeItem.id}`}
@@ -652,13 +668,13 @@ export const WorkOrbit3D: React.FC = () => {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -7 }}
                         transition={{ duration: 0.16 }}
-                        className="text-[11px] sm:text-[13px] font-bold tracking-[0.16em] sm:tracking-[0.18em] uppercase hover:text-[var(--accent)] transition-colors truncate max-w-full block mx-auto"
+                        className="text-[0.6875rem] sm:text-[0.8125rem] font-bold tracking-[0.14em] sm:tracking-[0.16em] uppercase hover:text-[var(--accent)] transition-colors whitespace-normal break-words leading-snug max-w-full block mx-auto"
                         style={{ color: 'var(--fg)' }}
                       >
                         {activeItem.title}
                       </motion.button>
                     </AnimatePresence>
-                    <div className="font-mono text-[10px] tracking-[0.14em] mt-0.5" style={{ color: 'var(--muted)' }}>
+                    <div className="font-mono text-[0.625rem] tracking-[0.14em] mt-0.5" style={{ color: 'var(--muted)' }}>
                       {String(carouselIdx + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
                     </div>
                   </div>
@@ -669,7 +685,7 @@ export const WorkOrbit3D: React.FC = () => {
                     whileHover={{ scale: 1.08 }}
                     onClick={() => step(1)}
                     aria-label="Next project"
-                    className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
+                    className="h-[40px] w-[40px] rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
                     style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -681,7 +697,7 @@ export const WorkOrbit3D: React.FC = () => {
                     whileTap={{ scale: 0.9 }}
                     onClick={() => setAutoPaused((p) => !p)}
                     aria-label={autoPaused ? 'Resume 3s auto slide' : 'Pause 3s auto slide'}
-                    className="sm:hidden relative h-9 w-9 rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
+                    className="sm:hidden relative h-[40px] w-[40px] rounded-full border flex items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
                     style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                   >
                     {!autoPaused && !hovered && !reducedMotion && (
@@ -707,14 +723,14 @@ export const WorkOrbit3D: React.FC = () => {
                   </motion.button>
                 </div>
 
-                {/* Corner Pause/Play circle on sm+ (matches reference placement cleanly) */}
+                {/* Corner Pause/Play circle on sm+ in flex flow so it never overlaps title controls */}
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.9 }}
                   whileHover={{ scale: 1.08 }}
                   onClick={() => setAutoPaused((p) => !p)}
                   aria-label={autoPaused ? 'Resume 3s auto slide' : 'Pause 3s auto slide'}
-                  className="hidden sm:flex absolute right-7 bottom-6 h-10 w-10 rounded-full border items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)]"
+                  className="hidden sm:flex relative h-10 w-10 rounded-full border items-center justify-center shadow-sm transition-colors hover:border-[var(--accent)] shrink-0"
                   style={{ backgroundColor: controlBg, borderColor: 'var(--border)', color: 'var(--fg)' }}
                 >
                   {!autoPaused && !hovered && !reducedMotion && (
@@ -796,7 +812,7 @@ export const WorkOrbit3D: React.FC = () => {
                       boxShadow: `0 26px 58px -16px ${activeItem.accent}42, 0 0 0 1px ${activeItem.accent}33`,
                     }}
                   >
-                    <div className="relative h-64 sm:h-72 min-h-[240px] aspect-[4/3] sm:aspect-auto w-full overflow-hidden">
+                    <div className="relative min-h-[16rem] sm:min-h-[18rem] w-full overflow-hidden flex flex-col">
                       <ProjectPosterVisual project={activeItem} />
                     </div>
 
@@ -1190,7 +1206,7 @@ export const WorkOrbit3D: React.FC = () => {
                   </div>
 
                   {/* Non-collapsing cover visual */}
-                  <div className="relative w-full h-56 min-h-[220px] shrink-0 overflow-hidden">
+                  <div className="relative w-full min-h-[14rem] shrink-0 overflow-hidden flex flex-col">
                     <ProjectPosterVisual project={activeItem} />
                   </div>
 

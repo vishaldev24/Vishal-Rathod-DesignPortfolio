@@ -158,11 +158,11 @@ export const ContactBay3D: React.FC = () => {
   return (
     <section
       id="contact"
-      className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col justify-between gap-10 perspective-stage"
+      className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col justify-between gap-10 overflow-x-clip perspective-stage"
     >
       {/* Header with live Hyderabad clock + Avatar Badge */}
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4 min-w-0">
           <img
             src="/assets/vishal-avatar.webp"
             alt="Vishal Rathod illustrated avatar"
@@ -173,14 +173,14 @@ export const ContactBay3D: React.FC = () => {
             className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl object-cover border-2 shadow-lg shrink-0"
             style={{ borderColor: 'var(--accent)' }}
           />
-          <div>
+          <div className="min-w-0">
             <span
               className="font-mono text-xs font-semibold tracking-[0.14em] uppercase block mb-1"
               style={{ color: 'var(--accent)' }}
             >
               {t.connectEyebrow}
             </span>
-            <h2>{t.connectTitle}</h2>
+            <h2 className="break-words">{t.connectTitle}</h2>
           </div>
         </div>
 
@@ -237,10 +237,10 @@ export const ContactBay3D: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => copyValue(PROFILE.email, 'Email', 'email')}
-                  className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left hover:border-[var(--accent)] transition-colors"
+                  className="w-full min-h-[48px] flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left hover:border-[var(--accent)] transition-colors"
                   style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                 >
-                  <span className="font-mono text-xs truncate">{PROFILE.email}</span>
+                  <span className="font-mono text-xs break-all min-w-0">{PROFILE.email}</span>
                   <span
                     className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold shrink-0"
                     style={{ color: copiedEmail ? 'var(--accent-success)' : 'var(--accent)' }}
@@ -257,15 +257,15 @@ export const ContactBay3D: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => copyValue(PROFILE.phone, 'Phone', 'phone')}
-                  className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left hover:border-[var(--accent-violet)] transition-colors"
+                  className="w-full min-h-[48px] flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left hover:border-[var(--accent-violet)] transition-colors"
                   style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                 >
-                  <span className="inline-flex items-center gap-2 font-mono text-xs">
-                    <Phone className="w-3.5 h-3.5" style={{ color: 'var(--accent-violet)' }} />
+                  <span className="inline-flex items-center gap-2 font-mono text-xs break-words min-w-0">
+                    <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-violet)' }} />
                     {PROFILE.phone}
                   </span>
                   <span
-                    className="font-mono text-[11px] font-semibold"
+                    className="font-mono text-[11px] font-semibold shrink-0"
                     style={{ color: copiedPhone ? 'var(--accent-success)' : 'var(--accent-violet)' }}
                   >
                     {copiedPhone ? 'COPIED ✓' : 'COPY'}
