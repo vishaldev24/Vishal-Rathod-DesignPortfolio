@@ -186,7 +186,9 @@ p {
 .marquee-shell:hover .kinetic-row-right,
 .section-paused .kinetic-row-left,
 .section-paused .kinetic-row-right,
-.section-paused .animate-pulse {
+.section-paused .animate-pulse,
+.section-paused .hero-orbit-ring-a,
+.section-paused .hero-orbit-ring-b {
   animation-play-state: paused;
 }
 
@@ -217,6 +219,50 @@ html[data-reduce-motion='true'] *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Mobile Floating Liquid-Glass Pill Chapter Navigation */
+.mobile-liquid-dock {
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(241, 246, 252, 0.50) 50%,
+    rgba(255, 255, 255, 0.66) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(14, 17, 23, 0.08),
+    0 18px 42px -12px rgba(14, 17, 23, 0.24),
+    0 4px 12px rgba(14, 17, 23, 0.08);
+}
+html.dark .mobile-liquid-dock {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(18, 22, 32, 0.68) 52%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.45),
+    0 20px 44px -10px rgba(0, 0, 0, 0.68);
+}
+
+.mobile-liquid-active-pill {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 92%, #FFFFFF 18%) 0%,
+    var(--accent) 60%,
+    color-mix(in srgb, var(--accent) 88%, #000000 12%) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.16),
+    0 8px 20px -4px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 /* Liquid Glass Pill Buttons (Light + Dark refractive glass aesthetic) */
@@ -324,6 +370,31 @@ html.dark .liquid-glass-pill:hover {
 }
 .lens-vignette-right {
   background: linear-gradient(to right, rgba(0,0,0,0) 40%, rgba(10,12,18,0.34) 100%);
+}
+
+/* Skip off-screen layout & paint work for huge mobile & desktop scroll wins */
+#origin,
+#work,
+#craft,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+/* Featherlight CSS orbital ring spin for the instant Hero Avatar Medallion */
+@keyframes orbitSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbitSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.hero-orbit-ring-a {
+  animation: orbitSpinSlow 24s linear infinite;
+}
+.hero-orbit-ring-b {
+  animation: orbitSpinReverse 30s linear infinite;
 }
 
 /* View Transition Circular Ink-Drop Theme Wipe */

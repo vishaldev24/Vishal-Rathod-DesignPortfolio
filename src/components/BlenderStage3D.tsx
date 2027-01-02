@@ -346,6 +346,7 @@ class StageErrorBoundary extends React.Component<{ children: React.ReactNode }, 
 export const BlenderStage3D: React.FC = () => {
   const { theme, reducedMotion, isMobile } = useWalkthrough();
   const [ok, setOk] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
 
   useEffect(() => {
     try {
@@ -354,6 +355,9 @@ export const BlenderStage3D: React.FC = () => {
     } catch {
       setOk(false);
     }
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
   if (!ok) return null;
@@ -362,6 +366,7 @@ export const BlenderStage3D: React.FC = () => {
     <StageErrorBoundary>
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Canvas
+          frameloop={tabVisible ? 'always' : 'demand'}
           dpr={isMobile ? [1, 1.25] : [1, 1.5]}
           camera={{ fov: 38, near: 0.1, far: 60, position: [0, 0.15, 7.6] }}
           gl={{
